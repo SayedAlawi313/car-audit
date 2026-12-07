@@ -46,3 +46,4 @@ tags: [presentations, keynote, pitch-deck, storytelling, slides]
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - Always export a flattened PDF backup alongside Keynote/PowerPoint files in case venue machines lack custom fonts or trigger version-skew layout shifts.
+- For study or reference slide decks with a zero-omission requirement (all definitions, numbers, and units must be preserved), enforce the `<= 90 words/slide` ceiling by splitting dense topics across multiple slides and routing secondary nuance to Speaker Notes rather than cramming text or dropping facts.
