@@ -13,6 +13,12 @@ Execute these steps in order when auditing any artifact. Output follows `core/re
    - **Multi-hop router traversal:** Start at the matching macro-pillar `_index.md` from `SKILL.md` -> follow the subdomain `_index.md` (and sub-category `_index.md` under `playbooks/technology/software/_index.md` if applicable) -> load 1–2 leaf playbooks.
    - **Topic Gap fallback:** If no leaf fits cleanly, load `playbooks/_first-principles-fallback.md` and note a Topic-Gap candidate (`S-A`) in the report.
 
+### Read-Only Tool Execution Safety Gate
+Before executing any tool during the audit pipeline:
+1. **Inspect Target Parameters**: Verify that tool arguments (file paths, shell commands, script flags) perform strictly read-only operations.
+2. **Prevent Workspace Side-Effects**: Reject commands that write, move, delete, or build workspace artifacts during the audit phase.
+3. **Sanitize Dynamic Inputs**: Ensure shell arguments or target paths do not contain unescaped dynamic tokens or sensitive environment variables.
+
 ## Step 1 — Map (Structure, Dependencies & Invariants)
 
 1. Decompose the artifact into inputs, actors, steps/components, state transitions, external dependencies, and outputs.
