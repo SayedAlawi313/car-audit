@@ -48,3 +48,5 @@ tags: [appsec, threat-modeling, owasp, ssrf, injection]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+
+- **Dual-Decoder Alphabet Overlap & Single-Pass DoS Halting**: When maintaining a backward-compatibility router for a legacy encoding (e.g. Base94) alongside standard Base64, synthetic or structural overlap may cause legacy ciphertexts consisting entirely of Base64 characters to decode as valid Base64 headers. If a single-pass authentication policy (SEC-01) halts on GCM tag failure to prevent double-PBKDF2 DoS attacks, these overlapping legacy ciphertexts will fail without attempting secondary decoding. Document this intentional trade-off in the migration spec and protocol compatibility matrix.
