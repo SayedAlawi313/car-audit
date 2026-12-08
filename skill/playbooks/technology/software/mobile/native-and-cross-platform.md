@@ -4,6 +4,7 @@ pillar: technology
 subdomain: software
 tags: [ios, android, react-native, flutter, permissions]
 ---
+
 # Domain Playbook: Native & Cross-Platform
 
 *Covers: iOS/Android app architecture, React Native/Flutter bridge behavior, runtime permissions, deep linking, OS kill recovery, and app store compliance.*
@@ -39,6 +40,9 @@ tags: [ios, android, react-native, flutter, permissions]
 - **Android 13+/14+ granular media & foreground service types**: Missing `POST_NOTIFICATIONS` or declared `foregroundServiceType` throws `SecurityException` on newer API levels.
 - **Dynamic font scaling (`200%` accessibility text)**: Fixed-height buttons/cards truncate labels or hide submit CTAs on large-text OS settings.
 - **Keychain persistence across iOS reinstall**: iOS Keychain survives app uninstall; fresh install may read stale auth tokens from prior install unless cleared on first-run flag.
+- **Android Keystore StrongBox provisioning fallback**: StrongBox-backed key generation (`setIsStrongBoxBacked(true)`) throwing `StrongBoxUnavailableException` or `ProviderException` must delete any partial key alias entry and fall back to standard TEE AES key generation.
+- **Android 13+ sensitive clipboard masking**: Copying sensitive credentials/2FA tokens to `ClipboardManager` must set `ClipDescription.EXTRA_IS_SENSITIVE = true` to hide system overlay previews.
+- **MediaStore pending write isolation**: Saving public media must set `IS_PENDING = 1` during stream copy and delete the target URI on failure to prevent 0-byte orphan files in public gallery.
 
 ## Personas
 - **Permission-Denying Privacy User**: Taps "Don't Allow" on every popup and revokes location in OS Settings mid-session.
