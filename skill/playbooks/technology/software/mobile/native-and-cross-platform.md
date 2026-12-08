@@ -1,11 +1,9 @@
 ---
-id: technology/software/mobile/native-and-cross-platform
-pillar: technology
-subdomain: software
-tags: [ios, android, react-native, flutter, permissions]
+name: native-and-cross-platform
+description: Native iOS/Android app architecture, React Native/Flutter bridge behavior, runtime permissions, deep linking, OS kill recovery, and app store compliance.
 ---
-# Domain Playbook: Native & Cross-Platform
 
+# Domain Playbook: Native & Cross-Platform
 *Covers: iOS/Android app architecture, React Native/Flutter bridge behavior, runtime permissions, deep linking, OS kill recovery, and app store compliance.*
 
 ## Map
@@ -23,6 +21,7 @@ tags: [ios, android, react-native, flutter, permissions]
 - **Low-end 2 GB RAM device check**: Scroll image-heavy feeds on a budget Android device (`<= 2 GB` RAM); verify image downsampling (`max_decode_px`), flat view hierarchy, and zero main-thread bridge congestion.
 
 ## Typical Failures
+
 | Anti-Pattern | Symptom / Trigger | Failure Mode |
 | :--- | :--- | :--- |
 | Assuming in-memory singletons survive backgrounding | OS reclaims RAM while user checks SMS/2FA | App crashes with null user/session on resume |
@@ -48,3 +47,4 @@ tags: [ios, android, react-native, flutter, permissions]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Sensitive Clipboard & Lifecycle Auto-Lock**: Set `ClipDescription.EXTRA_IS_SENSITIVE` on Android 13+ clipboards to prevent system UI previews; purge in-memory keys on `ON_STOP` when `isDeviceSecure` is false, excluding configuration changes (`isChangingConfigurations`).
