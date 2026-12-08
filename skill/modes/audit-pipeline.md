@@ -31,6 +31,7 @@ Run mental and arithmetic simulations using the leaf playbook's `## Simulate` ch
 1. Cross-check every row of the loaded leaf playbook's `## Typical Failures` table against the artifact.
 2. Probe boundary conditions from `## Edge Cases` and `## Learned Edge Cases` (timezone/DST, precision/rounding, zero/empty state, reset/retry, partial rollback, cold-start).
 3. Record only concrete findings with an explicit location and failure trace—drop speculative noise.
+4. **Independent verification:** Before promoting a finding to `C` or `A`, verify the failure path against a clean/lookalike control case to rule out false positives.
 
 ## Step 4 — Persona Walkthrough
 
