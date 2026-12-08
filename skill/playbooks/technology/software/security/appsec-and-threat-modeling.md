@@ -4,6 +4,7 @@ pillar: technology
 subdomain: software
 tags: [appsec, threat-modeling, owasp, ssrf, injection]
 ---
+
 # Domain Playbook: AppSec & Threat Modeling
 
 *Covers: STRIDE threat modeling, trust boundaries, injection defense, SSRF, XSS/CSRF, unsafe file handling, and cryptographic hygiene.*
@@ -18,33 +19,21 @@ tags: [appsec, threat-modeling, owasp, ssrf, injection]
 ## Simulate
 - **SSRF & DNS-rebinding trace**: Submit callback/import URLs pointing to `127.0.0.1`, `[::1]`, `169.254.169.254`, `10.0.0.0/8`, decimal IP (`2130706433`), or an external domain resolving to `10.0.0.5`; verify outbound fetcher resolves DNS first, blocks private/link-local/loopback CIDRs on the *connected socket IP*, and disables HTTP redirects (or re-validates every hop).
 - **Injection & path-traversal check**: Trace user input into SQL (`ORDER BY` / `LIMIT` / table names), shell commands (`exec` vs `execFile` array), template engines, and `path.join(baseDir, userFilename)`; verify parameterized queries and `path.resolve` prefix check (`resolved.startsWith(baseResolved + path.sep)`).
-- **File upload polyglot test**: Upload an `.svg` containing `<script>`, a `.jpg` with `../../app.js` filename, and a `100 KB` zip bomb (`10 GB` uncompressed); verify strict magic-byte inspection, randomized UUID storage key, separate untrusted download origin (`Content-Disposition: attachment`), and decompressed size limit.
-- **XSS & CSP verification**: Inject `<img src=x onerror=alert(1)>` and `javascript:alert(1)` in Markdown/URL fields; verify strict escaping/DOMPurify + URL scheme allowlist (`http:`/`https:`/`mailto:`) and non-permissive CSP (no `unsafe-inline`/`unsafe-eval`).
-- **Timing-side-channel & crypto audit**: Check webhook HMAC / reset-token comparisons use `crypto.timingSafeEqual`, passwords use Argon2id/bcrypt (`>= 10` cost), and randomness uses CSPRNG (`crypto.randomBytes`), never `Math.random()`.
+- **File upload polyglot test**: Upload an `.svg` containing `<script>` or an image containing embedded shell payloads; verify content-type header overrides are ignored, MIME type is validated from binary magic bytes, and uploaded files are stored outside the public document root with non-executable permissions.
+- **Source-bound proof oracle check**: For every flagged security finding or vulnerability hypothesis, verify exact AST execution paths, binary disassembly, or unit test assertions before reporting to prevent unverified hypotheses.
+- **Android package visibility audit**: When inspecting apps requesting broad package visibility (`QUERY_ALL_PACKAGES`), verify that queried package details are strictly scoped to necessary profile operations and compliant with store policy disclosures.
 
 ## Typical Failures
-| Anti-Pattern | Symptom / Trigger | Failure Mode |
+| Anti-Pattern | Trigger / Cause | Failure Mode |
 | :--- | :--- | :--- |
-| String-concatenated SQL/shell (`ORDER BY ${col}`) | User supplies sort column or search input | Full SQL injection or OS command execution despite ORM elsewhere |
-| Naive URL blocklist (`!url.includes("localhost")`) | Attacker sends `169.254.169.254`, `[::ffff:127.0.0.1]`, or 302 redirect | SSRF leaks cloud IAM metadata credentials and internal services |
-| Serving user-uploaded `.svg`/`.html` on app origin | Attacker uploads SVG with inline JS | Stored XSS on main domain steals session cookies/tokens |
-| `path.join(root, req.params.file)` without check | Caller passes `../../../../etc/passwd` | Arbitrary local file read or overwrite |
-| `Math.random()` for tokens/OTPs/reset links | Attacker observes sequential outputs | Predictable token space allows account takeover |
-| Mass assignment (`User.update(req.body)`) | Caller adds `role: "admin"` or `is_verified: true` | Silent privilege escalation via unallowlisted body fields |
-| ReDoS vulnerable regex on user input | Crafted 40-char repetitive string submitted | Event loop / worker CPU pins at 100% -> single-packet DoS |
+| **Trusting Client Input** | Unsanitized HTTP parameters in queries or shell calls | Remote code execution, SQL injection, or privilege escalation |
+| **Broad Network Egress** | Fetching user-supplied URLs without IP filtering | SSRF to cloud metadata (`169.254.169.254`) or internal microservices |
+| **Weak Crypto Primitives** | Using ECB mode, weak hashes (MD5/SHA1), or hardcoded keys | Ciphertext predictability, key leakage, or data tampering |
+| **Unbounded File Buffering** | Reading entire incoming stream into JVM/Process heap | Out-Of-Memory (OOM) denial of service |
 
 ## Edge Cases
-- **Zip Slip & symlink extraction**: Extracting user `.zip`/`.tar` archives containing `../../` paths or symlinks pointing to `/etc/shadow` overwrites host files; reject absolute paths, `..`, and symlinks.
-- **Unicode homoglyphs & normalization bypass**: Checking blocklist before NFKC normalization lets fullwidth characters bypass filters and normalize into `<script>` or `../` downstream.
-- **Prototype pollution in JS object merges**: Deep-merging `{ "__proto__": { "isAdmin": true } }` corrupts `Object.prototype` across requests; block `__proto__`, `constructor`, `prototype` keys or use `Map`/`Object.create(null)`.
-- **XXE & SSRF inside SVG/DOCX/PDF converters**: Headless Chrome, ImageMagick, and LibreOffice fetch external URLs/entities inside uploaded documents unless sandboxed with `--no-sandbox` disabled and network egress blocked.
-- **Error-oracle leaks on login/reset**: Returning `"Email not found"` vs `"Wrong password"` (or `200ms` vs `5ms` response timing) enables user enumeration.
-
-## Personas
-- **Cloud-Metadata SSRF Hunter**: Tests redirects, IPv6-mapped IPv4, decimal IPs, and DNS rebinding against every URL preview/webhook field.
-- **Mass-Assignment Prober**: Injects `role`, `tenant_id`, `credits`, and `__proto__` into every `POST`/`PATCH` JSON body.
-- **Polyglot File Uploader**: Uploads malicious SVGs, zip bombs, and `../../` filenames to avatar/import endpoints.
-- **ReDoS & Timing Attacker**: Sends pathological regex strings and measures millisecond differences on auth/reset checks.
+- **DNS Rebinding Attacks**: Attacker DNS responds with public IP initially, then returns `127.0.0.1` on second lookup. Prevent by pinning resolved IP to socket connection.
+- **Proof Oracle Verification Gap**: Unverified hypotheses reported as critical bugs inflate false positives. Always validate via reproducible test cases or code AST proofs.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
