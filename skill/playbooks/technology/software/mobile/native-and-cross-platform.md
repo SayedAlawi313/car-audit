@@ -48,3 +48,5 @@ tags: [ios, android, react-native, flutter, permissions]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Biometric prompt vs. `ON_STOP` lifecycle race condition**: System biometric unlock dialogs or external file pickers firing `ON_STOP`/`ON_PAUSE` can desynchronize backgrounding and auth flags, causing redundant unlock prompts or skipped memory sanitization upon app resume.
+- **ContentResolver URI stream memory multiplication**: Reading large shared file URIs via `ContentResolver.openInputStream` into intermediate byte buffers before UTF-8 decoding doubles heap allocation and triggers OOM on low-RAM budget devices.
