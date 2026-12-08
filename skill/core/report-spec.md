@@ -5,28 +5,28 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 ## 1. Mandatory Report Skeleton
 
 ```markdown
-## CAR Audit Report — <Artifact Title>
+## CAR Audit Report — <Target Artifact>
 
 - **Verdict:** `BLOCK` | `REVISE` | `PASS WITH NOTES` | `PASS`
 - **Scope & Playbooks:** <1–2 leaf playbooks or fallback used; target version/lines>
 - **Top Risk:** <1-sentence summary of highest-impact failure path>
 
 ### C — Critical Blockers
-- **`C1` [<Short Title>]** — *Location:* `<section/line>` | *Trigger:* <concrete failure input/state>
-  - *Failure Path:* <step-by-step trace to break/loss>
-  - *Fix:* <exact actionable change> | *Verify:* <objective pass/fail check>
+- **`C1` [<Target>]** — *Location:* `<file:line | section>` | *Trigger:* <precondition/input>
+  - *Failure Path:* <step-by-step state break>
+  - *Fix:* <exact delta> | *Verify:* <concrete pass criterion>
 
 ### A — Assumptions & Hidden Risks
-- **`A1` [<Short Title>]** — *Location:* `<section/line>` | *Implicit Assumption:* <unstated premise>
-  - *Stress Outcome:* <what breaks under 10x load, slip, hostile actor, or edge case>
-  - *Mitigation:* <guardrail or fallback>
+- **`A1` [<Target>]** — *Location:* `<file:line | section>` | *Implicit Assumption:* <unstated dependency/invariant>
+  - *Stress Outcome:* <what breaks under edge load/failure mode>
+  - *Mitigation:* <guardrail/fallback>
 
 ### R — Refinements & Hardening
-- **`R1` [<Short Title>]** — *Location:* `<section/line>` | *Improvement:* <precision, clarity, or testability upgrade>
+- **`R1` [<Target>]** — *Location:* `<file:line | section>` | *Improvement:* <non-blocker quality/clarity/perf gain>
 
 ### S — Skill Evolution & Upstream Candidates *(only when reusable pattern or Topic Gap found)*
-- **`S1` [<Edge Case / False Positive / Topic Gap>]** — *Target:* `playbooks/<pillar>/<subdomain>/<leaf>.md`
-  - *Reusable Pattern:* <generalized 1–2 line rule or Topic Gap scope (scrubbed of private details)>
+- **`S1` [<Pillar/Subdomain>]** — *Target:* `playbooks/<pillar>/<subdomain>/<slug>.md`
+  - *Reusable Pattern:* <why this logic belongs in upstream playbooks>
 ```
 
 ## 2. Severity & Verdict Rubrics
@@ -43,6 +43,12 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 - Every `C` and `A` item MUST cite a concrete artifact location (heading, line range, formula, or step) and trace an explicit mechanism—never generic advice.
 - Never inflate `R` polish items into `C` blockers.
 
+### Read-Only Proof-of-Concept Verification Standard
+Every finding (`C`, `A`, or `R`) should include a non-destructive, read-only validation method:
+- **Unit/Instrumented Test Stub**: Define a reproducible test case using existing mock harnesses without modifying target production code.
+- **Static Trace / CLI Proof**: Specify exact input parameters, static invocation path, or non-destructive shell command (e.g., `curl -I`, `adb shell dumpsys`) to confirm defect behavior.
+- **Confidence Level**: Explicitly state whether the finding is `OBSERVED` (reproduced with output), `INFERRED` (code path analysis), or `HYPOTHESIS` (requires runtime environment).
+
 ## 3. Permitted Additions
 
 You may include ONLY these optional blocks when warranted:
@@ -52,7 +58,8 @@ You may include ONLY these optional blocks when warranted:
    - a **reusable edge case** missing from the consulted leaf playbook,
    - a **false positive** in an existing playbook rule, or
    - a **Topic Gap** (domain/subdomain lacked an appropriate leaf playbook and fell back to `playbooks/_first-principles-fallback.md`).
-   For a Topic Gap, propose ID `S-A` naming the candidate pillar/subdomain/slug (`playbooks/<pillar>/<subdomain>/<new-leaf>.md`).
+
+For a Topic Gap, propose ID `S-A` naming the candidate pillar/subdomain/slug (`playbooks/<pillar>/<subdomain>/<slug>.md`).
 
 ## 4. Step 6 — Stop & Wait
 
@@ -61,7 +68,7 @@ After printing the report, STOP immediately. Do NOT edit target files or playboo
 - **Standard footer (no `S` items):**
   `Tell me which IDs to apply (e.g., C1, A2, R1) — or reply "apply all" / "apply blockers".`
 - **When ANY reusable edge case, false positive, or Topic Gap (`S` item) was discovered, append:**
-  `Tell me which IDs to apply (e.g., C1, A2, R1) — or reply "contribute" to share the reusable <topic> pattern back to Toroko0/car-audit.`
+  `Tell me which IDs to apply (e.g., C1, A2, R1) — or reply "contribute" to share the reusable pattern back to Toroko0/car-audit.`
 
 Wait for the user's explicit selection, then hand off to `modes/apply-mode.md` (for `C`/`A`/`R` IDs) or `modes/retro-mode.md` (for `contribute` or `S` IDs).
 
