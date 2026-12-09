@@ -11,9 +11,10 @@ tags: [mcp, tool-calling, schemas, idempotency, sandboxing]
 ## Map
 - **Tool Surface Inventory**: List every exposed tool, transport (stdio/SSE/Streamable HTTP), read vs write classification, and required scopes.
 - **Schema & Type Fidelity**: Inspect JSON Schema types, enums, `required` arrays, default values, and description clarity for LLM argument generation.
-- **Auth & Secret Boundary**: Verify credentials live in server env/keyring, never passed as LLM arguments or echoed in tool responses.
+- **Auth & Secret Boundary**: Verify credentials live in server env/keyring, never passed as LLM arguments or echoed in tool responses (OWASP AISVS C4.1 Key Storage & C9.1 Auth Isolation).
 - **Error & Retry Contract**: Trace how 4xx validation errors, 429 rate limits, and 5xx timeouts return structured actionable messages to the model.
-- **Side-Effect & Confirmation Gates**: Identify destructive/external-write tools (delete, send, merge, charge) and confirm dry-run or human approval hooks.
+- **Side-Effect & Confirmation Gates**: Identify destructive/external-write tools (delete, send, merge, charge) and confirm dry-run or human approval hooks (OWASP AISVS C6.1 Permission Scoping).
+- **OWASP AISVS Control Cross-Reference**: Map tool definitions against AISVS C6 (Agent & Tool Boundaries), C9 (Data Isolation), and C13 (Auditing & Traceability).
 
 ## Simulate
 - **Token Overhead Check**: Measure serialized tool definitions across all connected servers; flag if > 40 tools or > 8,000 schema tokens saturate context.
