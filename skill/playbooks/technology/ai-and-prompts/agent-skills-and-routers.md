@@ -47,4 +47,7 @@ tags: [agents, skills, routing, progressive-disclosure, context-budget]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Generated index omits routers and mode docs**: Trigger: a generated flat index (`llms.txt`) is the primary entry point for a read-only reader. Failure: it lists leaf URLs but omits `_index.md` routers and `evolution/` policy docs required by `SKILL.md`. Fix: derive index doc and router lists from the filesystem and assert in CI that every router and mode doc has an index link.
+- **Routing manifest exceeds context budget**: Trigger: a router instructs readers to fetch the full manifest (`tree.json`, ~29.5k tokens) to locate one leaf. Failure: loading the full manifest crowds out guardrails and blows the ~4k-token budget. Fix: serve a filterable manifest so one pillar or subdomain slice fits the budget, and instruct readers to fetch only that slice.
+- **Manifest taxonomy coarser than router tree**: Trigger: a manifest's `subdomain` field groups multiple sub-routers under one label (`software`). Failure: 1-hop lookup cannot resolve the exact sub-router, pushing multi-hop traversal past the `<= 3` round-trip cap. Fix: carry the sub-category layer in the manifest so each leaf resolves through one router.
+- **Orphan scan scoped to one subtree**: Trigger: a package keeps helper docs (`catalogs/`, `examples/`) beside its `playbooks/` tree while `lint` only scans `playbooks/`. Failure: unreferenced helper docs ship unreachable while validation reports 0 errors. Fix: scan all package docs for inbound references and fail validation on zero-inbound files outside the entry point.
