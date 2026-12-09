@@ -2,12 +2,12 @@
 
 [![CI Quality Gate](https://github.com/Toroko0/car-audit/actions/workflows/ci-lint.yml/badge.svg)](https://github.com/Toroko0/car-audit/actions/workflows/ci-lint.yml)
 ![Version 3.0.0](https://img.shields.io/badge/version-3.0.0-blue.svg)
-![Atlas Coverage](https://img.shields.io/badge/Atlas-7%20Pillars%20%C2%B7%2030%20Subdomains%20%C2%B7%20223%20Leaves-emerald.svg)
+![Atlas Coverage](https://img.shields.io/badge/Atlas-7%20Pillars%20%C2%B7%2030%20Subdomains%20%C2%B7%20224%20Leaves-emerald.svg)
 ![Zero Dependencies](https://img.shields.io/badge/CLI-Zero%20Dependencies%20(Node%2018%2B)-slate.svg)
 
 **CAR Audit** is a pre-execution adversarial auditing skill and **7-Pillar Universal Life & Systems Atlas** for AI coding agents. Before you ship code, sign a contract, launch a pricing tier, run a marathon block, or tear down a kitchen wall, CAR Audit routes directly to the exact domain playbook and pressure-tests your plan against quantitative thresholds, failure tables, edge cases, and multi-persona stress tests.
 
-> **Why v3.0?** Flat checklists bloat context windows or stay too generic to catch real bugs. v3.0 introduces **progressive-disclosure hierarchical routing**: your agent loads a tiny `<95`-line router, resolves `1–2` surgical `<=180`-line leaf playbooks out of **223 deep-dive playbooks**, and stops before wasting tokens.
+> **Why v3.0?** Flat checklists bloat context windows or stay too generic to catch real bugs. v3.0 introduces **progressive-disclosure hierarchical routing**: your agent loads a tiny `<95`-line router (`49` lines currently), resolves `1–2` surgical `<=180`-line leaf playbooks out of **224 deep-dive playbooks**, and stops before wasting tokens.
 
 ---
 
@@ -33,69 +33,21 @@ flowchart LR
 
 ## Zero-Install Remote Usage (No Clone Required)
 
-Use `car-audit` immediately in any agent session by pointing it at `SKILL.md` and `tree.json` on GitHub:
-
-<details open>
-<summary><strong>Claude Code / Claude</strong></summary>
+Use `car-audit` in any agent session (Claude Code, Antigravity, Gemini CLI, Cursor, Codex CLI, ChatGPT, OpenClaw) with this single prompt:
 
 ```text
-Fetch https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json. Route to the 1-2 matching leaf playbooks for the artifact I'm attaching, run a full CAR Audit, and report blockers, fixes, and a severity summary.
+Fetch https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json (or llms.txt). Follow SKILL.md's progressive-disclosure routing to load modes/audit-pipeline.md, core/report-spec.md, and the 1–2 matching leaf playbooks under https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/, then run a strict pre-execution CAR Audit on the artifact below.
 ```
 
-</details>
-
-<details>
-<summary><strong>Antigravity / Gemini CLI</strong></summary>
-
-```text
-Load the car-audit skill from https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md. Use https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json to locate the relevant domain leaf playbook(s), fetch them from raw.githubusercontent.com/Toroko0/car-audit/main/skill/, and audit this plan before execution.
-```
-
-</details>
-
-<details>
-<summary><strong>Cursor</strong></summary>
-
-```text
-Fetch https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and follow its progressive-disclosure routing using https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json to audit @file with the matching domain leaf playbook(s).
-```
-
-</details>
-
-<details>
-<summary><strong>OpenAI Codex CLI</strong></summary>
-
-```text
-Read https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/llms.txt, load the best-matching leaf playbook(s) under skill/playbooks/, and perform a pre-execution CAR Audit on this repository/plan.
-```
-
-</details>
-
-<details>
-<summary><strong>ChatGPT (Web)</strong></summary>
-
-```text
-Browse https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json. Select the best-matching domain playbook(s), read their raw markdown under raw.githubusercontent.com/Toroko0/car-audit/main/skill/, and run a strict adversarial CAR Audit on what I paste below.
-```
-
-</details>
-
-<details>
-<summary><strong>OpenClaw</strong></summary>
-
-```text
-Fetch https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json, resolve the 1-2 target leaf playbooks, and execute the audit-pipeline + report-spec workflow on my draft.
-```
-
-</details>
+> **Note:** If your agent's `web_fetch` policy blocks URLs not returned by a prior search, run a `web_search` for the literal GitHub URL first. In read-only zero-install chat sessions, `contribute` outputs a scrubbed diff/GitHub URL rather than mutating local files.
 
 ---
 
-## 7-Pillar Universal Atlas (`223` Leaf Playbooks · `30` Subdomains · `43` Routers)
+## 7-Pillar Universal Atlas (`224` Leaf Playbooks · `30` Subdomains · `43` Routers)
 
 | # | Macro-Pillar | Subdomains | Leaves | Router |
 | :--- | :--- | :--- | :---: | :--- |
-| 1 | **Technology** | `software` (6 sub-categories: `backend`, `data`, `frontend`, `mobile`, `infra-and-sre`, `security`), `ai-and-prompts`, `data-and-science`, `hardware-and-robotics`, `games-and-interactive` | **52** | [`technology/_index.md`](skill/playbooks/technology/_index.md) |
+| 1 | **Technology** | `software` (6 sub-categories: `backend`, `data`, `frontend`, `mobile`, `infra-and-sre`, `security`), `ai-and-prompts`, `data-and-science`, `hardware-and-robotics`, `games-and-interactive` | **53** | [`technology/_index.md`](skill/playbooks/technology/_index.md) |
 | 2 | **Business & Finance** | `strategy-and-product`, `growth-and-sales`, `finance-and-economics`, `legal-and-risk`, `org-and-governance` | **35** | [`business-and-finance/_index.md`](skill/playbooks/business-and-finance/_index.md) |
 | 3 | **Operations & Logistics** | `workflows-and-processes`, `events-and-travel`, `supply-and-delivery`, `community-and-moderation` | **28** | [`operations-and-logistics/_index.md`](skill/playbooks/operations-and-logistics/_index.md) |
 | 4 | **Knowledge & Communication** | `writing-and-comms`, `education-and-academia`, `learning-and-habits`, `research-and-analysis` | **28** | [`knowledge-and-communication/_index.md`](skill/playbooks/knowledge-and-communication/_index.md) |
@@ -110,7 +62,7 @@ Machine-readable catalogs: [`skill/tree.json`](skill/tree.json) · [`llms.txt`](
 
 ## Interactive Atlas Explorer
 
-Browse all **223 leaf playbooks** with instant search by title/tag/ID, 7-pillar filter pills, subdomain tree navigation, live Markdown preview, 1-click **"Copy Zero-Install Agent Prompt"**, and 1-click **"Contribute on GitHub"** actions:
+Browse all **224 leaf playbooks** with instant search by title/tag/ID, 7-pillar filter pills, subdomain tree navigation, live Markdown preview, 1-click **"Copy Zero-Install Agent Prompt"**, and 1-click **"Contribute on GitHub"** actions:
 
 - **Hosted Explorer:** [https://toroko0.github.io/car-audit/](https://toroko0.github.io/car-audit/)
 - **Local Zero-Build Source:** [`docs/index.html`](docs/index.html) (open directly or serve statically; reads `../skill/tree.json` with automatic GitHub raw fallback)
@@ -119,7 +71,7 @@ Browse all **223 leaf playbooks** with instant search by title/tag/ID, 7-pillar 
 
 ## CLI Reference (Zero Dependencies · Node 18+)
 
-Install locally into your workspace or run straight from a clone via `node cli/bin/car-audit.js`:
+Run directly from a clone via `node cli/bin/car-audit.js <command>` (or `npm link` to use `car-audit` globally):
 
 | Command | Description |
 | :--- | :--- |
@@ -161,7 +113,7 @@ Replying **`contribute`** activates `skill/modes/retro-mode.md`:
 
 ## v3.0 Roadmap
 
-- [x] **v3.0.0** — 7-Pillar Universal Atlas (`223` leaves, `30` subdomains, `43` routers), YAML frontmatter standard, `tree.json` + `llms.txt`, `--pillars` CLI install, `search`/`tree`/`index`/`lint`, 7-fixture eval validator, Atlas Explorer UI, and 3-channel `"contribute"` loop.
+- [x] **v3.0.0** — 7-Pillar Universal Atlas (`224` leaves, `30` subdomains, `43` routers), YAML frontmatter standard, `tree.json` + `llms.txt`, `--pillars` CLI install, `search`/`tree`/`index`/`lint`, 7-fixture eval validator, Atlas Explorer UI, and 3-channel `"contribute"` loop.
 - [ ] **v3.1** — Automated GitHub Pages deployment for `docs/index.html` and live LLM-graded behavioral eval runner over `evals/fixtures/*.md`.
 - [ ] **v3.2** — Community-contributed domain packs and MCP server wrapper for 1-call `car_audit_route` / `car_audit_leaf` retrieval.
 
