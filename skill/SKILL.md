@@ -23,9 +23,11 @@ Adversarial pre-execution audit engine. Stress-test artifacts before execution�
 | Apply approved fix IDs (e.g. `C1, A2, R1`, `apply all`) | `modes/apply-mode.md` |
 | Learn from a miss, rule promotion, or `contribute` upstream | `modes/retro-mode.md` + `evolution/promotion-policy.md` |
 
+Fix IDs: `C` = Change, `A` = Add, `R` = Remove.
+
 ## Macro-Pillar Playbook Router (7 Pillars + Fallback)
 
-Select 1–2 Macro-Pillars below, traverse `_index.md` routers (or `tree.json`) to 1–2 leaf playbooks, and load `catalogs/stress-scenarios.md` for cross-domain stress prompts.
+Select 1–2 Macro-Pillars below, traverse `_index.md` routers (or `tree.json`) to 1–2 leaf playbooks, and optionally load `catalogs/stress-scenarios.md` when cross-domain stress prompts are needed.
 
 | Macro-Pillar | Scope | Router Path |
 | :--- | :--- | :--- |
