@@ -40,3 +40,20 @@ After explicit user confirmation under Section 2, pick the highest-capability ch
   - **Learned Edge Case Issue:** `https://github.com/Toroko0/car-audit/issues/new?template=learned-edge-case.yml&title=<url-encoded-title>`
   - **New Leaf Playbook Issue:** `https://github.com/Toroko0/car-audit/issues/new?template=new-leaf-playbook.yml&title=<url-encoded-title>`
   - **GitHub Web Editor (New Leaf):** `https://github.com/Toroko0/car-audit/new/main/skill/playbooks/<pillar>/<subdomain>`
+
+## 5. Quantitative Friction & Tool-Waste Audit
+
+To prevent subjective retrospectives, evaluate agent conversation arcs using quantitative friction signals and tool efficiency metrics:
+
+### A. Friction Classification Table
+| Friction Type | Detection Signal | Root Cause Analysis | Action Type |
+|---|---|---|---|
+| **User Correction** | User says "no", "not that", "wrong" | Model hallucination or misread spec | `rule-update` / `skill-update` |
+| **User Redirect** | User says "instead do X", "change approach" | Early execution without baseline validation | `workflow-update` |
+| **User Stop / Undo** | User says "wait", "hold on", "revert" | Destructive or unapproved file modification | `safety-gate` / `confirm-stop` |
+| **Abandoned Path** | 5+ tool calls discarded after pivot | Under-specified research or invalid assumption | `candidate-rule` |
+
+### B. Tool Result & Context Waste Metrics
+- **Oversized Tool Result**: Single tool output > 15KB or > 2,000 tokens without immediate downstream reference.
+- **Tool Call Retries**: Same tool executed 3+ consecutive times with minor syntax adjustments (indicates poor error payload or missing schema description).
+- **Subagent Token Ratio**: Subagent invocation cost exceeding $0.50 without producing reusable artifacts or clear findings.
