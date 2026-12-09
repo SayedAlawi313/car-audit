@@ -47,4 +47,5 @@ tags: [agents, skills, routing, progressive-disclosure, context-budget]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Report–Apply field contract mismatch**: Trigger: post-audit `apply` references `Ripple Effects`, `Execution Summary Table`, or `Impact` fields absent from `report-spec.md`. Failure: agent invents structure or fails ID/dependency mapping. Fix: bind `apply-mode.md` exclusively to `C`/`A`/`R` IDs or add matching optional fields to `report-spec.md`.
+- **Catalog-to-pipeline dead step reference**: Trigger: `stress-scenarios.md` cites `Step 2e` telemetry and `Section 0` missing from `audit-pipeline.md` and `report-spec.md`. Failure: literal routers skip coverage logging or fabricate steps. Fix: keep cross-references bidirectional and lint for dangling step/section IDs.
