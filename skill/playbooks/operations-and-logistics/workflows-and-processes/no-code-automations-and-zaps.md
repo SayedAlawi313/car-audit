@@ -3,6 +3,7 @@ id: operations-and-logistics/workflows-and-processes/no-code-automations-and-zap
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [automation, webhooks, idempotency, retries, nocode]
+file_types: ["*.json", "*.yaml", "*.yml", "*.js", "*zap*", "*workflow*", "*n8n*", "*webhook*"]
 ---
 # Domain Playbook: No-Code Automations and Zaps
 
@@ -46,6 +47,24 @@ tags: [automation, webhooks, idempotency, retries, nocode]
 - **Burst Traffic Spike:** Webinar or launch sends 2,000 events in 4 minutes; tests rate limits, queueing, and task-cap throttling.
 - **Schema Editor:** Renames a Notion property or Airtable select option without telling ops; tests failure visibility and fallback defaults.
 - **Night-Shift Operator:** Wakes up to 40 failed runs in the DLQ; tests whether failure logs include the exact payload ID and safe replay steps.
+
+## Line-Level & Implementation Checks
+- **Idempotency Key & Replay Traceability**: Verify every write/notify step keys off an immutable `source_event_id` and logs `run_url` + `source_event_id` in the destination record.
+- **Early Filter & Loop-Guard Placement**: Confirm early-exit filters sit immediately after the trigger (before paid API/LLM/loop steps) and bidirectional syncs check `actor != service_account` + field-level diff hash.
+- **Service-Account Auth Binding**: Audit all connector credentials to ensure service/bot accounts are used rather than personal employee OAuth tokens.
+- **Webhook Signature & Timestamp Guard**: Verify public webhook triggers validate HMAC/signature headers and handle out-of-order timestamps (`updated` before `created`).
+- **Retry Limits, Timeouts & DLQ Routing**: Check each step for explicit retry caps, backoff, bounded iterator batch sizes (under platform execution cap), and dead-letter queue alerts (never silent `continue_on_error` with empty IDs).
+- **Environment & Date/Timezone Hygiene**: Confirm zero staging/test IDs in production configs and explicit UTC/ISO-8601 parsing for date-only fields.
+
+## Verification Commands
+```bash
+# Validate JSON and YAML workflow/zap definitions for syntax errors
+python3 -c "import glob, json; [json.load(open(f)) for f in glob.glob('*.json')]"
+python3 -c "import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob('*.y*ml')]"
+
+# Scan automation configs for personal email OAuth hints, silent error ignoring, or hardcoded test IDs
+rg -ni "continue_on_error|ignore_errors|staging|sandbox|TODO|TBD|@gmail\.com" *zap* *workflow* *n8n* *webhook* *.json *.yaml *.yml *.js 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

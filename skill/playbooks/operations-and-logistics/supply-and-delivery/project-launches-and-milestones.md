@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/project-launches-and-milestones
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [launches, milestones, critical-path, capacity, scheduling]
+file_types: ["*.csv", "*.xlsx", "*.md", "*milestone*", "*launch*", "*raid*", "*schedule*"]
 ---
 # Domain Playbook: Project Launches and Milestones
 
@@ -46,6 +47,23 @@ tags: [launches, milestones, critical-path, capacity, scheduling]
 - **Mid-Flight Replacement PM:** Steps in at Week 5 of 8; tests clarity of dependency owners, cut lists, and active blocker tracking.
 - **Support / Ops Receiver:** Inherits the launched product on Day 1; tests runbooks, FAQ readiness, and hypercare staffing.
 - **Skeptical Executive Sponsor:** Demands scope/date/resource trade-offs early; tests whether P0 vs. P1 cut lines and kill/delay triggers are explicit.
+
+## Line-Level & Implementation Checks
+- **<= 75% Net Maker Utilization:** Verify planned FTE hours per milestone `<= 0.75 * Net_Available_Hours` (`~24–28h/week` after PTO, on-call, and recurring meetings).
+- **Milestone N -> N+1 Contract Match:** Confirm every milestone's `exit_artifact` explicitly satisfies the downstream milestone's required `input_artifact` (copy, legal, localized strings).
+- **External Gate SLA + Resubmit Buffer:** Check App Store, Legal, Security, and print/shipping gates include worst-case review SLA plus `1` rejection-and-resubmit cycle.
+- **Explicit P1 Cut Trigger Date:** Verify launch plan defines a `P1 Cut Trigger Date` (`T-14d` or `T-21d`) and separates `P0` must-haves from `P1/P2` cuttable scope.
+- **Shared Specialist Contention:** Audit critical-path owners across concurrent launches to ensure no single specialist is critical-path on `> 1` simultaneous milestone.
+- **Launch Freeze & Hypercare Owner:** Confirm launch week is de-conflicted against regional holidays/billing freezes and Days 2–14 hypercare has a named triage owner.
+
+## Verification Commands
+```bash
+# Flag TBD dates, missing owners, or unbuffered external gates in launch/RAID docs
+rg -n "TBD|TODO" *milestone* *launch* *raid* *schedule* *.md *.csv
+
+# Check milestone CSV for over-allocated weeks (> 75% net capacity) or missing exit_artifact
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["milestone"] for x in r if float(x.get("utilization_pct",0))>75 or not x.get("exit_artifact") or not x.get("owner")]; print("At-risk milestones:", bad)' milestones.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

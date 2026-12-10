@@ -3,6 +3,7 @@ id: health-and-lifestyle/sleep-and-recovery/sleep-hygiene-and-circadian-plans
 pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [sleep, circadian, hygiene, caffeine, insomnia]
+file_types: []
 ---
 # Domain Playbook: Sleep Hygiene & Circadian Plans
 
@@ -23,6 +24,12 @@ Run quantitative window, half-life, and schedule-drift checks across a 7-day cyc
 - **Social Jet Lag Delta**: Compute `|Weekend_MidSleep - Weekday_MidSleep|`. Flag shifts >60–90 minutes (e.g., 11 PM–7 AM Mon–Fri vs. 2 AM–11 AM Sat–Sun) that induce Monday morning circadian whiplash.
 - **Nap Interference Check**: Verify naps stay <= 20–30 minutes and end >= 7–8 hours before bedtime so adenosine sleep drive is not depleted.
 - **Bad-Night Recovery Simulation**: Walk through a 4.5-hour sleep night—confirm the plan bans oversleeping +3 hours or 4 PM espresso rescue, keeping wake time anchored within 60 minutes.
+
+## Line-Level & Implementation Checks
+- **Sleep Opportunity vs. Latency Margin**: Verify `Lights_Out_To_Alarm >= Target_Sleep + 30–45 min` to account for normal sleep latency and brief awakenings.
+- **Caffeine & Alcohol Cutoff Math**: Confirm last caffeine sits `>= 8–10 hours` before bedtime and alcohol/heavy meals finish `>= 3 hours` before lights-out.
+- **Weekend Mid-Sleep Drift**: Compute `|Weekend_MidSleep - Weekday_MidSleep|`; flag drift `>60 minutes` as social jet lag.
+- **Clinical Red-Flag Gate**: Verify loud snoring, witnessed apneas, or `>= 3 months` chronic insomnia trigger sleep-medicine/CBT-I referral rather than stricter hygiene rules.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

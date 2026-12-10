@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/api-docs-and-readmes
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [documentation, api-reference, readme, quickstart, developer-experience]
+file_types: ["*.md", "*.mdx", "openapi.*", "swagger.*"]
 ---
 # Domain Playbook: API Docs and READMEs
 *Covers: Developer quickstarts, REST/GraphQL/RPC references, SDK READMEs, auth setup, error catalogs, and migration guides.*
@@ -42,6 +43,19 @@ tags: [documentation, api-reference, readme, quickstart, developer-experience]
 - **Hostile Integrator at 2 AM**: Debugging a `422` or `429` in production; reads only the error table and retry rules.
 - **Literal Automated Codegen / LLM Agent**: Follows documented parameter names, types, and defaults verbatim with zero human intuition.
 - **Security Reviewer**: Scans every snippet for overly broad scopes (`admin:*`), insecure `http://` prod examples, and unsafe secret storage.
+
+## Line-Level & Implementation Checks
+- **Curl & SDK Snippet Flag Parity**: Cross-check every CLI flag, endpoint path, HTTP method, query param, and JSON field in `*.md` / `*.mdx` code blocks against `openapi.*` / `swagger.*` or actual CLI `--help` output.
+- **Placeholder & Secret Hygiene**: Verify all auth headers and URLs use explicit `<API_KEY>` / `<ACCESS_TOKEN>` / `https://api.example.com/v1` placeholders—never realistic key prefixes (`sk_live_`, `ghp_`) or internal staging hostnames.
+- **Broken Internal & External Links**: Check every relative file link (`./docs/...`), anchor (`#rate-limits`), and external reference URL for `404`s or stale section slugs.
+- **Runnable Quickstart Completeness**: Inspect every Quickstart code block for missing `import` statements, unescaped shell quotes, undefined env vars, or omitted expected output.
+- **Error & Pagination Contract Coverage**: Verify list endpoints document `limit`/`cursor` parameters and error tables include exact HTTP status codes (`400`, `401`, `403`, `404`, `422`, `429`, `5xx`) with retry/backoff guidance.
+
+## Verification Commands
+- `spectral lint openapi.* swagger.*` — lints OpenAPI/Swagger specs for schema, auth, and response-code completeness.
+- `lychee --no-progress *.md *.mdx` — checks all internal anchors, relative file paths, and external URLs for broken links.
+- `markdownlint *.md *.mdx` — validates Markdown syntax, fenced code block languages, and heading hierarchy.
+- `rg -n "(sk_live_|ghp_|AKIA|http://localhost|TODO|FIXME)" *.md *.mdx` — catches leaked token prefixes, unreplaced local URLs, and draft markers.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

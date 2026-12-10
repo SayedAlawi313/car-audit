@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/photography-and-shoot-plans
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [photography, shoot-plan, lighting, production, call-sheet]
+file_types: ["*.md", "*.csv", "*.xmp", "*call-sheet*", "*shot-list*"]
 ---
 # Domain Playbook: Photography and Shoot Plans
 
@@ -21,6 +22,25 @@ tags: [photography, shoot-plan, lighting, production, call-sheet]
 3. **Glare, Weather & Power Contingencies**: Audit reflective products (glass/metal), outdoor daylight shoots (rain backup + sun-path azimuth), and venue circuit breakers (aggregate strobe/continuous wattage <= 80% of 15A/20A circuit capacity).
 4. **30% Schedule Cut Triage**: Mark top 60% "Non-Negotiable Hero" vs. 40% "Cuttable Variant" shots upfront so a 2-hour delay on set triggers clean triage instead of rushing hero lighting.
 5. **Dual-Card & Offload Verification**: Confirm camera dual-slot recording plus same-day checksum copy to 2 independent drives before formatting any memory card.
+
+## Line-Level & Implementation Checks
+- **Shot-List Time Sum & Buffer Math**: Sum `setup_min + shoot_min` across all CSV/table rows; verify total scheduled minutes <= `85%` of net call-to-wrap window (excluding mandatory meal breaks).
+- **Power & Circuit Load Arithmetic**: Sum strobe/LED wattage per lighting setup and verify total draw stays `<= 80%` of venue breaker rating (e.g., `<= 1,440W` on a `15A/120V` circuit).
+- **Aspect-Ratio Crop Annotations**: Confirm every hero shot row specifies required final aspect ratios (`16:9`, `4:5`, `9:16`) and negative-space overlay margins.
+- **Release & Permit Completeness**: Verify every talent, minor guardian, and private-location row links to a signed commercial release file before wrap.
+- **XMP / ColorChecker Reference Integrity**: Check exported RAW/XMP sidecars for consistent white-balance/ColorChecker profile anchors across multi-camera bodies.
+
+## Verification Commands
+```bash
+# Sum scheduled shot-list durations (expects duration_min column in shot-list.csv)
+python3 -c "import csv; r=csv.DictReader(open('shot-list.csv')); print('Total min:', sum(float(x['duration_min']) for x in r))"
+
+# Verify EXIF orientation, lens, and color space across delivered shoot selects
+exiftool -s -ImageSize -ColorSpace -WhiteBalance selects/*.jpg
+
+# Check for missing release flags or TBD contacts in call sheet
+rg -ni 'TBD|MISSING|UNCONFIRMED' call-sheet.md shot-list.csv
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

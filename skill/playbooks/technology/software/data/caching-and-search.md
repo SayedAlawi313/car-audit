@@ -3,6 +3,7 @@ id: technology/software/data/caching-and-search
 pillar: technology
 subdomain: software
 tags: [redis, caching, elasticsearch, search, invalidation]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.json", "*.yaml"]
 ---
 # Domain Playbook: Caching & Search
 
@@ -45,6 +46,16 @@ tags: [redis, caching, elasticsearch, search, invalidation]
 - **Cross-Tenant Cache Probe**: Requests `/api/settings` immediately after Tenant A populated an improperly scoped cache key.
 - **Stale Search Ghost**: Views a deleted or made-private document in search autocomplete 20 minutes after DB deletion.
 - **Cold Redis Restart**: Wipes 100% of cached entries at peak Monday 09:00 traffic.
+
+## Line-Level & Implementation Checks
+- **Tenant & version key scoping**: Verify every Redis/Memcached key template includes `v{schema}:{tenant_id}:{entity}:{id}` (plus locale/currency if applicable) and never omits tenant isolation.
+- **No blocking `KEYS *` or unbounded scans**: Grep for `KEYS`, `SMEMBERS`, or `HGETALL` on unbounded collections in runtime paths; require `SCAN` with `COUNT` or bounded sets.
+- **Singleflight & error-TTL separation**: Confirm cache-miss loaders coalesce concurrent misses (`singleflight` / mutex) and never cache `null` or transient DB errors with long TTLs.
+- **Pre-filtered search ACLs**: Verify Elasticsearch/OpenSearch/pgvector queries inject `tenant_id` / `acl` inside the `filter` / `WHERE` clause before `top_k` scoring.
+
+## Verification Commands
+- `rg -n "\\b(KEYS|FLUSHALL|FLUSHDB)\\b" src/` — flags dangerous blocking Redis commands in application code.
+- `pytest -q tests/cache/` / `npm test` / `go test ./...` — runs tenant-key isolation, stampede coalescing, and search-ACL tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

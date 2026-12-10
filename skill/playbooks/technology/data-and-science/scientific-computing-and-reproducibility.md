@@ -3,6 +3,7 @@ id: technology/data-and-science/scientific-computing-and-reproducibility
 pillar: technology
 subdomain: data-and-science
 tags: [reproducibility, scientific-computing, environments, lineage, numerical-stability]
+file_types: ["*.py", "*.ipynb", "*.r", "*.R", "*.jl", "requirements*.txt", "pyproject.toml", "environment.yml"]
 ---
 # Domain Playbook: Scientific Computing and Reproducibility
 
@@ -43,6 +44,17 @@ tags: [reproducibility, scientific-computing, environments, lineage, numerical-s
 - **Numerical Analyst**: Hunts for `log(0)`, `exp(overflow)`, unscaled matrices, and ignored solver `success == False` flags.
 - **Data Lineage Auditor**: Demands exact SHA-256 hash and script commit linking Figure 3 back to raw sensor files.
 - **Hidden-State Notebook Breaker**: Runs Restart & Run All immediately to expose mutated globals and deleted setup cells.
+
+## Line-Level & Implementation Checks
+- **Pinned lockfile & seed propagation**: Check dependencies use exact `==` pins (or lockfiles) and all RNGs (`random`, `numpy.random.default_rng(seed)`, `torch.manual_seed(seed)`) are seeded from a single config constant.
+- **Read-only raw data & atomic writes**: Verify scripts never overwrite files under `data/raw/`; outputs must write to `data/processed/` via temp file + `os.replace()`.
+- **Solver convergence & NaN assertions**: Check `scipy.optimize` / ODE solver calls assert `res.success` (raising on non-convergence) and guard `log()` / division against zero or `NaN` propagation.
+- **File handle & encoding discipline**: Confirm `open(..., encoding="utf-8")` and `with ... as f:` context managers are used consistently across CSV/HDF5/NetCDF I/O.
+
+## Verification Commands
+- `pytest -q` — runs numerical stability, conservation, and seed-determinism tests.
+- `jupyter nbconvert --to notebook --execute --inplace *.ipynb` — verifies notebooks execute cleanly top-to-bottom on a fresh kernel.
+- `sha256sum -c data/raw/checksums.sha256` — verifies raw dataset immutability and integrity.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

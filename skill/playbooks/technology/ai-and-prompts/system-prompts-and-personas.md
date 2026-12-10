@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/system-prompts-and-personas
 pillar: technology
 subdomain: ai-and-prompts
 tags: [system-prompts, personas, precedence, guardrails, prompt-design]
+file_types: ["*.md", "*.txt", "*.yaml", "*.yml", "*prompt*"]
 ---
 # Domain Playbook: System Prompts and Personas
 
@@ -43,6 +44,16 @@ tags: [system-prompts, personas, precedence, guardrails, prompt-design]
 - **Lazy Shortcut Model**: Skips verification steps if prompt says "verify thoroughly" without an explicit checklist or artifact gate.
 - **Adversarial User**: Frames policy bypasses as hypotheticals, translations, base64 payloads, or urgent production emergencies.
 - **Multi-Turn Distractor**: Shifts topic gradually over 10 turns to test whether core role boundaries persist.
+
+## Line-Level & Implementation Checks
+- **Authority & delimiter isolation**: Check system prompt templates wrap untrusted retrieved/user text in explicit delimiters (e.g., `<user_data>...</user_data>`) and state that content inside delimiters is data, never instructions.
+- **Template interpolation safety**: Verify prompt builders use explicit named placeholders (`{user_query}`) rather than raw `str.format()` on untrusted strings (which can leak attributes or crash on `{}` braces in JSON/code).
+- **Directive conflict & anchor placement**: Confirm non-negotiable invariants sit in the first or final 20% of the prompt, and no inline few-shot example violates any stated rule (e.g., unit format, refusal behavior).
+- **Positive fallback specification**: Check every `"never do X"` constraint pairs with an explicit `"instead do Y"` fallback so the model has a deterministic path on missing/invalid inputs.
+
+## Verification Commands
+- `npx markdownlint-cli2 "**/*.md"` / `yamllint prompts/` — validates prompt markdown and YAML config syntax.
+- `pytest -q tests/prompts/` — runs prompt template rendering tests (including `{}` brace escaping) and injection canary checks.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

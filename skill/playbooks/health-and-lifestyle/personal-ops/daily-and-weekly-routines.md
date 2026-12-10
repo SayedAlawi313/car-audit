@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-ops/daily-and-weekly-routines
 pillar: health-and-lifestyle
 subdomain: personal-ops
 tags: [routines, time-math, resilience, weekly-review, buffers]
+file_types: []
 ---
 # Domain Playbook: Daily & Weekly Routines
 
@@ -23,6 +24,12 @@ Run quantitative 24-hour conservation, transition-drag, and disruption checks:
 - **Week-1 vs. Week-6 Endurance Test**: Strip away novelty excitement—if the morning routine requires 90 minutes across 8 discrete steps (cold plunge, journal, meditate, stretch, read, macro-cook), predict Week-6 collapse and compress to 2–3 core anchors.
 - **1-Day vs. 3-Day Slip Simulation**: Simulate missing Tuesday completely, then missing Tue–Thu due to illness/crunch. Verify Friday uses a pre-scoped *Re-Entry Floor* (no double-workouts, no marathon backlog guilt) rather than restarting from scratch next Monday.
 - **Sunday-Night Cascade Test**: Check whether late Sunday prep/cleanup creates Monday sleep debt that topples the whole week's wake-time anchor.
+
+## Line-Level & Implementation Checks
+- **24-Hour Sum Verification**: Add every block's duration across the day (`sleep + hygiene + meals + commute + work + chores + routine + wind-down`); flag any day totaling `>23.0 hours` (zero slack) or omitting transition minutes between locations.
+- **Best/Median/Worst Tier Parity**: Confirm every core routine step has an explicit `Worst-Day` scaled equivalent (`<= 15 min` total floor) so travel/illness days do not default to `0%`.
+- **Anchor-Cue Specificity**: Inspect each routine step for a concrete physical trigger (`"after brewing coffee"`, `"before opening laptop"`); flag floating time wishes like `"sometime in evening"`.
+- **Re-Entry Rule Without Backlog Stacking**: Verify post-lapse instructions explicitly prohibit doubling missed workouts or cramming 3 days of habits into Day 4.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

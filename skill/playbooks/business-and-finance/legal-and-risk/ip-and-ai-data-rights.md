@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/ip-and-ai-data-rights
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [ip-rights, ai-governance, data-rights, training-data, indemnity]
+file_types: ["*.pdf", "*.docx", "*.md", "*.json", "*.yaml", "*dpa*", "*ip*"]
 ---
 # Domain Playbook: IP & AI Data Rights
 
@@ -42,6 +43,23 @@ tags: [ip-rights, ai-governance, data-rights, training-data, indemnity]
 - **Diligence IP Attorney**: Checks every early contractor invoice and founder assignment back to Commit #1.
 - **Tenant Concerned About Leakage**: Probes whether their proprietary docs improve competitors' responses via shared embeddings or weights.
 - **Legal Counsel Escalation Gate**: Assesses copyright, dataset provenance, regulatory AI Act obligations, and indemnity caps.
+
+## Line-Level & Implementation Checks
+- **Upstream API Zero-Retention Flag**: Inspect LLM/AI client configs and API endpoints to verify enterprise zero-data-retention (`ZDR`) / `training=false` headers match DPA non-training promises.
+- **Indemnity Cap vs. Upstream Asymmetry**: Compare customer-facing AI IP indemnity clauses against upstream model provider indemnity caps (`12 months fees` / exclusions) to flag unhedged liability gaps.
+- **Input/Output/Weights Ownership Split**: Check SOW/MSA clauses distinguish pre-existing customer data, vendor platform IP, fine-tuned adapter weights, and generated outputs.
+- **Tenant Namespace Isolation**: Verify RAG vector-store queries and fine-tune job configs enforce mandatory `tenant_id` filtering and per-tenant adapter isolation.
+- **PIIA/CIIA Execution Chain**: Audit contractor and early-founder agreements for signed invention assignment (`Work Made for Hire` + present-tense `"hereby assigns"`) covering pre-incorporation commits.
+- **Eval Dataset Anonymization Gate**: Confirm prompt-logging / human-eval pipelines strip PII and exclude ZDR-protected tenants unless explicit written opt-in exists.
+
+## Verification Commands
+```bash
+# Scan codebase and AI configs for consumer/non-ZDR endpoints or missing tenant_id filters
+rg -n "openai|anthropic|training|zero_retention|tenant_id|TBD|TODO" --glob "*.{json,yaml,md,py,ts}" .
+
+# Check DPA/contract markdown or extracted text for uncapped AI indemnity vs liability cap clauses
+rg -ni "indemnif|unlimited liability|work made for hire|hereby assigns|train(ing)? on customer" --glob "*.{md,txt}" .
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

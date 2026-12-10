@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/worldbuilding-and-magic-syste
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [worldbuilding, magic-systems, lore, continuity, speculative]
+file_types: []
 ---
 # Domain Playbook: Worldbuilding and Magic Systems
 
@@ -21,6 +22,13 @@ tags: [worldbuilding, magic-systems, lore, continuity, speculative]
 3. **Travel & Logistics Math**: Check map scale vs. stated travel speed (days on horseback, warp transit, courier latency). Verify army supply lines, messages, and reinforcements obey the same speed limits across all chapters.
 4. **Exposition-per-Page Budget**: Sample opening 3 chapters; flag any uninterrupted lore exposition exceeding 150 words without active character conflict or sensory stakes.
 5. **Iceberg Cut Test**: Identify worldbuilding details that never affect character choices or setting constraints; move 100% of inert encyclopedia trivia out of the main narrative into appendix/bible notes.
+
+## Line-Level & Implementation Checks
+- **Rule-Cost Line Verification**: For every spell, tech capability, or faction power used in a scene, verify the text shows its stated cost, cooldown, or resource consumption—never free casting after establishing scarcity.
+- **Distance, Speed & Currency Unit Consistency**: Check all map distances, travel times, and monetary values against a single canonical scale (e.g., `30 miles/day` on horseback, `1 gold = 100 silver`) to prevent order-of-magnitude drift.
+- **Proper-Noun Density per Page**: Flag any single page introducing > 3 unfamiliar invented proper nouns without immediate contextual grounding.
+- **Anachronistic Idiom Sweep**: Scan dialogue and narration for Earth-specific idioms ("marathon", "French toast", "Achilles heel", "radar") that break immersion in secondary-world or non-Earth settings.
+- **Second-Order Consequence Check**: Verify that any newly introduced technology or magic rule (e.g., instant messaging, healing, flight) is reflected in local architecture, commerce, and security protocols.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

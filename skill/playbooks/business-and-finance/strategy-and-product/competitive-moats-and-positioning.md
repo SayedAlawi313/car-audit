@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/competitive-moats-and-positioning
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [positioning, moats, competition, switching-costs, differentiation]
+file_types: []
 ---
 # Domain Playbook: Competitive Moats & Positioning
 
@@ -42,6 +43,13 @@ tags: [positioning, moats, competition, switching-costs, differentiation]
 - **Cynical Category Analyst**: Rejects unsupported superlatives and demands reproducible benchmarks or customer proof.
 - **Risk-Averse Buyer**: Evaluates whether a startup will still exist in 3 years vs. safe incumbent choice.
 - **Fast-Follow Clone Competitor**: Copies public UI and undercuts pricing by 50% using lower CAC regions.
+
+## Line-Level & Implementation Checks
+- **Claim-to-Evidence Pairing**: Inspect every positioning statement and battlecard row to ensure adjectives ("fastest", "AI-native", "seamless") are paired with a verifiable metric, benchmark date, or architectural mechanism.
+- **Status-Quo Alternative Coverage**: Verify the competitive matrix includes "Do Nothing / Spreadsheets / Internal Script" alongside named software competitors.
+- **Moat Compounding Mechanism**: Check each claimed moat specifies *how* unit advantage compounds between Month 12 and Month 36 (e.g., switching-cost hours, proprietary labeled feedback loop) rather than circularly restating market share.
+- **Exclusion Boundary Clarity**: Confirm the ICP section explicitly names who the product is *not* built for to prevent contradictory sales messaging.
+- **Battlecard Freshness Date**: Verify every competitor comparison row carries an explicit `last_verified` date (`<= 6 months` old) so reps do not cite deprecated rival pricing or features.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

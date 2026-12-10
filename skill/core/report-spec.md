@@ -8,7 +8,7 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 ## CAR Audit Report — <Target Artifact>
 
 - **Verdict:** `BLOCK` | `REVISE` | `PASS WITH NOTES` | `PASS`
-- **Scope & Playbooks:** <1–2 leaf playbooks or fallback used; target version/lines>
+- **Scope & Playbooks:** <target inventory by file/artifact type + every matching leaf playbook loaded (1 per distinct type) or fallback; target version/lines>
 - **Top Risk:** <1-sentence summary of highest-impact failure path>
 
 ### C — Critical Blockers
@@ -27,6 +27,8 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 ### S — Skill Evolution & Upstream Candidates *(only when reusable pattern or Topic Gap found)*
 - **`S1` [<Pillar/Subdomain>]** — *Target:* `playbooks/<pillar>/<subdomain>/<slug>.md`
   - *Reusable Pattern:* <why this logic belongs in upstream playbooks>
+- **`S-A` [New-Leaf Proposal]** *(required whenever a file/artifact type has no matching leaf)* — *Suggested `id`:* `<pillar>/<subdomain>/<slug>` | *`file_types`:* `["*.ext", ...]`
+  - *Starter Checks:* <2–4 concrete line-level checks & verification commands>
 ```
 
 ## 2. Severity & Verdict Rubrics
@@ -36,18 +38,19 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 | **`BLOCK`** | >= 1 Critical Blocker (`C`) causing data loss, safety/security breach, financial/legal failure, impossible math, or broken core contract. Do not execute until fixed. |
 | **`REVISE`** | Zero `C` blockers, or `C` blockers are localized, plus significant `A`/`R` gaps that jeopardize reliability, deadlines, or clarity. |
 | **`PASS WITH NOTES`** | Core logic holds under stress; only low-risk `R` hardening or minor `A` clarifications remain. |
-| **`PASS`** | Zero `C`, zero unmitigated `A`, and no material `R` items after full adversarial simulation. |
+| **`PASS`** | Zero `C`, zero unmitigated `A`, and no material `R` items after full dual-granularity simulation. |
 
 ### Finding ID & Evidence Rules
 - Number findings sequentially (`C1`, `C2`...; `A1`, `A2`...; `R1`, `R2`...; `S1`, `S2`...). If a category has zero findings, write `None found.` (never omit the heading for `C`, `A`, or `R`).
-- Every `C` and `A` item MUST cite a concrete artifact location (heading, line range, formula, or step) and trace an explicit mechanism—never generic advice.
+- Cover both **macro-level** risks (architecture, UX, security, conservation math) and **micro-level** defects (`## Line-Level & Implementation Checks`). Every `C` and `A` item MUST cite a concrete artifact location (`file:line`, heading, formula, cell, or clause) and trace an explicit mechanism—never generic advice.
 - Never inflate `R` polish items into `C` blockers.
 
 ### Read-Only Proof-of-Concept Verification Standard
 Every finding (`C`, `A`, or `R`) should include a non-destructive, read-only validation method:
-- **Unit/Instrumented Test Stub**: Define a reproducible test case using existing mock harnesses without modifying target production code.
+- **Active Verification Commands**: Run applicable non-mutating `## Verification Commands` from the loaded leaf playbooks (unit tests, linters, typecheckers, formula/schema validators) without editing target files.
+- **Unit/Instrumented Test Stub**: Define a reproducible test case using existing mock harnesses when runtime execution is unavailable.
 - **Static Trace / CLI Proof**: Specify exact input parameters, static invocation path, or non-destructive shell command (e.g., `curl -I`, `adb shell dumpsys`) to confirm defect behavior.
-- **Confidence Level**: Explicitly state whether the finding is `OBSERVED` (reproduced with output), `INFERRED` (code path analysis), or `HYPOTHESIS` (requires runtime environment).
+- **Confidence Level**: Explicitly state whether the finding is `OBSERVED` (reproduced with real command/test output), `INFERRED` (code/line path analysis), or `HYPOTHESIS` (requires runtime environment).
 
 ## 3. Permitted Additions
 
@@ -57,9 +60,9 @@ You may include ONLY these optional blocks when warranted:
 3. **`### S — Skill Evolution & Upstream Candidates`** whenever the audit uncovers:
    - a **reusable edge case** missing from the consulted leaf playbook,
    - a **false positive** in an existing playbook rule, or
-   - a **Topic Gap** (domain/subdomain lacked an appropriate leaf playbook and fell back to `playbooks/_first-principles-fallback.md`).
+   - a **Topic Gap** (any file/artifact type lacked a matching leaf playbook and fell back to `playbooks/_first-principles-fallback.md`).
 
-For a Topic Gap, propose ID `S-A` naming the candidate pillar/subdomain/slug (`playbooks/<pillar>/<subdomain>/<slug>.md`).
+For any Topic Gap, include a structured **`S-A` New-Leaf Proposal** specifying suggested `id` (`<pillar>/<subdomain>/<slug>`), `file_types` (glob/extension patterns), and starter line-level/verification checks.
 
 ## 4. Step 6 — Stop & Wait
 
@@ -75,9 +78,9 @@ Wait for the user's explicit selection, then hand off to `modes/apply-mode.md` (
 ## 5. Pre-Output Self-Check
 
 Verify all 6 gates before sending the report:
-1. **No target edits:** Zero workspace/repo files were modified during this audit.
-2. **Playbooks cited:** Scope header names the exact 1–2 leaf playbooks (or fallback) consulted.
-3. **Traceable findings:** Every `C`/`A` finding cites a location, failure trace, and verifiable fix.
-4. **Honest verification:** No unexecuted checks or shell outputs are claimed as run.
-5. **Contribution hook:** If a reusable edge case, false positive, or Topic Gap was found, `### S` and the `"contribute"` footer line are included.
+1. **No target edits:** Zero target/workspace source files were modified during this audit.
+2. **Inventory & playbooks cited:** Scope header lists the target file/artifact-type inventory and every matching leaf playbook (1 per distinct type) or fallback consulted.
+3. **Traceable dual-granularity findings:** Every `C`/`A` finding cites an exact location (`file:line`/section), failure trace, and verifiable fix across macro and micro levels.
+4. **Honest verification:** No unexecuted checks or shell outputs are claimed as `OBSERVED`.
+5. **Contribution hook:** If a reusable edge case, false positive, or Topic Gap was found, `### S` (with structured `S-A` New-Leaf Proposal if applicable) and the `"contribute"` footer line are included.
 6. **Clean stop:** Output ends cleanly at Step 6 waiting for user input.

@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/hiring-and-interview-loops
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [hiring, interviewing, scorecards, calibration, recruiting]
+file_types: ["*.md", "*.csv", "*.xlsx", "*jd*", "*scorecard*", "*rubric*", "*interview*", "*hiring*"]
 ---
 # Domain Playbook: Hiring & Interview Loops
 
@@ -43,6 +44,23 @@ tags: [hiring, interviewing, scorecards, calibration, recruiting]
 - **Vague Hiring Manager**: Changes role priorities mid-search ("actually we need ML infra, not backend") after 20 screens.
 - **Anchoring Executive**: Posts "must-hire!" in debrief channel before junior interviewers submit written scorecards.
 - **Recruiting Ops Partner**: Tracks stage conversion bottlenecks, interviewer SLA breaches, and comp band alignment.
+
+## Line-Level & Implementation Checks
+- **90-Day / 12-Month Outcome Anchors**: Verify the role scorecard defines measurable `90-day` and `12-month` outcomes before listing tool/year requirements.
+- **Competency-to-Stage 1:1 Mapping**: Check the interview loop matrix to confirm each competency is assigned to a dedicated stage/interviewer with zero uncoordinated duplicate resume-walkthroughs.
+- **1–4 Rubric Behavioral Anchors**: Audit every scorecard rubric cell for concrete observed evidence examples at levels `1` through `4`; reject subjective "culture fit" or "vibe" criteria.
+- **Work-Sample Time Cap & Realism**: Verify take-home or live work samples state an explicit `<= 3–4h` cap (or paid compensation) and mirror real Day-30 job artifacts.
+- **Loop SLA & Debrief Anti-Anchoring**: Confirm written feedback SLA (`<= 48h`), total pipeline target (`<= 2–3 weeks`), and independent scorecard submission prior to debrief discussion.
+- **Pre-Loop Comp Band & Geo Eligibility**: Verify approved salary/equity band and permitted states/countries/visa rules are locked in the req before first candidate screen.
+
+## Verification Commands
+```bash
+# Check JDs, scorecards, and rubrics for subjective "culture fit" or unfinished placeholders
+rg -ni "TBD|TODO|culture fit|ninja|rockstar|placeholder" *jd* *scorecard* *rubric* *interview* *hiring* *.md 2>/dev/null || true
+
+# Validate interview rubric CSVs for missing rating_1..rating_4 anchors or stage_owner
+python3 -c "import glob, csv; [print(f, i) for f in glob.glob('*scorecard*.csv') + glob.glob('*rubric*.csv') for i, r in enumerate(csv.DictReader(open(f)), 2) if not all(r.get(k) for k in ('competency', 'stage', 'rating_1', 'rating_4'))]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

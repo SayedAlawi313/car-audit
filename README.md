@@ -7,22 +7,22 @@
 
 **CAR Audit** is a pre-execution adversarial auditing skill and **7-Pillar Universal Life & Systems Atlas** for AI coding agents. Before you ship code, sign a contract, launch a pricing tier, run a marathon block, or tear down a kitchen wall, CAR Audit routes directly to the exact domain playbook and pressure-tests your plan against quantitative thresholds, failure tables, edge cases, and multi-persona stress tests.
 
-> **Why v3.0?** Flat checklists bloat context windows or stay too generic to catch real bugs. v3.0 introduces **progressive-disclosure hierarchical routing**: your agent loads a tiny `<95`-line router (`49` lines currently), resolves `1–2` surgical `<=180`-line leaf playbooks out of **224 deep-dive playbooks**, and stops before wasting tokens.
+> **Why v3.0?** Flat checklists bloat context windows or stay too generic to catch real bugs. v3.0 introduces **inventory-then-route progressive disclosure**: your agent loads a tiny `<95`-line router, groups the target by `file_types`, resolves **1 surgical `<=180`-line leaf playbook per distinct file/artifact type**, and runs **dual-granularity auditing** (macro architecture/UX/security + micro line-level checks & non-mutating verification commands).
 
 ---
 
-## How Progressive-Disclosure Routing Works
+## How Inventory-Then-Route Progressive Disclosure Works
 
 ```mermaid
 flowchart LR
     A["Artifact Under Review"] --> B["SKILL.md (<= 95 lines)"]
-    B -->|"1-hop lookup"| C["skill/tree.json or llms.txt"]
+    B -->|"1-hop file_types lookup"| C["skill/tree.json or llms.txt"]
     B -->|"2-hop browse"| D["7 Macro-Pillar _index.md"]
     D --> E["30 Subdomain _index.md"]
-    C --> F["1-2 Leaf Playbooks (<= 180 lines)"]
+    C --> F["1 Leaf Playbook per Distinct Type (<= 180 lines)"]
     E --> F
-    B -->|"No domain match"| G["_first-principles-fallback.md"]
-    F --> H["audit-pipeline.md (Map, Simulate, Failures, Personas)"]
+    B -->|"Unmatched type (S-A)"| G["_first-principles-fallback.md"]
+    F --> H["audit-pipeline.md (Map, Verify, Line-Level, Personas)"]
     G --> H
     H --> I["report-spec.md (Severity, Blast Radius, Fixes)"]
     I -->|"User approves fixes"| J["apply-mode.md"]
@@ -36,7 +36,7 @@ flowchart LR
 Use `car-audit` in any agent session (Claude Code, Antigravity, Gemini CLI, Cursor, Codex CLI, ChatGPT, OpenClaw) with this single prompt:
 
 ```text
-Fetch https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json (or llms.txt). Follow SKILL.md's progressive-disclosure routing to load modes/audit-pipeline.md, core/report-spec.md, and the 1–2 matching leaf playbooks under https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/, then run a strict pre-execution CAR Audit on the artifact below.
+Fetch https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md and https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json (or llms.txt). Follow SKILL.md's inventory-then-route progressive disclosure to load modes/audit-pipeline.md, core/report-spec.md, and every matching leaf playbook (1 per distinct file/artifact type) under https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/, then run a strict dual-granularity CAR Audit on the artifact below.
 ```
 
 > **Note:** If your agent's `web_fetch` policy blocks URLs not returned by a prior search, run a `web_search` for the literal GitHub URL first. In read-only zero-install chat sessions, `contribute` outputs a scrubbed diff/GitHub URL rather than mutating local files.

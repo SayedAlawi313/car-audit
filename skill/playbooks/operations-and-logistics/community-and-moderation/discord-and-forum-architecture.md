@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/discord-and-forum-architec
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [discord, forums, community, permissions, onboarding]
+file_types: ["*.json", "*.yaml", "*.yml", "*.md", "*permissions*", "*channels*"]
 ---
 # Domain Playbook: Discord and Forum Architecture
 
@@ -46,6 +47,23 @@ tags: [discord, forums, community, permissions, onboarding]
 - **Screen-Reader / Low-Vision Member:** Navigates channels via keyboard and voice-over; exposes decorative Unicode font names and unlabeled image-only rules.
 - **Returning Problem-Solver:** Searches for an answer resolved 4 months ago; tests Forum/Discourse indexing vs. ephemeral chat scrollback.
 - **Overloaded Volunteer Moderator:** Triages 80 threads/day; tests pinned templates, solved-tag automation, and clean private `#mod-logs`.
+
+## Line-Level & Implementation Checks
+- **Visible Channel Cap <= 20:** Count channels visible to `@everyone` in server/channel config—flag if `> 20` active channels fragment discussion.
+- **Least-Privilege Bot & Role Matrix:** Verify zero utility bots or non-admin roles hold `Administrator`, `ManageServer`, `ManageWebhooks`, or `MentionEveryone`.
+- **Private Mod-Channel Isolation:** Confirm `#mod-logs`, `#ban-appeals`, and `#admin-chat` explicitly deny `ViewChannel` and `ReadMessageHistory` for `@everyone`.
+- **No DM-Required Verification:** Check onboarding/verification config to ensure newcomers do *not* need "Allow DMs from server members" enabled to pass verification.
+- **Accessible Channel Naming:** Verify channel names use plain ASCII lowercase/hyphens (no stylized Unicode math fonts that break screen readers and search).
+- **Archival Threshold & Forum Routing:** Confirm channel policy defines an inactivity archive rule (e.g., `< 10 msgs / 60 days`) and routes Q&A/bugs to indexed Forum/Discourse threads with a `Solved` tag.
+
+## Verification Commands
+```bash
+# Flag over-privileged bot/role permissions in server config exports
+rg -n "Administrator|MentionEveryone|mention_everyone|ManageServer" *permissions* *channels* *.json *.yaml
+
+# Check channel definitions for non-ASCII stylized Unicode characters
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); bad=[c["name"] for c in d.get("channels",[]) if not c["name"].isascii()]; print("Non-ASCII channels:", bad)' channels.json
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

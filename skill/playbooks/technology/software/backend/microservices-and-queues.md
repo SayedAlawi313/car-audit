@@ -3,6 +3,7 @@ id: technology/software/backend/microservices-and-queues
 pillar: technology
 subdomain: software
 tags: [queues, kafka, idempotency, sagas, backpressure]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.rs", "*.proto"]
 ---
 # Domain Playbook: Microservices & Queues
 
@@ -45,6 +46,16 @@ tags: [queues, kafka, idempotency, sagas, backpressure]
 - **Poison-Pill Payload**: Contains `null` in a newly required field or invalid UTF-8 and crashes every consumer pod that touches it.
 - **Noisy-Neighbor Tenant**: Dumps `200,000` bulk import events in 10 seconds, starving single-event interactive jobs in a shared FIFO queue.
 - **Split-Second Crash**: Kills the producer process 2 milliseconds after `COMMIT` and before `broker.publish()` returns.
+
+## Line-Level & Implementation Checks
+- **Transactional outbox & idempotency**: Verify state-changing handlers write DB rows and outbox events in the same transaction, and consumers deduplicate via `INSERT ... ON CONFLICT DO NOTHING` or monotonic `version < msg_version`.
+- **Partial batch failure & DLQ routing**: Check SQS/Kafka batch consumers catch per-record errors and return `batchItemFailures` (or route poison pills to DLQ after `max_attempts`) rather than failing the whole batch.
+- **Graceful `SIGTERM` drain**: Confirm worker loops listen for `SIGTERM`, stop polling new messages, await in-flight handlers within `terminationGracePeriodSeconds`, and close broker/DB connections.
+- **Bounded prefetch & backoff jitter**: Verify consumer `prefetch_count` / `MaxNumberOfMessages` is bounded and retries use `min(cap, base * 2^attempt) * random()`.
+
+## Verification Commands
+- `go test ./...` / `pytest -q tests/workers/` / `npm test` — runs idempotent-consumer, poison-pill batch, and outbox-atomicity tests.
+- `buf lint` / `buf breaking` — validates Protobuf message schema compatibility across producers and consumers.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

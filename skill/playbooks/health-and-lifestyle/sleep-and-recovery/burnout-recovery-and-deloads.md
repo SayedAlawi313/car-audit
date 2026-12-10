@@ -3,6 +3,7 @@ id: health-and-lifestyle/sleep-and-recovery/burnout-recovery-and-deloads
 pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [burnout, deload, recovery, workload, boundaries]
+file_types: []
 ---
 # Domain Playbook: Burnout Recovery & Deloads
 
@@ -23,6 +24,12 @@ Run quantitative load-reduction, recovery-latency, and re-entry checks:
 - **Training/Physical Load Coupling**: Check intense HIIT/heavy lifting during severe life burnout; high-cortisol states require shifting to walking/Zone 2/mobility until resting HR and sleep stabilize.
 - **Phased Re-Entry Gate Test**: Simulate Week 4 return at 50% -> 75% -> 90% load; require objective green-light metrics (morning energy, sleep latency, irritability, focus) for >= 7 days before adding commitments back.
 - **Vacation-Snapback Check**: Test what happens the first Monday after a 7-day leave—if inbox backlog and unchanged expectations remain, burnout recurs within 10 days.
+
+## Line-Level & Implementation Checks
+- **Subtraction-First Accounting**: List obligations explicitly paused/delegated alongside recovery activities added; flag plans where net weekly committed hours drop `<25%`.
+- **Rest-Block Cognitive Purity**: Inspect "rest" blocks for passive screen/work-chat leakage (`Slack`, email, news feeds); reclassify screen-heavy blocks as cognitive load.
+- **Physical-Intensity Downgrade**: Verify HIIT/heavy barbell blocks are stepped down to Zone 2 walking/mobility until sleep latency and resting HR stabilize.
+- **Phased Re-Entry Gates**: Confirm return-to-work steps specify `50% -> 75% -> 90%` weekly caps with a `7-day` stability check before each step-up, plus Day-1 inbox triage protection.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: technology/data-and-science/ml-training-and-feature-stores
 pillar: technology
 subdomain: data-and-science
 tags: [machine-learning, feature-store, data-leakage, training, validation]
+file_types: ["*.py", "*.ipynb", "*.sql", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: ML Training and Feature Stores
 
@@ -43,6 +44,17 @@ tags: [machine-learning, feature-store, data-leakage, training, validation]
 - **Feature-Store Skew Hunter**: Diffs logged online feature vectors against historical backfill SQL row-by-row.
 - **Spot-Instance Trainer**: Assumes 12-hour training job never gets preempted and loses 11 hours with no mid-epoch checkpoint.
 - **Minority-Slice Auditor**: Inspects error rates for low-volume regions, new accounts, and edge demographics masked by global averages.
+
+## Line-Level & Implementation Checks
+- **Pipeline fit-vs-transform isolation**: Verify `StandardScaler`, `SimpleImputer`, `TargetEncoder`, and `SMOTE` are wrapped inside `sklearn.pipeline.Pipeline` (or fit strictly on `X_train`), never called on `X_all` prior to `split()`.
+- **Point-in-time join inequalities**: Check offline feature-backfill SQL uses `feature_ts <= label_ts - INTERVAL ...` (strictly `ASOF JOIN` / causal window) and never `ON a.entity_id = b.entity_id` without time bounds.
+- **Time-based & group-based splitting**: Confirm sequential or entity-grouped datasets use `TimeSeriesSplit` / `GroupKFold` rather than `train_test_split(..., shuffle=True)`.
+- **Solver & checkpoint error handling**: Verify training loops check `model.converged_` / `loss.isnan()` and save checkpoints atomically (`torch.save(tmp); os.replace(tmp, final)`).
+
+## Verification Commands
+- `pytest -q tests/ml/` — runs leakage-canary, point-in-time join parity, and preprocessing-isolation tests.
+- `ruff check .` / `mypy src/` — checks Python training and feature-pipeline type/lint hygiene.
+- `sqlfluff lint feature_repo/` — validates offline feature-store SQL definitions.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

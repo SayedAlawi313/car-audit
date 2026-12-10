@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/moving-day-and-inventory-checklists
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [moving, logistics, inventory, packing, relocation]
+file_types: ["*.csv", "*.md", "*inventory*", "*moving*", "*checklist*"]
 ---
 
 # Domain Playbook: Moving Day & Inventory Checklists
@@ -26,6 +27,19 @@ tags: [moving, logistics, inventory, packing, relocation]
    - Simulate 2 hours of unexpected traffic or slow packing: if origin elevator slot is `09:00–12:00` and destination elevator closes at `17:00`, a late load leaves the entire household sleeping on empty floors while a loaded truck sits overnight in an unsecured street lot (high theft risk!). Verify `>= 24-hr` packing completion BEFORE crew arrival and overlap lease keys by `>= 2–3 days` where possible.
 4. **First-Night & Unpacking Triage Walkthrough**:
    - At `21:00` exhausted with 60 stacked boxes, can you shower, make the bed, brush teeth, charge phones, brew morning coffee, and assemble the bed frame without opening 15 random boxes? Verify a dedicated **"Open First / Car-Carry" kit** travels in your personal vehicle!
+
+## Line-Level & Implementation Checks
+- **Cubic Volume & Truck-Size Match**: Sum estimated item/box `m³` (or `cu ft`) against truck capacity (`15–16 ft` = `~18 m³`, `20 ft` = `~28 m³`, `26 ft` = `~45 m³`); flag `<15%` volume margin.
+- **Box Weight & Hazmat Tagging**: Verify book/heavy-item boxes are capped at `1.5 cu ft` (`<= 18 kg`) and propane, paint, bleach, Li-ion banks, passports, and Rx are tagged `NO_TRUCK` / `CAR_CARRY`.
+- **Clearance & COI Gate**: Confirm doorway/stair-turn dimensions for largest furniture items, origin/destination elevator windows, and building COI lead time are populated.
+- **First-Night & Hardware-Bag Line**: Verify `"Open First"` survival box and `"screws taped to frame"` appear for every disassembled bed/table.
+
+## Verification Commands
+```bash
+# Check moving inventory CSVs for missing room/weight/carry-mode fields
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *inventory* *moving* *checklist* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*inventory*.csv')+glob.glob('*moving*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

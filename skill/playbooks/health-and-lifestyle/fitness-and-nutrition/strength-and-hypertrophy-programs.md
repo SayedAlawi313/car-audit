@@ -3,6 +3,7 @@ id: health-and-lifestyle/fitness-and-nutrition/strength-and-hypertrophy-programs
 pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [strength, hypertrophy, progressive-overload, volume, deload]
+file_types: ["*.csv", "*.xlsx", "*.json", "*workout*", "*program*", "*split*"]
 ---
 # Domain Playbook: Strength & Hypertrophy Programs
 
@@ -23,6 +24,19 @@ Run quantitative load, duration, and progression checks before week 1:
 - **Session Duration Budget**: Calculate `Warmup (10m) + Sum(Sets * (WorkTime + RestTime)) + Transitions (2m/exercise)`. If total exceeds the user's gym window by >10%, cut junk volume or switch to supersets/antagonist pairs.
 - **Progression Horizon Check**: Project 6–8 weeks of planned weight increments (e.g., +2.5 kg/week). If projections exceed realistic strength gain rates (>5–10% on compounds in 8 weeks for intermediates), verify autoregulation or micro-loading exists.
 - **Dry-Run Verification**: Walk Day 1 through Day 4 assuming 1 missed session, 1 occupied squat rack, and a 5-hour sleep night—confirm swap exercises and RPE auto-drops exist.
+
+## Line-Level & Implementation Checks
+- **Exercise Row Completeness**: Every exercise line must specify sets, rep range (or target reps), intensity (`RPE`/`RIR` or `%1RM`), rest interval, and progression rule; flag bare lines like `"Bench Press 3x10"`.
+- **Weekly Set & Fractional Volume Sum**: Sum direct + fractional (`0.5` for synergists like triceps on bench, biceps on rows) sets per muscle group per week; flag `<6` (under-dosed) or `>25` (junk volume) sets.
+- **Plate-Increment & Load-Jump Feasibility**: Verify prescribed weekly weight jumps match available gym plate increments (`1.25 kg`/`2.5 lb` minimum) and never exceed `5%`/week on compounds past Week 2.
+- **Rest-Recovery Spacing**: Check consecutive training days for same-muscle or heavy axial overlap (e.g., heavy deadlifts the day after heavy squats) without at least `48 h` recovery.
+
+## Verification Commands
+```bash
+# Validate workout CSV/JSON files for missing sets/reps/RPE fields or formula errors
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *workout* *program* *split* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*workout*.csv')+glob.glob('*program*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

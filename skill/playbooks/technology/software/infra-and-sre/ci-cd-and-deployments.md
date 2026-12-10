@@ -3,6 +3,7 @@ id: technology/software/infra-and-sre/ci-cd-and-deployments
 pillar: technology
 subdomain: software
 tags: [cicd, deployments, rollback, github-actions, canary]
+file_types: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", "Jenkinsfile", "*.tf", "*.hcl", "*.sh"]
 ---
 # Domain Playbook: CI/CD & Deployments
 
@@ -45,6 +46,17 @@ tags: [cicd, deployments, rollback, github-actions, canary]
 - **30-Second Double-Merge**: Two engineers merge PRs to `main` back-to-back during a hotfix.
 - **Corrupt Canary Release**: Passes all unit tests in CI, then panics on 10% of production requests due to missing prod config.
 - **Registry-Down Rollback**: Needs to revert prod within 3 minutes while Docker Hub / npm is experiencing an outage.
+
+## Line-Level & Implementation Checks
+- **SHA-pinned Actions & frozen lockfiles**: Verify every `uses:` step pins a 40-char commit SHA (not `@main` or `@v4`) and install steps use `npm ci` / `pnpm install --frozen-lockfile` / `pip install --require-hashes`.
+- **Workflow `permissions:` & PR trigger safety**: Check workflows declare minimal `permissions:` (e.g., `contents: read`) and never use `pull_request_target` with `actions/checkout` on `github.event.pull_request.head.sha`.
+- **Prod `concurrency` & no auto-cancel**: Confirm production deploy jobs set `concurrency: { group: prod-deploy, cancel-in-progress: false }` so migrations/applies are never killed mid-flight.
+- **Unquoted expression injection**: Check `run:` blocks never interpolate `${{ github.event.pull_request.title }}` or branch names directly into shell strings; pass via `env:` instead.
+
+## Verification Commands
+- `actionlint` — validates GitHub Actions workflow syntax, expression types, and shell script quoting.
+- `terraform validate` / `tflint` — checks Terraform/HCL syntax, deprecated attributes, and provider constraints.
+- `shellcheck scripts/*.sh` — catches unquoted variables and missing `set -euo pipefail` in deploy scripts.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

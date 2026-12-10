@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/supplier-and-lead-time-risk
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [suppliers, lead-time, sourcing, risk, quality]
+file_types: ["*.csv", "*.xlsx", "*.md", "*supplier*", "*bom*", "*po*", "*qc*"]
 ---
 # Domain Playbook: Supplier and Lead-Time Risk
 
@@ -46,6 +47,23 @@ tags: [suppliers, lead-time, sourcing, risk, quality]
 - **CFO / Cash-Flow Controller:** Reviews MOQ commitments and freight spikes; tests working-capital burn and dead-stock exposure.
 - **Customs / Trade Compliance Broker:** Audits HS codes, origin certificates, and DDP invoices; exposes undervaluation penalties and missing safety certs.
 - **Product Engineer (Dealing with Quality Fade):** Traces Batch 4 field returns back to unapproved component swaps; tests change-control (ECN) contract clauses.
+
+## Line-Level & Implementation Checks
+- **Landed Lead-Time Breakdown:** Verify SKU/PO schedules model full `Production + PSI + Inland + Export + Ocean/Air + Import Customs + 3PL Putaway` plus seasonal surges (LNY `+21–30d`, Q4 `+14d`)—never bare `EXW` factory days.
+- **PSI-Gated Final Payment:** Confirm PO payment terms hold `50–70%` balance strictly until third-party Pre-Shipment Inspection (PSI) passes against a signed golden sample.
+- **Tier-1 & Tier-2 Single-Source Flags:** Check BOM/supplier sheet for sole-source parts/ports lacking a qualified warm backup with active NDA and drawings.
+- **Tooling IP & ECN Consent Clauses:** Verify custom mold/tooling contracts assign buyer IP/transfer rights and require written Engineering Change Notice (ECN) approval before any component swap.
+- **MOQ vs. 6-Month Demand Check:** Flag any vendor MOQ exceeding `6–9 months` of conservative demand to prevent working-capital lockup.
+- **Compliance Certs & Margin Stress:** Verify `HS_code`, `UL/CE/FCC/RoHS` test reports, and positive unit margin under `+40% freight` and `+15% duty` shocks.
+
+## Verification Commands
+```bash
+# Flag bare EXW lead-time assumptions, missing PSI gates, or TBD items in PO/BOM docs
+rg -n "TBD|TODO|EXW" *supplier* *bom* *po* *qc* *.md *.csv
+
+# Check supplier/BOM CSV for missing landed_lead_days, psi_required, or unbacked single-source SKUs
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["sku"] for x in r if not x.get("landed_lead_days") or x.get("psi_required")!="true" or not x.get("backup_supplier")]; print("Supplier risk rows:", bad)' supplier_bom.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: health-and-lifestyle/fitness-and-nutrition/macro-and-nutrition-plans
 pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [nutrition, macros, calories, protein, hydration]
+file_types: ["*.csv", "*.xlsx", "*macro*", "*nutrition*", "*meal*"]
 ---
 # Domain Playbook: Macro & Nutrition Plans
 
@@ -23,6 +24,19 @@ Run quantitative energy, macro, and adherence math checks:
 - **Weekend Surplus Spillover Math**: Test a 5-day weekday deficit (-400 kcal/day = -2,000 kcal) against 2 unplanned weekend restaurant days (+1,100 kcal/day = +2,200 kcal)—confirm weekly average, not just Monday–Friday targets, matches the goal.
 - **Hydration & Electrolyte Check**: Verify baseline fluid (~30–35 mL/kg + sweat losses) and sodium/potassium scaling on heavy sweat or low-carb transitions.
 - **Scale-Noise & Adjustment Lag**: Require a 14-day rolling weight average before cutting calories further so normal menstrual, sodium, or carb-refeed water swings do not trigger knee-jerk drops.
+
+## Line-Level & Implementation Checks
+- **Macro-to-Calorie Arithmetic**: For every day/meal row, verify `4*P + 4*C + 9*F` matches the stated `kcal` column within `±25 kcal` (daily) or `±10 kcal` (per meal).
+- **Raw vs. Cooked Weight Consistency**: Check ingredient lines for mixed raw/cooked conventions (e.g., raw rice vs. cooked chicken breast without conversion factor); lock one explicit convention across the sheet.
+- **Daily Protein, Fat & Fiber Floors**: Verify summed daily protein (`>= 1.4–2.2 g/kg` active target), fat (`>= 0.6 g/kg`), and fiber (`>= 14 g / 1,000 kcal`) never dip below physiological floors.
+- **Weekly Energy Average Check**: Sum all 7 day rows (including refeed/weekend days) and divide by `7`; flag plans where 2 untracked weekend days erase the 5-day deficit.
+
+## Verification Commands
+```bash
+# Check macro/nutrition CSVs for formula errors, missing values, or calorie-macro mismatches
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *macro* *nutrition* *meal* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*macro*.csv')+glob.glob('*nutrition*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

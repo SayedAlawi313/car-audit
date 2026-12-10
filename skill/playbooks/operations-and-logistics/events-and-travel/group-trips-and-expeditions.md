@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/group-trips-and-expeditions
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [group-travel, expeditions, budgeting, coordination, safety]
+file_types: ["*.csv", "*.xlsx", "*.gpx", "*.md", "*itinerary*", "*budget*", "*packing*"]
 ---
 # Domain Playbook: Group Trips and Expeditions
 
@@ -46,6 +47,23 @@ tags: [group-travel, expeditions, budgeting, coordination, safety]
 - **Dietary / Mobility Outlier:** Tests inclusive lodging stairs/bathrooms, shared kitchen cross-contamination, and alternate low-impact plans.
 - **Last-Minute Flake:** Cancels 7 days out due to work/illness; tests non-refundable pool rules and backfill replacement policy.
 - **Backcountry / Low-Signal Navigator:** Tests offline GPX/maps, emergency muster points, first-aid kit ownership, and evacuation comms.
+
+## Line-Level & Implementation Checks
+- **Vehicle Seat & Cargo Volume Check:** Verify `Passengers + Large_Bags + Bulky_Gear` fits real cargo volume (a 7-seat SUV with 3rd row up fits ~3 carry-ons, not 7 suitcases).
+- **2.5x Group Friction Multiplier:** Confirm meal stops, morning departures, and trailhead/ferry loads for `>= 6` people apply a `2.5x` duration multiplier over solo estimates.
+- **Room-Tiered Expense & Deposit Rules:** Check shared budget sheet for room-quality cost tiers, upfront non-refundable deposit deadlines, and explicit dropout backfill rules.
+- **Permit & Reservation Headcount Parity:** Verify every timed-entry park permit, ferry ticket, and restaurant reservation matches total group headcount (or splits into explicit sub-reservations).
+- **Split-Track Convergence Points:** Confirm diverging activity options specify separate vehicle keys, offline `.gpx`/maps, radio/muster landmarks, and evening sync time.
+- **Medical, Allergy & ICE Completeness:** Verify every participant row logs allergies, dietary limits, travel insurance, and an ICE contact before departure.
+
+## Verification Commands
+```bash
+# Check group trip docs and budgets for unconfirmed bookings or TBD items
+rg -n "TBD|TODO|wing it|unconfirmed" *itinerary* *budget* *.md
+
+# Verify participant roster CSV has deposit_paid, dietary, and ice_contact populated
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["name"] for x in r if not x.get("deposit_paid") or not x.get("ice_contact")]; print("Incomplete participant rows:", bad)' roster.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

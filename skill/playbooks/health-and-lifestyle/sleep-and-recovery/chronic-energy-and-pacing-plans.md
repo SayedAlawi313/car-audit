@@ -3,6 +3,7 @@ id: health-and-lifestyle/sleep-and-recovery/chronic-energy-and-pacing-plans
 pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [pacing, energy-envelope, chronic-fatigue, recovery, accommodations]
+file_types: ["*.csv", "*pacing*", "*energy*"]
 ---
 # Domain Playbook: Chronic Energy & Pacing Plans
 
@@ -23,6 +24,19 @@ Run quantitative energy-budget, crash-lag, and bad-day fallback checks:
 - **48–72 Hour Lag Audit**: Verify symptom logs link today's crash back 1–3 days (e.g., Wednesday crash caused by Monday's 90-min errand chain) so causes are not misattributed.
 - **Pre-Emptive Rest Ratio**: Check whether short horizontal/sensory-off rest breaks (10–15 min) are scheduled *before* fatigue hits (e.g., every 45–60 min), not only after collapse.
 - **Red-Day Minimum Survival Mode**: Simulate a severe flare day—confirm pre-stocked zero-prep meals, auto-drafted cancellation templates, and bedside meds/water exist with zero cognitive friction.
+
+## Line-Level & Implementation Checks
+- **Daily Energy-Point Cap Check**: Sum physical + cognitive + sensory + social point weights per day row; flag any day exceeding `100%` of baseline envelope or `70%` on "good" days.
+- **48–72 Hour Lag Attribution**: Verify symptom-log rows include `T-1`, `T-2`, and `T-3` exertion totals alongside today's score so delayed PEM crashes are caught.
+- **Pre-Emptive Rest Spacing**: Confirm `10–15 min` horizontal/low-stimulus breaks appear every `45–60 min` of active load—not only after symptom onset.
+- **High-Cost Event Pre/Post Buffers**: Check medical visits, travel, or family event rows for mandatory low-load buffer days `24 h` before and `24–48 h` after.
+
+## Verification Commands
+```bash
+# Check pacing/energy CSVs for missing exertion scores, lag columns, or placeholders
+rg -n "(TBD|TODO|#REF!|#VALUE!)" *pacing* *energy* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*pacing*.csv')+glob.glob('*energy*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

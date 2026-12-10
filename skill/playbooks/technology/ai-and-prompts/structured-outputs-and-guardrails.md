@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/structured-outputs-and-guardrails
 pillar: technology
 subdomain: ai-and-prompts
 tags: [structured-output, json-schema, validation, guardrails, retries]
+file_types: ["*.py", "*.ts", "*.js", "*.json", "*.schema.json"]
 ---
 # Domain Playbook: Structured Outputs and Guardrails
 
@@ -43,6 +44,18 @@ tags: [structured-output, json-schema, validation, guardrails, retries]
 - **Hallucinating Filler**: Fills every required field with plausible guesses (`"N/A"`, `0`, `"2026-01-01"`) whenever source data is absent.
 - **Verbose Wrapper**: Prepends `"Here is the JSON:"` unless constrained decoding or strict stop/parse stripping is active.
 - **Downstream Consumer**: Assumes `items.sum === total` and `end >= start` because JSON parsing succeeded.
+
+## Line-Level & Implementation Checks
+- **Strict schema enforcement**: Verify JSON schemas set `additionalProperties: false` (or Pydantic `extra="forbid"`, Zod `.strict()`) and avoid unsupported grammar keywords (`oneOf`, recursive `$ref`, regex lookaheads).
+- **Truncation detection before parse**: Check response handlers inspect `finish_reason == "length"` (or `stop_reason == "max_tokens"`) *before* calling `json.loads()` / `JSON.parse()` so truncated output triggers recovery rather than a raw syntax crash.
+- **Semantic cross-field validators**: Verify Pydantic `@model_validator` / Zod `.superRefine()` checks date ordering (`end >= start`), line-item sums, and explicit `unknown`/`insufficient_data` escape enums.
+- **Safe fence stripping & bounded repair**: Confirm markdown fence extraction only strips outer ```` ```json ```` wrappers and retry loops cap `attempt <= 2` while passing the exact validation error diff back to the model.
+- **64-bit ID & decimal precision**: Check large IDs and monetary amounts in schemas use `string` or integer minor units rather than JS `number` (`MAX_SAFE_INTEGER` overflow).
+
+## Verification Commands
+- `pytest -q tests/schemas/` / `npm test` — tests valid, truncated, missing-data, and cross-field-invalid payloads against validators.
+- `python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('**/*.schema.json', recursive=True)]"` — validates JSON Schema syntax.
+- `npx tsc --noEmit` / `mypy src/` — verifies static type alignment between schemas and consumers.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

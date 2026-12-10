@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-ops/time-blocking-and-calendar-audits
 pillar: health-and-lifestyle
 subdomain: personal-ops
 tags: [time-blocking, calendar, deep-work, planning-fallacy, buffers]
+file_types: ["*.ics", "*.csv", "*calendar*", "*schedule*"]
 ---
 # Domain Playbook: Time Blocking & Calendar Audits
 
@@ -23,6 +24,20 @@ Run quantitative fragmentation, utilization, and fire-drill checks across a repr
 - **1.5x Planning-Fallacy Test**: Multiply optimistic task estimates ("write deck: 60 min") by `1.4–1.5x` and re-sum the week; if critical deliverables overflow past Friday 5:00 PM, cut scope or drop low-value meetings immediately.
 - **Urgent 2-Hour Interruption Drill**: Inject an unexpected 2-hour crisis on Wednesday morning—verify a pre-designated *overflow block* (e.g., Thursday/Friday afternoon flex slot) catches displaced tasks without touching evening sleep or family hours.
 - **Recurring Meeting Audit**: Sum hours spent in recurring meetings lacking a written agenda or decision owner; reclaim or convert >= 20% to async updates.
+
+## Line-Level & Implementation Checks
+- **Utilization & Overflow Sum**: Sum event durations per workday; flag days `>80%` booked (`>6.5 h` of an `8 h` day) without a `60–90 min` overflow/catch-up block.
+- **Deep-Work Block Contiguity**: Count uninterrupted blocks `>= 90 min` on maker days; flag `30-min` gaps sandwiched between meetings as non-viable for deep work.
+- **Transition & Hard-Stop Buffer**: Verify `10–15 min` buffers before/after external calls and a `30-min` pre-cutoff buffer before hard family/commute stops (e.g., daycare pickup).
+- **Event Output & Timezone Integrity**: Inspect `.ics`/schedule rows for vague labels (`"Work on project"`), missing `TZID`, or overlapping `DTSTART`/`DTEND` collisions.
+
+## Verification Commands
+```bash
+# Check .ics calendar exports for overlapping events or missing DTSTART/DTEND/SUMMARY
+rg -n "(BEGIN:VEVENT|DTSTART|DTEND|SUMMARY)" *.ics 2>/dev/null | head -n 40
+# Check schedule CSVs for empty time/duration fields or placeholders
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*calendar*.csv')+glob.glob('*schedule*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/runbooks-and-postmortems
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [runbooks, postmortems, incident-response, sre, rca]
+file_types: ["*.md", "*.mdx", "*.yaml", "*.sh"]
 ---
 # Domain Playbook: Runbooks and Postmortems
 *Covers: On-call alert runbooks, disaster recovery playbooks, blameless incident postmortems, timelines, and corrective action items.*
@@ -42,6 +43,19 @@ tags: [runbooks, postmortems, incident-response, sre, rca]
 - **Incident Commander**: Needs clear SEV criteria, comms update intervals, and role boundaries.
 - **External Enterprise Customer (Sanitized View)**: Reads root cause, impact window, and structural prevention steps without internal jargon.
 - **Engineering VP / Auditor**: Tracks repeat-incident rate, SLO burn, and `P0` action-item closure rate at 30 days.
+
+## Line-Level & Implementation Checks
+- **Command Placeholder Marker Hygiene**: Inspect every copy-pasteable shell/SQL/kubectl snippet in `*.md` and `*.sh` to ensure variable inputs use explicit `<CLUSTER_NAME>` / `<POD_ID>` markers rather than bare `example-pod` strings that look runnable verbatim.
+- **Destructive Command Guardrails**: Verify every mutating/destructive command (`DELETE`, `scale=0`, `failover`, `rm`) is preceded by a read-only precondition check, blast-radius note, and abort criteria.
+- **Stale Owner, Dashboard & Alert Links**: Check escalation tables and `*.yaml` alert configs for broken dashboard URLs, departed individual names instead of rotation handles, and mismatched alert names.
+- **Postmortem Timeline & MTTR Arithmetic**: Verify all timeline timestamps use consistent `UTC` (`YYYY-MM-DDTHH:MMZ`) in chronological order and `MTTD + MTTT + MTTM` matches total impact duration.
+- **Blameless Language & Action Item Contract**: Scan postmortems for person-blaming phrasing (`"engineer forgot"`, `"operator error"`) and confirm every action item has a single owner, `P0/P1/P2` priority, due date, and concrete verification test.
+
+## Verification Commands
+- `shellcheck *.sh` — lints runbook helper scripts for quoting, `set -euo pipefail`, and unsafe variable expansions.
+- `lychee --no-progress *.md *.mdx` — checks dashboard, alert-rule, and escalation links for `404`s.
+- `yq '.' *.yaml > /dev/null` — validates alert/runbook YAML configs.
+- `rg -ni "(forgot to|human error|TBD|unassigned|example-)" *.md *.sh *.yaml` — flags blaming language, orphan action items, and unbracketed command placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

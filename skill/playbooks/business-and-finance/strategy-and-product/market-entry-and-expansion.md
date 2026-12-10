@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/market-entry-and-expansion
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [market-entry, expansion, localization, beachhead, compliance]
+file_types: []
 ---
 # Domain Playbook: Market Entry & Expansion
 
@@ -42,6 +43,13 @@ tags: [market-entry, expansion, localization, beachhead, compliance]
 - **Core Product Owner**: Resists splitting codebase or roadmap for one unvalidated expansion segment.
 - **Local Compliance Auditor**: Blocks onboarding over cross-border data transfers or missing local tax IDs.
 - **Channel-Locked Local Buyer**: Only buys through accredited regional resellers or framework agreements.
+
+## Line-Level & Implementation Checks
+- **Beachhead Specificity**: Check that the target segment specifies exact vertical, employee-count band, geography, and buying trigger rather than broad buckets ("EMEA", "Mid-Market").
+- **Full-Stack Localization Checklist**: Trace each funnel step (landing page, currency, VAT/GST invoice, local payment rail, support hours, governing law) for any step left USD/US-only.
+- **Core Resource Ring-Fencing**: Verify engineering and AE capacity diverted to the expansion bet is explicitly bounded (`%` of headcount/budget) with a named threshold that triggers pause if core NRR dips.
+- **Regulatory & Residency Gate Placement**: Confirm HIPAA/PCI/GDPR/data-residency requirements are scheduled *before* first outbound campaign launch, not post-contract.
+- **Holiday & Procurement Calendar Alignment**: Check launch and quota-ramp dates against target-region slowdowns (e.g., August in Southern Europe, local fiscal year-end).
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

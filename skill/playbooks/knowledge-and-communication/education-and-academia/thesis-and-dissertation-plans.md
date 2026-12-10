@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/thesis-and-dissertation-p
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [thesis, dissertation, phd, research-plan, milestones]
+file_types: ["*.tex", "*.bib", "*.md", "*.pdf"]
 ---
 # Domain Playbook: Thesis and Dissertation Plans
 *Covers: Master's theses, PhD dissertation prospectuses, qualifying timelines, committee sign-off plans, and chapter execution schedules.*
@@ -22,6 +23,26 @@ tags: [thesis, dissertation, phd, research-plan, milestones]
 3. **30% Slip & Data-Collection Delay Stress**: Simulate IRB taking `+6 weeks` or recruitment yielding `50%` expected rate. Verify critical path has parallelizable tasks (writing lit review/methods while awaiting IRB) rather than idle blocking.
 4. **Committee Divergence Simulation**: Check whether Committee Member A (methods purist) and Advisor (applied focus) have signed off on the *same* prospectus analysis plan before data collection starts.
 5. **Null-Result Resilience Check**: Ask: "If Hypothesis 1 shows `p = 0.42` or null effect, is the chapter still defensible?" Require pre-registered power check or mechanistic diagnostic value.
+
+## Line-Level & Implementation Checks
+- **Backward Runway & Gate Arithmetic**: Verify `T_final` (Grad School deposit) precedes "finish drafting" by at least `11 weeks` (`-2w` formatting, `-2w` post-defense edits, `-3w` committee reading, `-4w` advisor review).
+- **Weekly Writing-Hour Realism**: Check that planned thesis hours subtract TA/RA/admin duties (`<= 15-20h/wk`) and budget `150-250 polished words/hr` for drafting + citations + figures.
+- **Chapter Null-Result & MVD Fallback**: Confirm each empirical chapter states how a null/negative outcome remains defensible and defines a Minimum Viable Dissertation (MVD) scope cut.
+- **Citation, Equation & Figure Hygiene**: Check `.tex`/`.bib` for unresolved `\cite{}`/`\ref{}` keys, inconsistent notation across chapters, and missing `n=` or uncertainty definitions in figure captions.
+- **Three-Paper Synthesis & Attribution**: For article-style dissertations, verify an explicit co-author contribution statement per chapter and a unifying Intro/Synthesis chapter.
+- **Replication Package Lockfile**: Confirm code/data plans specify a pinned environment file (`requirements.txt`, `environment.yml`, or `renv.lock`) and archival repository (OSF/Zenodo).
+
+## Verification Commands
+```bash
+# 1. Build thesis LaTeX and catch undefined citations, labels, or overfull boxes
+latexmk -pdf -interaction=nonstopmode thesis.tex && rg -n "Citation.*undefined|Reference.*undefined|\?\?" thesis.log
+
+# 2. Check backward milestone runway (>= 77 days between draft-complete and final deposit)
+python3 -c "from datetime import date; draft=date(2026,2,15); deposit=date(2026,5,10); days=(deposit-draft).days; print('Runway days:', days); assert days>=77, 'Insufficient review/defense runway'"
+
+# 3. Scan chapter drafts for unresolved placeholders and broken figure paths
+rg -n -i "TODO|TBD|FIXME|XXX|\?\?" chapters/*.tex *.md
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

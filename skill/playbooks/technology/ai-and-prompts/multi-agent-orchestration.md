@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/multi-agent-orchestration
 pillar: technology
 subdomain: ai-and-prompts
 tags: [multi-agent, orchestration, handoffs, concurrency, deadlocks]
+file_types: ["*.py", "*.ts", "*.js", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: Multi-Agent Orchestration
 
@@ -44,6 +45,17 @@ tags: [multi-agent, orchestration, handoffs, concurrency, deadlocks]
 - **Shard Worker**: Owns an isolated slice; needs exact schema, zero ambiguity, and strict exit criteria.
 - **Skeptical Verifier**: Read-only reviewer that rejects missing fields, cap violations, and broken cross-references with line-exact defects.
 - **Stall Monitor**: Passive watchdog that wakes only on silence thresholds to nudge the single blocking agent.
+
+## Line-Level & Implementation Checks
+- **Disjoint write-set enforcement**: Check coordinator/orchestrator task configs ensure no two concurrent workers share a mutable file path, branch, or database key prefix.
+- **Cursor & `since` monotonicity**: Verify message-board wait/poll calls pass the last *read* sequence ID (`since = lastReadSeq`), never `boardHead`, so messages posted mid-turn are not skipped.
+- **Bounded retry & loop counters**: Confirm review-fix and handoff loops track an explicit `attempt <= maxRetries` counter and transition to `blocked`/`escalated` rather than looping indefinitely.
+- **Resource & helper cleanup**: Check worker teardown paths explicitly `kill`/cancel spawned child agents, background tasks, and temporary worktrees inside `finally` blocks.
+- **Atomic state transitions**: Verify task-claiming or status updates use compare-and-swap / lock-guarded writes so two idle workers cannot double-claim the same task.
+
+## Verification Commands
+- `pytest -q tests/orchestration/` / `npm test` — runs concurrency, deadlock-timeout, and disjoint-ownership tests.
+- `npx tsc --noEmit` / `ruff check .` — catches type mismatches in message schemas and state-machine transitions.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

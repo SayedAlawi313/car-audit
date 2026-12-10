@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/pop-up-booths-and-exhibitions
 pillar: physical-world
 subdomain: public-and-transit
 tags: [pop-up-booth, trade-show, exhibition, logistics, load-in]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*booth*", "*loadin*", "*layout*"]
 ---
 
 # Domain Playbook: Pop-Up Booths & Exhibitions
@@ -26,6 +27,19 @@ tags: [pop-up-booth, trade-show, exhibition, logistics, load-in]
    - Indoor show power: standard `5A` (`600 W`) or `15A` (`1800 W`) drop costs high drayage rates. Sum monitors (`150 W`) + LED spotlights (`100 W`) + espresso/demo machine (`1500 W`!) — a demo appliance trips a 5A drop instantly.
 4. **8-Hour Standing & Under-Counter Reset Walkthrough**:
    - Trace empty shipping cases, extra brochures, coats, and water bottles. Without concealed under-table drapes or a `60 × 90 cm` back storage closet, cardboard boxes pile visibly behind the booth on Day 1.
+
+## Line-Level & Implementation Checks
+- **Inline Height & Open-Front Check**: Verify inline booth back-wall height (`<= 2.4 m`), side-wall projection (`<= 1.2 m`), and open front entry (`>= 60%` unobstructed).
+- **Power Drop & Ballast Weight Math**: Sum `Demo_Appliances + Displays + Lighting` watts against ordered show drop (`5A = 600 W`, `15A = 1800 W`), and for outdoor tents verify `>= 18–25 kg/leg` rigid weights.
+- **Crate Dimensions & Fire Certs**: Check road-case/crate dimensions against freight elevator doors (`<= 105 x 210 cm`), case weight (`<= 23 kg` air), and attach NFPA 701 / CPAI-84 flame certificates.
+- **POS Connectivity & Fatigue Mat**: Confirm cellular hotspot backup for POS/badge scans and anti-fatigue floor mat for concrete halls.
+
+## Verification Commands
+```bash
+# Check booth BOM/loadin CSVs and layout files for missing power/weight specs or placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|5A)" *booth* *loadin* *layout* *.svg 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*booth*.csv')+glob.glob('*loadin*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/benchmark-and-methodology-
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [benchmarks, evals, methodology, statistics, experimental-design]
+file_types: ["*.md", "*.py", "*.json", "*.yaml", "*.csv"]
 ---
 # Domain Playbook: Benchmark and Methodology Design
 *Covers: AI/software/system benchmarks, A/B or evaluation methodology specs, scoring harnesses, and reproducible experimental protocols.*
@@ -45,6 +46,20 @@ tags: [benchmarks, evals, methodology, statistics, experimental-design]
 - **Production Engineer**: Checks p95 latency, dollar cost per 1k queries, and worst-case tail failures before adopting a "winning" system.
 - **Data Hygiene Auditor**: Hunts for duplicate questions, leaked answers, label errors, and brittle answer-extraction regexes.
 - **Blind-Run Replicator**: Attempts to reproduce Table 1 from scratch using only the documented harness config and seeds.
+
+## Line-Level & Implementation Checks
+- **Pinned Model & Seed Determinism**: Inspect runner configs (`*.yaml`, `*.json`, `*.py`) to verify model identifiers use immutable snapshot IDs (not floating aliases like `gpt-4o` or `latest`) and explicit `seed` / `temperature=0` values are recorded.
+- **Error & Timeout Denominator Accounting**: Check scoring scripts to ensure `None`, empty strings, `TimeoutError`, and HTTP `429/5xx` exceptions are scored as `0` (or tracked in `error_rate`) rather than skipped via `continue` or `dropna()`.
+- **Train/Eval Leakage & Exact-Match Normalization**: Verify answer-extraction regexes normalize whitespace, currency symbols (`$1,200` vs `1200`), and casing identically across all compared systems, and confirm zero overlap between few-shot exemplars and test IDs.
+- **Paired Significance & Confidence Intervals**: Check summary tables and plots for `95% CI` or standard error bars across `>= 3` seeds and paired statistical tests (`McNemar` / `bootstrap`) whenever claimed deltas are `< 5%`.
+- **Compute & Token Budget Parity**: Inspect prompt templates and `max_tokens` / `n_samples` / tool-call limits across systems to confirm baselines are not artificially throttled while the proposed system uses best-of-N or extra retrieval hops.
+- **Judge Prompt Position & Verbosity Controls**: For LLM-as-judge harnesses, verify A/B order randomization (swapped pairs averaged) and rubric instructions penalizing filler length.
+
+## Verification Commands
+- `python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('**/*.json', recursive=True)]"` — validates benchmark config and result JSON files parse cleanly.
+- `python3 -c "import csv, glob; [print(f, sum(1 for _ in csv.DictReader(open(f)))) for f in glob.glob('**/*.csv', recursive=True)]"` — checks CSV dataset/result row counts for unexpected dropped samples.
+- `rg -n "temperature|seed|model|max_tokens" .` — audits runner scripts and YAML/JSON configs for unpinned model names or missing seeds.
+- `pytest -q` — runs harness unit tests for answer-extraction regexes, timeout handling, and metric aggregation.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

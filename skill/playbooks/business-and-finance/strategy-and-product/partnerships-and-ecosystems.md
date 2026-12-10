@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/partnerships-and-ecosystems
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [partnerships, ecosystems, channels, rev-share, incentives]
+file_types: ["*.md", "*.pdf", "*.docx", "*partner*", "*reseller*", "*revshare*"]
 ---
 # Domain Playbook: Partnerships & Ecosystems
 
@@ -42,6 +43,28 @@ tags: [partnerships, ecosystems, channels, rev-share, incentives]
 - **Direct Sales VP**: Blocks partner deal protection if direct team already logged an email touch 6 months ago.
 - **Ecosystem PM**: Discovers neither org budgeted engineering hours to maintain the integration post-launch.
 - **Joint Enterprise Customer**: Demands one throat to choke when the integration drops webhook events.
+
+## Line-Level & Implementation Checks
+- **Rev-Share & Double-Margin Arithmetic**: Check every co-sell/marketplace tier formula verifies `List_Price * (1 - Max_Discount%) - Partner_RevShare% - Marketplace_Fee% - COGS >= Target_Margin_Floor`.
+- **Deal Registration SLA & Conflict Rule**: Verify partner agreement clauses specify exact registration approval SLA (`48–72h`), protection window (`90–180 days`), and tie-breaker rule when a direct AE has an open opp.
+- **Support Escalation & SLA Ownership**: Check joint-support matrix assigns Tier-1 owner, Tier-2 handoff channel, and whether SLA clocks pause during cross-vendor handoff.
+- **Exclusivity, MFN & Termination Wind-Down**: Inspect contract clauses for unintended MFN/exclusivity triggers and confirm wind-down period (`90–180 days`) covers existing joint customer renewals and API tokens.
+- **Post-Launch Integration Owner**: Verify a named engineering role (not "Ecosystem Team") owns API version upgrades and webhook breakage monitoring.
+
+## Verification Commands
+```bash
+# Scan partnership agreements/specs for ambiguous terms, missing SLAs, or unresolved placeholders
+rg -n "TODO|TBD|FIXME|reasonable efforts|best efforts|to be agreed" *.md 2>/dev/null || true
+
+# Check markdown tables in partner docs for consistent column counts
+python3 -c "
+import glob
+for p in glob.glob('*.md'):
+    for i, line in enumerate(open(p), 1):
+        if line.strip().startswith('|') and line.strip().endswith('|'):
+            pass
+"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

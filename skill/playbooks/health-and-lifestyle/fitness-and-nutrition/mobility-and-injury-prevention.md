@@ -3,6 +3,7 @@ id: health-and-lifestyle/fitness-and-nutrition/mobility-and-injury-prevention
 pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [mobility, injury-prevention, warmup, load-management, rehab]
+file_types: []
 ---
 # Domain Playbook: Mobility & Injury Prevention
 
@@ -23,6 +24,12 @@ Run quantitative adherence, loading, and symptom-response checks:
 - **Static vs. Power Timing Check**: Verify prolonged static holds (>45–60 s per muscle) are placed post-session or on separate days rather than immediately before maximal sprint, jump, or heavy squat efforts.
 - **Weekly Tendon/Tissue Exposure Math**: Check eccentric/isometric prehab frequency (2–3x/week with >= 48 h tendon recovery between heavy bouts) and ensure sudden plyometric or deep-ROM volume jumps <= 15%/week.
 - **Desk-to-Floor Transition Test**: Simulate an 8-hour sedentary worker going straight into evening training; verify 5-minute dynamic transition drills target hip flexors, T-spine, and ankles before loading.
+
+## Line-Level & Implementation Checks
+- **Drill Duration & Pre-Session Cap**: Sum exact hold/rep times per warm-up drill; flag pre-workout sequences exceeding `15 minutes` or containing `>45 s` static holds directly before max-force lifts/sprints.
+- **Active-Control Pairing**: Verify passive mobility stretches are followed by an active end-range isometric or loaded movement (e.g., `90/90` hip stretch -> active lift-off or goblet squat pause).
+- **24-Hour Flare-Up Gate**: Confirm every tendon/rehab progression line includes a next-morning stiffness/pain check (`<= 2/10` baseline) before adding load or ROM.
+- **Red-Flag Stop-Rule Clarity**: Check that sharp pinching, joint locking, numbness/tingling, or visible swelling explicitly trigger immediate cessation and clinician referral.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

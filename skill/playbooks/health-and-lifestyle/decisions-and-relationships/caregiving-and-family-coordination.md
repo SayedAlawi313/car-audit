@@ -3,6 +3,7 @@ id: health-and-lifestyle/decisions-and-relationships/caregiving-and-family-coord
 pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [caregiving, eldercare, childcare, coordination, respite]
+file_types: ["*.csv", "*.md", "*roster*", "*care*"]
 ---
 # Domain Playbook: Caregiving & Family Coordination
 
@@ -23,6 +24,20 @@ Run quantitative hour-load, SPOF, and crisis-handoff checks:
 - **Remote-Sibling Contribution Balancing**: If local caregiver provides 12 hours/week of hands-on care, map remote family contributions either to 6–10 hours/week of admin/scheduling/insurance calls OR direct financial funding for paid respite/housecleaning.
 - **Medication & Fall-Risk Synchronization**: Verify pillbox/alarm schedules have a double-check log (preventing double-dosing or missed critical doses) and flag single-person transfers of >60 kg adults without lift training/equipment.
 - **Hospital-Discharge Readiness Check**: Test a sudden ER visit -> discharge plan—confirm transport, temporary home-health coverage, and pharmacy pickup work if discharge happens on a Friday at 5:00 PM.
+
+## Line-Level & Implementation Checks
+- **Medication Row Completeness**: Every row in the med sheet must specify drug name, exact dose/unit (`mg`/`mL`), frequency, time-of-day window, food/interaction note, and prescribing doctor; flag vague entries like `"blood pressure pill - morning"`.
+- **Shift Roster Coverage & Gap Check**: Verify every 24-hour / 7-day slot has an explicit primary owner AND named backup; flag overlapping shifts, unassigned transport windows, or >12-hour continuous solo shifts without relief.
+- **Weekly Hour-Load Arithmetic**: Sum per-caregiver hours across shift rows and verify no individual's `Paid_Work + Direct_Care + Admin` exceeds 70 h/week or leaves zero protected 4-hour respite blocks.
+- **Legal & Emergency Contact Line Items**: Confirm HIPAA release date, healthcare proxy contact, primary pharmacy phone/address, and allergy list are populated with non-placeholder values and dated within the last 6 months.
+
+## Verification Commands
+```bash
+# Check medication/roster CSVs for empty required cells or placeholder text
+python3 -c "import csv, sys, glob; [print(f, i, r) for f in glob.glob('*care*.csv')+glob.glob('*roster*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+# Verify markdown care binders contain dated medication and emergency sections
+rg -n "(TODO|TBD|PLACEHOLDER|\[ \])" *care*.md *roster*.md
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

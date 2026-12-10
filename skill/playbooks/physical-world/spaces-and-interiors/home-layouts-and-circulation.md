@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/home-layouts-and-circulation
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [floorplan, circulation, clearances, furniture-layout, sightlines]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*floorplan*", "*layout*"]
 ---
 
 # Domain Playbook: Home Layouts & Circulation
@@ -28,6 +29,18 @@ tags: [floorplan, circulation, clearances, furniture-layout, sightlines]
    - Draw full 90° arcs for all hinged doors, fridge doors, oven doors, and dishwasher drop-down doors. Flag any arc intersecting another door leaf, stool, or narrow corridor (`< 60 cm` remaining bypass).
 4. **Peak Occupancy vs Empty Room Test**:
    - Simulate hosting 6–8 guests or moving a queen mattress (`152 × 203 cm`) / sofa through hallways and 90° turns (`hall_width + doorway_width >= item_diagonal` for rigid frames).
+
+## Line-Level & Implementation Checks
+- **Corridor & Furniture Clearances**: Verify primary arteries (`>= 90 cm` single, `>= 105–120 cm` two-way), dining chair pull-back (`>= 90–110 cm`), coffee-table gap (`40–45 cm`), and bed-side walkaround (`>= 60 cm`).
+- **Door/Drawer Swing-Arc Collisions**: Check every 90° door arc, fridge hinge (`110–130°`), and dresser drawer pull (`+45 cm`) for overlaps or `<60 cm` pinched bypasses.
+- **HVAC Register & Delivery Turn Geometry**: Confirm zero sofas/bookcases cover floor/wall HVAC registers and verify `hall_width + doorway_width >= sofa_diagonal` on 90° turns.
+- **Stair-Landing & Entry Drop Zone**: Verify `>= 90 cm` landing depth before cross-doorways and dedicated shoe/coat/parcel drop inside first `1.5 m`.
+
+## Verification Commands
+```bash
+# Check floorplan/layout files for unresolved placeholders or missing clearance dimensions
+rg -n "(TBD|TODO|PLACEHOLDER)" *floorplan* *layout* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

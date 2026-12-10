@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/ambassador-and-beta-progra
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [ambassadors, beta-testing, cohorts, incentives, advocacy]
+file_types: ["*.md", "*.csv", "*.xlsx", "*charter*", "*cohort*", "*nda*"]
 ---
 # Domain Playbook: Ambassador and Beta Programs
 
@@ -46,6 +47,23 @@ tags: [ambassadors, beta-testing, cohorts, incentives, advocacy]
 - **Overstretched Community Manager:** Runs cohort logistics, payouts, and Q&A solo; tests cohort size caps and automated onboarding/offboarding.
 - **International Ambassador (Outside US/EU):** Exposes local payout rail failures, timezone-locked calls, and customs-duty swag traps.
 - **Product Manager (Triage Consumer):** Needs reproducible beta insights in Linear/Jira; tests structured feedback forms vs. raw Discord noise.
+
+## Line-Level & Implementation Checks
+- **Cohort Term & Offboarding Dates:** Verify every row in the cohort roster CSV/sheet has explicit `term_start`, `term_end`, and `offboard_action_date` (no open-ended "lifetime" seats).
+- **Embargo & Watermark Mapping:** Confirm every pre-release NDA/briefing entry specifies an exact `YYYY-MM-DD HH:MM UTC` embargo lift timestamp and a traceable tenant/watermark ID per beta tester.
+- **Incentive Anti-Gaming Rule:** Check reward formulas in program docs—flag any payout tied to raw message count, raw referral count, or raw bug-ticket count without quality/acceptance gating.
+- **Admin Capacity Math:** Verify `Cohort_Size * 0.5h + Monthly_Sync_4h + Payout_Admin_4h <= Allocated_CM_Hours` for the cohort term.
+- **Tax & Customs Gate:** Confirm international cohort members have `tax_form_status` (`W-8BEN`/`W-9`) and `shipping_duty_cleared` verified *before* swag or cash payout triggers.
+- **FTC Disclosure Clause:** Verify ambassador guidelines explicitly mandate `#ad`, `#ambassador`, or `#gifted` disclosure on all public posts/links.
+
+## Verification Commands
+```bash
+# Check program charters and cohort docs for vague terms or missing embargo/term dates
+rg -n "TBD|TODO|lifetime|unlimited" *charter* *cohort* *nda* *.md
+
+# Audit cohort roster CSV for missing term_end, country, or tax_form_status
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[i+2 for i,x in enumerate(r) if not x.get("term_end") or not x.get("country") or not x.get("tax_form_status")]; print("Missing fields at rows:", bad)' cohort_roster.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/employee-onboarding-and-ramps
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [employee-onboarding, ramp-plan, enablement, provisioning, retention]
+file_types: ["*.md", "*.csv", "*.xlsx", "*onboarding*", "*ramp*", "*checklist*"]
 ---
 # Domain Playbook: Employee Onboarding & Ramps
 
@@ -42,6 +43,23 @@ tags: [employee-onboarding, ramp-plan, enablement, provisioning, retention]
 - **Overloaded Hiring Manager**: Books zero 1-on-1 prep and assumes osmotic learning will ramp the hire.
 - **Ramping Account Executive**: Needs call recordings, battlecards, and warm territory handoffs before quota clock starts.
 - **IT & Security Ops Lead**: Needs `T-5` day lead time and role-based access templates instead of Friday afternoon urgent pings.
+
+## Line-Level & Implementation Checks
+- **T-5 Provisioning Gate & Role-Scoped Access**: Verify every IT/access checklist line item (hardware, IdP/SSO, repo, CRM) has a `T-5` business-day lead time, a named Role owner, and least-privilege role groups (no blanket `Admin` defaults).
+- **30-60-90 Observable Output Criteria**: Check each milestone row (`Day 7, 30, 60, 90`) specifies a verifiable output artifact (e.g., merged PR, shadowed call scorecard, solo close) rather than vague verbs ("understand", "familiarize").
+- **Ramp-Curve vs. Financial Plan Parity**: Verify sales quota or engineering velocity ramp percentages in the onboarding sheet match the headcount financial model and realistic sales-cycle / codebase complexity.
+- **Buddy Backup & Manager Sync Cadence**: Confirm Day `14, 30, 60, 90` calibration syncs are pre-scheduled and every buddy assignment lists a backup peer role for PTO coverage.
+- **Setup Runbook & Acronym Hygiene**: Audit linked dev-setup or tool guides for broken env vars, stale URLs, and undefined internal acronyms without a linked glossary.
+- **Timezone Async Parity**: For remote hires with `>= 4h` timezone offset, verify recorded walkthroughs and async Q&A channels are explicitly listed alongside live sessions.
+
+## Verification Commands
+```bash
+# Flag TBD owners, stale placeholders, or blanket Admin grants in onboarding checklists
+rg -n "TODO|TBD|FIXME|Admin|placeholder" *onboarding* *ramp* *checklist* *.md *.csv 2>/dev/null || true
+
+# Validate onboarding CSV checklists for missing owner_role or due_day columns
+python3 -c "import glob, csv; [print(f, i, r) for f in glob.glob('*onboarding*.csv') + glob.glob('*checklist*.csv') for i, r in enumerate(csv.DictReader(open(f)), 2) if not r.get('owner_role') or not r.get('due_day')]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

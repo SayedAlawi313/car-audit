@@ -3,6 +3,7 @@ id: technology/software/data/migrations-and-backups
 pillar: technology
 subdomain: software
 tags: [migrations, backups, restore-drill, zero-downtime, ddl]
+file_types: ["*.sql", "*.prisma", "*.py", "*.sh", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: Migrations & Backups
 
@@ -45,6 +46,16 @@ tags: [migrations, backups, restore-drill, zero-downtime, ddl]
 - **Long-Running Report Query**: Holds an `ACCESS SHARE` lock for 90 seconds right when a migration requests `ACCESS EXCLUSIVE`.
 - **3 AM Ransomware / Fat-Finger `DELETE`**: Wipes a critical table without a `WHERE` clause and demands recovery to `t - 60 seconds`.
 - **Corrupted Snapshot Archive**: Passed every daily backup job status check for 6 months because nobody ever ran `RESTORE`.
+
+## Line-Level & Implementation Checks
+- **Lock-timeout & non-blocking DDL**: Verify Postgres migrations set `SET lock_timeout = '2s';` before `ALTER TABLE`, use `CREATE INDEX CONCURRENTLY`, and add constraints with `NOT VALID` + separate `VALIDATE CONSTRAINT`.
+- **Expand-contract N-1 safety**: Check migration PRs never `DROP COLUMN`, `RENAME COLUMN`, or add `NOT NULL` without a default in the same release as app code that reads the new column.
+- **Batched backfill bounds**: Confirm data backfill scripts update `1,000-5,000` rows per transaction with `WHERE id > $cursor LIMIT $batch`, sleep intervals, and replica-lag checks.
+- **Restore script verification**: Verify backup/restore scripts use `pg_dump --single-transaction` (or PITR WAL replay) and run a post-restore row-count/checksum assertion.
+
+## Verification Commands
+- `sqlfluff lint migrations/` / `npx prisma migrate diff` — checks migration SQL safety and schema drift.
+- `rg -n "CREATE INDEX (?!CONCURRENTLY)" migrations/` — flags blocking non-concurrent index creations in production migrations.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

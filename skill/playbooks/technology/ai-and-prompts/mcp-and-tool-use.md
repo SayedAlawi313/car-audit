@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/mcp-and-tool-use
 pillar: technology
 subdomain: ai-and-prompts
 tags: [mcp, tool-calling, schemas, idempotency, sandboxing]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.json"]
 ---
 # Domain Playbook: MCP and Tool Use
 
@@ -45,6 +46,18 @@ tags: [mcp, tool-calling, schemas, idempotency, sandboxing]
 - **Impatient Retry Agent**: Immediately retries any tool error 3 times with identical arguments unless error message explains *what* to fix.
 - **Hostile Prompt Injector**: Uses untrusted web/repo content returned by a `read` tool to trick the model into calling a `write` tool.
 - **Read-Only Auditor**: Expects dry-run/preview flags on every state-changing operation before committing.
+
+## Line-Level & Implementation Checks
+- **Stdio stream hygiene**: In stdio MCP servers, check that no `console.log(...)` or `print(...)` writes to `stdout`; all diagnostics must target `stderr` (`console.error` / `sys.stderr`) to avoid corrupting JSON-RPC framing.
+- **Path traversal & canonicalization**: On file-reading/writing tools, verify `path.resolve(baseDir, userPath)` (or `Path.resolve()`) is checked with `resolved.startsWith(baseDir + path.sep)` before opening any file descriptor.
+- **Output byte/item caps**: Confirm list/search handlers slice results (`items.slice(0, limit)`) and truncate text payloads (`<= 25KB`) with a `truncated: true` / `nextCursor` field before returning.
+- **Secret scrubbing in errors**: Inspect `catch (err)` / `except Exception` blocks to ensure raw `env`, `headers.authorization`, or stack traces containing tokens are never serialized into `content: [{ type: "text", text: ... }]`.
+- **Idempotency & timeout bounds**: Check outbound `fetch` / `httpx` calls inside tool handlers set explicit `AbortSignal.timeout(...)` / `timeout=` and pass `Idempotency-Key` on mutating requests.
+
+## Verification Commands
+- `npx tsc --noEmit` / `mypy src/` — verifies tool handler argument/response types match JSON schemas.
+- `pytest -q` / `npm test` — runs MCP tool contract, path-traversal, and truncation tests.
+- `npx @modelcontextprotocol/inspector --cli node dist/index.js --method tools/list` — verifies live JSON-RPC tool discovery and schema validity.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

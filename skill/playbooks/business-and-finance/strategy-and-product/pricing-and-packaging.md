@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/pricing-and-packaging
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [pricing, packaging, monetization, discounting, willingness-to-pay]
+file_types: ["*.csv", "*.xlsx", "*.md", "*pricing*", "*packaging*"]
 ---
 # Domain Playbook: Pricing & Packaging
 
@@ -45,6 +46,32 @@ tags: [pricing, packaging, monetization, discounting, willingness-to-pay]
 - **Shared-Login Frugal Admin**: Shares one Pro credential across 12 teammates when viewer seats cost full price.
 - **Enterprise Security Buyer**: Expects SSO, SCIM, and DPA to justify 3-5x Enterprise uplift over Pro.
 - **Quarter-End Sales Rep**: Slashes price by 45% on Dec 30 to hit quota, poisoning Year-2 expansion.
+
+## Line-Level & Implementation Checks
+- **p99 Power-User Margin Floor**: Check `Tier_Gross_Margin = (Price - (p99_Units * Unit_COGS + Support_Cost)) / Price` for every flat-rate or "unlimited" tier to ensure `p99` usage cannot drive negative margin.
+- **Annual vs. Monthly Discount Arithmetic**: Verify every annual price equals `Monthly_Price * 12 * (1 - Annual_Discount%)` consistently across pricing page copy, billing config, and quote sheets.
+- **Tier Fence & Cannibalization Check**: Inspect feature matrix rows to confirm Enterprise security/compliance gates (`SAML SSO`, `SCIM`, `Audit Logs`, `Custom DPA`) are not bundled into Self-Serve Pro.
+- **Seat vs. Viewer Role Separation**: Verify per-seat plans define read-only/guest roles (free or low-cost) so orgs do not share credentials.
+- **Discount Floor & Approval Threshold**: Check quote/discount policy specifies exact `floor_price` per tier and mandatory VP/CFO approval above `20%` off list.
+
+## Verification Commands
+```bash
+# Audit pricing CSV/XLSX matrices for formula errors, NaNs, or TBD prices
+rg -n "TBD|TODO|#REF!|#DIV/0!|#VALUE!|NaN|Unlimited" *.csv *.md 2>/dev/null || true
+
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

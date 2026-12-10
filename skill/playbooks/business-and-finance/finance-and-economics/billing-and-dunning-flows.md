@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/billing-and-dunning-flows
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [billing, dunning, payments, involuntary-churn, taxes]
+file_types: ["*.md", "*.json", "*.yaml", "*.yml", "*billing*", "*dunning*", "*invoice*"]
 ---
 # Domain Playbook: Billing & Dunning Flows
 
@@ -42,6 +43,24 @@ tags: [billing, dunning, payments, involuntary-churn, taxes]
 - **Enterprise AP Clerk**: Cannot pay via credit card and requires PDF W-9 + Net-30 ACH invoice with PO number.
 - **Frustrated EU Buyer**: Repeatedly fails silent card retries because 3DS challenge requires interactive login.
 - **Seat-Cycling Abuser**: Spikes seats briefly for batch jobs and immediately downgrades expecting full cash refunds.
+
+## Line-Level & Implementation Checks
+- **State Transition Idempotency & Ordering**: Verify every webhook/billing state transition (`past_due -> active`, `trialing -> active`) checks event timestamp/sequence version so out-of-order events cannot revert a paid subscription to `past_due`.
+- **Currency & Minor-Unit Rounding**: Check that all amounts use integer minor units (cents) or explicit half-up rounding per line item; verify tax/VAT is computed after discounts and proration credits, not before.
+- **Proration & Micro-Refund Floor**: Verify mid-cycle seat downgrade formulas specify a minimum credit/refund threshold (e.g., `>= $1.00`) and exact day-count basis (`actual/actual` vs. `30-day`).
+- **Dunning Retry & Grace-Period Arithmetic**: Confirm retry timestamps (`Day 0, 3, 7, 14`) strictly precede hard suspension (`Day 15+`) and that grace-period dates match across config, email copy, and in-app banners.
+- **Recipient Fallback & Role Coverage**: Verify dunning notifications target `billing_contact` AND `account_admin` (plus in-app banner), never solely the original signup `user_id`.
+- **Idempotency Keys & Double-Submit Guard**: Check every payment-attempt/invoice-finalization spec requires a deterministic idempotency key (`invoice_id + attempt_no`) to prevent duplicate charges.
+
+## Verification Commands
+```bash
+# Check billing config/spec files for hardcoded secrets, missing idempotency keys, or ambiguous TBD/TODOs
+rg -n "TODO|TBD|FIXME|placeholder" billing* dunning* invoice* *.md *.yaml *.yml *.json 2>/dev/null || true
+
+# Validate JSON/YAML billing state-machine or dunning schedule syntax
+python3 -c "import glob, json; [json.load(open(f)) for f in glob.glob('*billing*.json') + glob.glob('*dunning*.json')]"
+python3 -c "import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob('*billing*.y*ml') + glob.glob('*dunning*.y*ml')]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

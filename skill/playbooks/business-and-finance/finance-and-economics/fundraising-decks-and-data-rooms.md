@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/fundraising-decks-and-data-rooms
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [fundraising, pitch-deck, data-room, due-diligence, narrative]
+file_types: ["*.pptx", "*.pdf", "*.md", "*.xlsx", "*deck*", "*data-room*"]
 ---
 # Domain Playbook: Fundraising Decks & Data Rooms
 
@@ -42,6 +43,33 @@ tags: [fundraising, pitch-deck, data-room, due-diligence, narrative]
 - **Skeptical Lead Partner**: Probes why the company didn't grow faster given past capital burned and checks next-round hurdle rate.
 - **Diligence Legal Counsel**: Hunts missing founder IP assignments, unapproved option grants, and side-letter liabilities.
 - **Pattern-Matching Seed Investor**: Rejects 15-slide buzzword decks lacking sharp wedge, buyer urgency, and bottom-up math.
+
+## Line-Level & Implementation Checks
+- **Cross-Artifact Metric Parity**: Verify `ARR`, `MRR`, `Gross Margin %`, `Net Burn`, `Runway Months`, and `Customer Count` match identically (to the same as-of date) across pitch deck slides, investor memo, and financial model tabs.
+- **Claim-to-Source Footnote**: Check every quantitative slide claim (`3x YoY`, `130% NRR`, `$10B TAM`, `CAC Payback 9 mo`) cites an explicit as-of date, cohort/denominator definition, and data-room tab reference.
+- **Runway vs. Next-Round Milestone Math**: Verify `Raise_Amount / Projected_Monthly_Net_Burn >= 18 months` AND projected ARR/metrics at Month 15–18 clear the next round's hurdle rate.
+- **Data Room PII & Redaction Check**: Inspect shared PDFs/CSVs/decks for unredacted customer emails, SSNs/EINs, employee salaries (unless requested), or NDA-protected customer names.
+- **IP Assignment & Cap Table Completeness**: Confirm every founder, employee, and contractor listed on payroll/GitHub commits has a signed PIIA/CIIA file in the data room index.
+
+## Verification Commands
+```bash
+# Scan markdown memos and data-room indexes for unresolved placeholders, TODOs, or broken relative links
+rg -n "TODO|TBD|FIXME|\[Insert|\?\?\?" *.md 2>/dev/null || true
+
+# Check XLSX data-room models for formula errors
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

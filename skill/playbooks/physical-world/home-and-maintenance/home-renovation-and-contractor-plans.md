@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/home-renovation-and-contractor-plans
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [renovation, contractors, permits, critical-path, budgeting]
+file_types: ["*.csv", "*.xlsx", "*.dwg", "*.dxf", "*renovation*", "*schedule*", "*bom*"]
 ---
 
 # Domain Playbook: Home Renovation & Contractor Plans
@@ -27,6 +28,19 @@ tags: [renovation, contractors, permits, critical-path, budgeting]
    - Sum cumulative payments before rough inspection: if deposit + demo + framing = `70%` of contract price while `60%` of expensive labor/finishes remain, the owner has zero leverage if the contractor walks or stalls. Cap pre-rough payments at `<= 35–40%` and hold `10%` retainage until final inspection + punch list + unconditional lien waivers.
 4. **Live-In Dust, Lead & Utility Outage Simulation**:
    - Simulate living on site during kitchen/bath demo: trace water shutoff duration, temporary fridge/microwave circuit load, bathroom availability, and whether HVAC return vents inside the demo zone will suck silica/lead dust throughout bedrooms (`must seal returns + zip-door negative fan`).
+
+## Line-Level & Implementation Checks
+- **Trade Sequence & Inspection Hold-Point Order**: Check schedule rows to confirm `Rough MEP -> City Rough Inspection Sign-Off -> Insulation -> Drywall`; flag any drywall or tile task starting before rough inspection sign-off.
+- **Milestone Draw & Retainage Math**: Sum deposit + pre-rough draws (`<= 35–40%` of contract) and verify `>= 10%` retainage is held until final inspection + unconditional lien waivers.
+- **BOM & Allowance Unit Consistency**: Verify fixture/material BOM rows specify model SKU, quantity, unit (`sq ft` vs. `box`), waste factor (`+10–15%` tile), and realistic allowance pricing.
+- **Lead/Asbestos & PPE Containment**: For pre-1978 homes, verify RRP containment, sealed HVAC returns, and HEPA filtration appear as explicit line items before demolition.
+
+## Verification Commands
+```bash
+# Check renovation BOM/schedule CSVs for formula errors, missing SKUs, or unbalanced milestone percentages
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *renovation* *schedule* *bom* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*renovation*.csv')+glob.glob('*bom*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

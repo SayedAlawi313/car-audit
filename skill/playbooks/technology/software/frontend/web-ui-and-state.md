@@ -3,6 +3,7 @@ id: technology/software/frontend/web-ui-and-state
 pillar: technology
 subdomain: software
 tags: [react, state-management, routing, optimistic-ui, hydration]
+file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.vue", "*.svelte"]
 ---
 # Domain Playbook: Web UI & State
 
@@ -45,6 +46,17 @@ tags: [react, state-management, routing, optimistic-ui, hydration]
 - **URL-Sharing Power User**: Pastes a filtered dashboard link into Slack expecting teammates to see the exact same view.
 - **Two-Tab Account Switcher**: Logs out of Personal and into Work in Tab 1 while leaving Tab 2 open on an edit form.
 - **Offline Rollback Tester**: Triggers an optimistic delete right as Wi-Fi drops and inspects whether the item ghosts or cleanly restores.
+
+## Line-Level & Implementation Checks
+- **Effect cancellation & `AbortController`**: Verify async `useEffect` fetches create an `AbortController`, pass `signal` to `fetch`, and abort in the cleanup function (ignoring `AbortError`) to prevent stale-response overwrites.
+- **Effect dependency & recomposition stability**: Check `useEffect` / `useMemo` / `useCallback` dependency arrays for inline object/array literals recreated every render, and verify mutable lists use stable entity IDs as `key={item.id}` (never `key={index}`).
+- **Optimistic mutation rollback**: Confirm `onMutate` / optimistic state updates snapshot previous cache/state and restore it inside `onError` / `catch` while invalidating queries in `onSettled`.
+- **URL state & SSR hydration parity**: Verify shareable filter/pagination state lives in URL search params, and date/locale formatting avoids SSR-vs-CSR mismatch (`suppressHydrationWarning` or client-mount formatting).
+
+## Verification Commands
+- `npx tsc --noEmit` — validates state types, discriminated unions, and nullability guards.
+- `npx eslint .` (with `eslint-plugin-react-hooks`) — catches missing/unstable hook dependencies and stale closures.
+- `npm test` — runs race-condition, optimistic-rollback, and URL-state persistence tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

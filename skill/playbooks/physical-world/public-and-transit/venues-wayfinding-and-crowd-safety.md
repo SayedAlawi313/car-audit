@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/venues-wayfinding-and-crowd-safety
 pillar: physical-world
 subdomain: public-and-transit
 tags: [crowd-safety, wayfinding, egress, venues, event-ops]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*venue*", "*egress*", "*layout*"]
 ---
 
 # Domain Playbook: Venues, Wayfinding & Crowd Safety
@@ -29,6 +30,19 @@ tags: [crowd-safety, wayfinding, egress, venues, event-ops]
    - Walk the venue at `1.6 m` eye level in a packed crowd: floor-level or waist-high A-frames disappear behind shoulders! Verify primary directional signs hang `>= 2.4 m` clear above floor, use `>= 10 cm` letter height per `30 m` viewing distance, and sit BEFORE every fork/staircase.
 4. **Sudden Storm / Power-Outage Evacuation Drill**:
    - Trigger heavy rain + `65 km/h` gusts or grid outage at peak occupancy. Verify PA system sits on UPS/generator, outdoor tents/trusses have certified ballast/wind-evac triggers, and exit paths stay lit (`>= 10 lux`) without tripping on loose cable ramps.
+
+## Line-Level & Implementation Checks
+- **Egress Width & Density Math**: Verify total clear exit door width (`>= 5 mm/occupant` level, `>= 7.6 mm/occupant` stairs), `>= 15 m` fenced pre-door queue buffer, and peak concourse density `<= 2–3 persons/m²` (never `>= 5/m²` funnel).
+- **Concession & Bar Queue Orientation**: Confirm merch/bar queues run parallel to concourses—never perpendicular across egress spines—and zero dead-end pockets exist near stages.
+- **Overhead Signage & Emergency Lighting**: Check primary signs (`>= 2.4 m` height, `>= 10 cm` letters per `30 m`), `90-min` battery emergency lighting (`>= 10 lux`), and PA-interlock audio mute on fire alarm.
+- **Fire Lane & Outward Panic Hardware**: Verify `>= 6 m` unobstructed ambulance/fire lane and outward-swinging panic bars on all occupied exit doors.
+
+## Verification Commands
+```bash
+# Check venue/egress CSVs and layout files for missing capacity/width calculations
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *venue* *egress* *layout* *.svg 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*venue*.csv')+glob.glob('*egress*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

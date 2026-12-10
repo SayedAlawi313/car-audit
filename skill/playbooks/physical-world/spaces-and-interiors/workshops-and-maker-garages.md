@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/workshops-and-maker-garages
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [workshop, woodworking, electrical-load, dust-collection, safety]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*workshop*", "*garage*", "*layout*"]
 ---
 
 # Domain Playbook: Workshops & Maker Garages
@@ -25,6 +26,19 @@ tags: [workshop, woodworking, electrical-load, dust-collection, safety]
    - Table saw / planer ports (`100 mm` / `4 in`) need `350–400 CFM` at the port (`~4000 FPM` airspeed to keep chips suspended). Corrugated flex hose loses `~3×` static pressure per meter compared to smooth metal duct; limit flex runs to `< 1.5 m` at tool drops.
 4. **Spontaneous Combustion & Spark Isolation Check**:
    - Walk finishing and grinding workflows: boiled linseed oil / polyurethane rags piled in plastic trash can self-heat and ignite within hours; verify water-filled or UL oily-rag metal can. Confirm wood sawdust piles are swept `>= 3 m` clear before any angle-grinder or MIG-welder arc.
+
+## Line-Level & Implementation Checks
+- **Infeed/Outfeed & Kickback Clearances**: Verify `>= 260 cm` clear infeed and `>= 260 cm` outfeed on table saws (`8 ft` sheet), `>= 6.5 m` total run on planers/jointers, and zero entry doors in the table-saw kickback line.
+- **Breaker Separation & Cord Sizing**: Confirm overhead lighting sits on a separate breaker from tool outlets, dust collector has its own `20A`/`240V` circuit, and `12 AWG` (never `16 AWG`) cords feed `15A` saws.
+- **Dust CFM & Flex-Hose Limit**: Verify `350–400 CFM` at `100 mm` ports (`>= 4,000 FPM`) and `<1.5 m` corrugated flex drops, plus outdoor negative-pressure exhaust for resin/laser/soldering.
+- **Fire, Oily-Rag & PPE Checklist**: Confirm UL self-closing oily-rag metal can, flammable cabinet, Type ABC extinguisher at exit door, non-combustible Li-ion charging backing, and PPE rack at threshold.
+
+## Verification Commands
+```bash
+# Check workshop layout/circuit CSVs for missing breaker assignments or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|16 AWG)" *workshop* *garage* *layout* *.svg 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*workshop*.csv')+glob.glob('*garage*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

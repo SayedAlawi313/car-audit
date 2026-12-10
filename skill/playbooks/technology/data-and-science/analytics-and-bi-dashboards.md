@@ -3,6 +3,7 @@ id: technology/data-and-science/analytics-and-bi-dashboards
 pillar: technology
 subdomain: data-and-science
 tags: [analytics, bi-dashboards, sql, metrics, data-quality]
+file_types: ["*.sql", "*.dbt", "*.lkml", "*.yml", "*.yaml", "*.py"]
 ---
 # Domain Playbook: Analytics and BI Dashboards
 
@@ -43,6 +44,17 @@ tags: [analytics, bi-dashboards, sql, metrics, data-quality]
 - **Hostile CFO**: Asks "why does this revenue number differ by $42K from the ERP close?" and demands exact filter lineage.
 - **9am Morning Alarmist**: Panics at a 70% drop on the trailing partial-day bar unless marked incomplete.
 - **Colorblind / Mobile Viewer**: Reads KPI cards on phone or red-green deficient display where status relies solely on hue without labels/icons.
+
+## Line-Level & Implementation Checks
+- **Join cardinality assertions**: Check `LEFT JOIN` / `JOIN` clauses against dimension tables join on unique keys (or pre-aggregated CTEs) so `COUNT(*)` never inflates fact-table sums.
+- **Divide-by-zero & NULL propagation**: Verify every rate expression uses `NULLIF(denominator, 0)` and `COALESCE` is only applied *after* weighted numerator/denominator aggregation (`SUM(num) / NULLIF(SUM(den), 0)`), never `AVG(rate)`.
+- **Explicit timezone conversion**: Confirm timestamp truncation (`DATE_TRUNC('day', ts AT TIME ZONE 'UTC')`) uses explicit timezones rather than session-local `DATE(ts)`.
+- **Event deduplication**: Verify fact models deduplicate by `event_id` (`QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY ingested_at) = 1`) before summing revenue or conversions.
+
+## Verification Commands
+- `sqlfluff lint models/` — enforces SQL formatting, aliasing, and safe division conventions.
+- `dbt test` — runs `unique`, `not_null`, and referential-integrity tests across fact/dimension models.
+- `pytest -q tests/metrics/` — validates metric parity against golden reconciliation fixtures.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

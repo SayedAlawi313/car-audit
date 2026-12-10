@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/nonfiction-book-outlines
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [nonfiction, book-outline, publishing, thesis, structure]
+file_types: ["*.md", "*.docx", "*outline*", "*proposal*"]
 ---
 # Domain Playbook: Nonfiction Book Outlines
 
@@ -21,6 +22,23 @@ tags: [nonfiction, book-outline, publishing, thesis, structure]
 3. **Chapter Independence vs. Redundancy Audit**: Check if Chapters 4 and 7 essentially teach the same principle with different anecdotes. Enforce 1 distinct core idea per chapter.
 4. **30% Page-Count Cut Simulation**: Compress a 12-chapter / 70k-word outline by 30% (to ~8-9 chapters / 50k words). Identify padded "blog-post-stretched-to-book" chapters that collapse into a single checklist.
 5. **Actionability Transfer Test**: For prescriptive/how-to books, verify each chapter ends with a concrete artifact, diagnostic, or decision rule the reader can apply within 24 hours.
+
+## Line-Level & Implementation Checks
+- **Claim-to-Source Anchor**: Check every statistical claim, study citation, and historical anecdote in the outline/sample chapters for an explicit primary-source reference (author, year, URL/DOI, or interview date).
+- **Chapter Word-Budget Balance**: Verify estimated chapter word counts sum to the target manuscript total (e.g., 55k-75k words) with no single chapter > 2.5x the median chapter length.
+- **Heading Hierarchy & Parallelism**: Audit chapter titles and H2 subheads for parallel grammatical form and consistent promise-to-content alignment.
+- **Jargon & Acronym First-Use Definition**: Scan sample chapters for domain acronyms or framework names introduced without an inline definition on first appearance.
+- **Survivorship-Bias Counter-Example Check**: Ensure every flagship success case study is paired with at least one explicit boundary condition or failure counter-example.
+
+## Verification Commands
+```bash
+# Check chapter heading structure and estimated word counts
+rg -n '^#{1,3} ' outline.md
+wc -w chapters/*.md
+
+# Scan for unverified placeholder citations or missing source tags
+rg -ni '\[citation needed\]|TODO|TBD|\(source\?\)' outline.md chapters/
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

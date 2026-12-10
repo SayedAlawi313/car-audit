@@ -13,7 +13,7 @@ Governs how `modes/retro-mode.md` captures, promotes, prunes, and contributes ru
 | `modes/retro-mode.md` | `<= 120` lines | Privacy gate, Topic-Gap scaffolding, 3 remote GitHub channels |
 | `catalogs/stress-scenarios.md` | `<= 160` lines | Cross-domain stress scenarios |
 | `playbooks/**/_index.md` | `<= 60` lines | Zero orphans; NO `## Learned Edge Cases`; valid `playbooks/...` links |
-| Leaf `playbooks/**/*.md` | `<= 180` lines | YAML frontmatter (`id`, `pillar`, `subdomain`, `tags`), 6 H2 sections, `## Learned Edge Cases <= 12` bullets |
+| Leaf `playbooks/**/*.md` | `<= 180` lines | YAML frontmatter (`id`, `pillar`, `subdomain`, `tags`, `file_types`), 6 core H2 sections + `## Line-Level & Implementation Checks` + `## Verification Commands` (when `file_types` non-empty), `## Learned Edge Cases <= 12` bullets |
 | `playbooks/_first-principles-fallback.md` | `<= 180` lines | `## Learned Edge Cases <= 12` bullets |
 | `evolution/candidate-rules.md` | `<= 30` entries | Pending candidates awaiting promotion or retirement |
 
@@ -33,12 +33,12 @@ Governs how `modes/retro-mode.md` captures, promotes, prunes, and contributes ru
 
 ## 4. Topic-Gap Leaf Creation Rules (`S-A`)
 
-When an audit reveals a recurring domain gap not covered by existing leaves:
+When an audit reveals an unmatched file/artifact type or recurring domain gap:
 1. Verify no existing leaf in `skill/tree.json` already covers `>= 70%` of the topic (prefer extending an existing leaf first).
-2. Scaffold `playbooks/<pillar>/<subdomain>/<new-leaf>.md` (`<= 180` lines) with:
-   - YAML frontmatter: `id`, `pillar`, `subdomain`, `tags` (5 concrete lowercase tags).
+2. Scaffold `playbooks/<pillar>/<subdomain>/<new-leaf>.md` (`<= 180` lines) from the `S-A` New-Leaf Proposal (`id`, `file_types`, starter checks):
+   - YAML frontmatter: `id`, `pillar`, `subdomain`, `tags` (5 concrete lowercase tags), `file_types` (glob/extension patterns or `[]`).
    - `# Domain Playbook: <Title>` and `*Covers: ...*`.
-   - All 6 H2 headings: `## Map`, `## Simulate`, `## Typical Failures` table, `## Edge Cases`, `## Personas`, `## Learned Edge Cases`.
+   - All 6 core H2 headings (`## Map`, `## Simulate`, `## Typical Failures` table, `## Edge Cases`, `## Personas`, `## Learned Edge Cases`) plus `## Line-Level & Implementation Checks` and `## Verification Commands` (when `file_types` is non-empty).
 3. Register the new leaf in its parent folder's `_index.md` (and keep `_index.md <= 60` lines).
 4. Pass the Mandatory Privacy & Secret Scrubbing Gate in `modes/retro-mode.md` before any upstream submission.
 5. Regenerate and verify indexes (`car-audit index` and `car-audit lint`) so `skill/tree.json` and `llms.txt` remain in sync.

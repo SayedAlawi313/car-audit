@@ -39,15 +39,17 @@ Every submission (PR, Issue Form, or post-audit `contribute`) **MUST** be saniti
 ### Adding a New Leaf Playbook (Topic Gap)
 1. Confirm no existing leaf in `skill/tree.json` covers the topic (`node cli/bin/car-audit.js search <topic>`).
 2. Create `skill/playbooks/<pillar>/<subdomain>/<slug>.md` (`<= 180` lines) with:
-   - YAML frontmatter: `id`, `pillar`, `subdomain`, `tags` (array of 5 lowercase tags)
+   - YAML frontmatter: `id`, `pillar`, `subdomain`, `tags` (array of 5 lowercase tags), `file_types` (array of glob/extension patterns such as `["*.ts", "*.tsx"]`, or `[]` for purely conceptual leaves)
    - `# Domain Playbook: <Title>` and `*Covers: ...*`
-   - Exact 6 H2 sections:
+   - Dual-granularity H2 sections:
      1. `## Map`
      2. `## Simulate` (include quantitative thresholds and concrete verification recipes)
      3. `## Typical Failures` (Markdown table `| Anti-Pattern | Symptom / Trigger | Failure Mode |` with 5–8 rows)
-     4. `## Edge Cases`
-     5. `## Personas` (4–5 distinct stakeholder lenses)
-     6. `## Learned Edge Cases` (starting with `*(Cap: <= 12 bullets. Promoted via \`modes/retro-mode.md\` from \`evolution/candidate-rules.md\`.)*`)
+     4. `## Line-Level & Implementation Checks` (mandatory micro-level statement/function/cell/clause checks)
+     5. `## Verification Commands` (mandatory when `file_types` is non-empty: non-mutating test/lint/typecheck/validator commands; omit when `file_types: []`)
+     6. `## Edge Cases`
+     7. `## Personas` (4–5 distinct stakeholder lenses)
+     8. `## Learned Edge Cases` (starting with `*(Cap: <= 12 bullets. Promoted via \`modes/retro-mode.md\` from \`evolution/candidate-rules.md\`.)*`)
 3. **Register in `_index.md`:** Add a table row to the parent folder's `_index.md` using an exact `skill/`-relative backtick path (e.g., `` `playbooks/technology/software/backend/webhooks.md` ``). Ensure `_index.md` stays `<= 60` lines, has zero `## Learned Edge Cases`, and leaves zero orphan `.md` files.
 
 ### Proposing a New Subdomain or Pillar

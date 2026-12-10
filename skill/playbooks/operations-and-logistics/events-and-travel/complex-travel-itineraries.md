@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/complex-travel-itineraries
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [travel, itineraries, layovers, flights, disruptions]
+file_types: ["*.csv", "*.json", "*.ics", "*.md", "*.pdf", "*itinerary*"]
 ---
 # Domain Playbook: Complex Travel Itineraries
 
@@ -46,6 +47,23 @@ tags: [travel, itineraries, layovers, flights, disruptions]
 - **Late-Night International Arriver:** Lands at 00:45 after 14 hours flying; tests hotel prior-night booking, pre-booked driver, and offline local-language address card.
 - **Checked-Equipment Traveler:** Carries trade-show samples or camera gear; tests bag-recheck layover math and 24-hour essentials in carry-on.
 - **Offline / Dead-SIM Traveler:** Crosses border with no roaming data; tests printed backup itinerary, cash/card redundancy, and airport Wi-Fi independence.
+
+## Line-Level & Implementation Checks
+- **Explicit UTC Offsets & Date-Line Flags:** Verify every flight, train, hotel check-in, and meeting line item specifies local time, airport/city IANA zone or UTC offset (`±HH:MM`), and `+1d`/`-1d` date-line crossing markers.
+- **Layover Buffer >= Minimum:** Check every connection for `Available_Transfer >= 180 min` on international-to-domestic or separate-PNR self-transfers, and `>= 60 min` on single-PNR domestic hops.
+- **PNR Protection Grouping:** Confirm each multi-leg segment explicitly marks `single_pnr` vs. `separate_pnr` so no-show return-leg cancellation risks are visible.
+- **00:00–06:00 Hotel Date Alignment:** Verify any flight arriving between `00:00` and `06:00` has hotel check-in booked for the *prior* calendar date with a logged late-arrival confirmation.
+- **Hard-Commitment Flight Buffer:** Flag any `last-flight-of-day` booking or arrival `< T-3h` before a non-movable keynote, court date, or cruise departure.
+- **Offline & Redundancy Bundle:** Confirm itinerary exports include local-script hotel address, PNR codes, emergency lines, and after-hours transit options (post-23:00).
+
+## Verification Commands
+```bash
+# Flag itinerary placeholders, unverified self-transfers, or bare times missing timezone/UTC offsets
+rg -n "TBD|TODO|self-transfer" *itinerary* *.md *.csv
+
+# Check itinerary CSV/JSON legs for layovers under 60m (domestic) or 180m (intl/separate PNR)
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x for x in r if int(x.get("layover_min",999)) < (180 if x.get("intl_or_sep")=="true" else 60)]; print("Short layovers:", bad)' itinerary.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/gardens-and-outdoor-zones
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [gardens, outdoor-living, drainage, irrigation, hardscape]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*garden*", "*irrigation*", "*layout*"]
 ---
 
 # Domain Playbook: Gardens & Outdoor Zones
@@ -26,6 +27,18 @@ tags: [gardens, outdoor-living, drainage, irrigation, hardscape]
    - Sum emitter flow (`L/hr` or `GPM`) per zone against spigot flow rate (`typically 15–22 L/min` / `4–6 GPM` at `35–50 PSI`). Never mix high-flow lawn spray heads (`10+ mm/hr`) on the same valve as low-flow drip emitters (`2 L/hr`), or beds drown while turf dries.
 4. **Grill, Fire Pit & Patio Clearance Check**:
    - Maintain `>= 1.5–3.0 m` between open-flame grills/fire pits and vinyl siding, wooden fences, and low tree canopies. Verify dining chair pull-back on deck/paver edge (`>= 90 cm` from table to railing/drop-off) so rear chair legs never slip off step edges.
+
+## Line-Level & Implementation Checks
+- **Foundation Slope & Weep Clearance**: Verify `2–5%` grade away from house (`>= 15 cm` drop over `3 m`), `>= 15 cm` soil/mulch clearance below siding/weep screeds, and downspout extensions `>= 1.8 m`.
+- **Hydro-Zone & Flow-Rate Sum**: Sum emitter `L/hr` (`GPM`) per irrigation valve (`<= 80%` of spigot flow) and confirm drip emitters never share a valve with turf spray heads.
+- **Fire, Deck-Edge & Utility Clearances**: Verify `>= 1.5–3.0 m` grill/fire-pit clearance from siding/eaves, `>= 90 cm` dining chair pull-back from deck drop-offs, and `811` utility locate before digging.
+- **Impervious Cover & Backflow Check**: Confirm hardscape `%` sits under municipal cap and exterior backflow preventer has winter drain isolation.
+
+## Verification Commands
+```bash
+# Check garden/irrigation layout files for unresolved placeholders or missing slope/flow specs
+rg -n "(TBD|TODO|PLACEHOLDER|0% slope)" *garden* *irrigation* *layout* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

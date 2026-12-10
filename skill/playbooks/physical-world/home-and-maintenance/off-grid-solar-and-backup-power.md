@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/off-grid-solar-and-backup-power
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [solar, battery-backup, inverter, off-grid, electrical-load]
+file_types: ["*.csv", "*.xlsx", "*solar*", "*load*", "*bom*"]
 ---
 
 # Domain Playbook: Off-Grid Solar & Backup Power
@@ -28,6 +29,19 @@ tags: [solar, battery-backup, inverter, off-grid, electrical-load]
 4. **Cold-Temp `Voc` Spike & LiFePO4 Freeze Protection**:
    - Solar panel open-circuit voltage (`Voc`) rises `~0.3%/°C` below `25°C`: at `-20°C` (`45°C` drop), a `135 V` string jumps `+13.5%` to `153 V`, smoking a `150 V` MPPT controller! Always compute `Voc_cold` at record low temperature.
    - Charging `LiFePO4` cells below `0°C` causes permanent lithium plating; verify self-heating batteries or insulated heated enclosure.
+
+## Line-Level & Implementation Checks
+- **Load-Table Wh & Surge Arithmetic**: Verify every load row computes `Running_W * Hours_Per_Day`, adds inverter tare/conversion loss (`+15%` + `24 * Idle_W`), and checks `Sum(Peak_Surge_W) <= Inverter_Surge_Rating`.
+- **Cold-Temp `Voc` Margin**: Compute `String_Voc_STC * (1 + 0.003 * (25 - Min_Temp_C))`; verify `Voc_cold < MPPT_Max_Input_V` with `>= 10%` headroom.
+- **Wire Gauge, Fuse & Transfer Safety**: Check BOM rows for `Class T` DC main fuse on LiFePO4 banks, wire ampacity matching continuous `A`, and an interlocked breaker/transfer switch (flag any `"male-to-male"` backfeed cord).
+- **Thermal & CO Placement**: Confirm `LiFePO4` low-temp charge protection (`<0°C`) and generator placement `>= 6 m` downwind from windows/soffits with indoor CO alarms.
+
+## Verification Commands
+```bash
+# Check solar/load CSVs for formula errors or missing wattage/voltage columns
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO|backfeed)" *solar* *load* *bom* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*solar*.csv')+glob.glob('*load*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

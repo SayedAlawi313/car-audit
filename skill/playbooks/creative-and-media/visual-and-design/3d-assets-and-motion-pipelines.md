@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/3d-assets-and-motion-pipelines
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [3d, motion-graphics, pipeline, rendering, optimization]
+file_types: ["*.glb", "*.gltf", "*.fbx", "*.usd", "*.usdz", "*.blend", "*.aep"]
 ---
 # Domain Playbook: 3D Assets and Motion Pipelines
 
@@ -21,6 +22,25 @@ tags: [3d, motion-graphics, pipeline, rendering, optimization]
 3. **Texel Density & VRAM Audit**: Measure texture memory footprint at target resolution (`4K RGBA ~ 64-85 MB` uncompressed in VRAM). Cap hero props and pack Roughness/Metalness/AO into RGB channels to fit target GPU memory ceiling.
 4. **Deformation & Silhouette Stress Test**: Pose rigged characters/machinery at extreme joint angles (full crouch, 120-degree bend) and inspect in silhouette; verify zero gimbal lock, clipping, or collapsed elbow/knee topology.
 5. **30% Render / Scope Cut Simulation**: Identify which volumetric fog passes, caustics, or secondary background assets can drop to baked cards or matte layers to slash render time by 30% without hurting hero readability.
+
+## Line-Level & Implementation Checks
+- **Transform & Scale Freeze Check**: Inspect mesh/rig roots for non-identity transforms (`scale != 1.0`, unapplied rotation) and verify unit scale matches target engine (`1m` vs `1cm`).
+- **Hardcoded Absolute Texture Path Sweep**: Scan `.gltf`/`.usd`/scene manifests for `C:\`, `/Users/`, or `/home/` paths instead of relative `./textures/` URIs.
+- **Triangle & Draw-Call Budget per LOD**: Verify `LOD0..LOD3` triangle counts, material slot counts, and KTX2/Draco payload size (`< 5-10 MB` for web/AR `glTF`/`USDZ`).
+- **UV Overlap & Normal Orientation**: Check lightmap UV islands for overlaps or zero-area faces and verify outward-facing normals (no inverted backfaces).
+- **AOV & Color-Space Tagging**: Confirm render output specs explicitly set `ACEScg`/`Linear sRGB` working space and include `Cryptomatte`/Z-Depth passes for compositing.
+
+## Verification Commands
+```bash
+# Validate glTF/GLB assets with Khronos glTF-Validator
+gltf_validator -r assets/*.glb assets/*.gltf
+
+# Check USD/USDZ asset compliance (OpenUSD)
+usdchecker assets/hero.usdz
+
+# Scan ASCII glTF/USDA/scene manifests for hardcoded local user paths
+rg -n 'C:\\|/Users/|/home/' assets/*.gltf assets/*.usda
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

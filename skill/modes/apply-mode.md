@@ -33,7 +33,7 @@ Verify the selected subset using the **printed `Ripple Effects` and `Cleanup Not
 Present clear before → after changes (or compact diffs) grouped by ID (`C1`, `A3`, `R2`) so the user can verify every selected item delivered exactly what it promised.
 
 ### Step 5: Blast-Radius Regression Mini-Check
-Re-walk the updated subject specifically across every element named in the applied items' `Ripple Effects` and `Cleanup Notes`:
+Re-walk the updated subject specifically across every element named in the applied items' `Ripple Effects` and `Cleanup Notes` (and re-run any applicable `## Verification Commands` from the loaded leaf playbooks):
 - Confirm numbers, cross-references, numbering, handoffs, paths, and rules still reconcile.
 - Report the regression result explicitly (e.g., `Regression check passed: totals and cross-references reconcile`, or flag any new edge case exposed by the edit). A fix that breaks a downstream step is not done.
 

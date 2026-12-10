@@ -3,6 +3,7 @@ id: operations-and-logistics/workflows-and-processes/knowledge-base-and-handover
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [knowledge-base, runbooks, handover, documentation, continuity]
+file_types: ["*.md", "*runbook*", "*handover*", "*playbook*", "*wiki*"]
 ---
 # Domain Playbook: Knowledge Base and Handovers
 
@@ -46,6 +47,23 @@ tags: [knowledge-base, runbooks, handover, documentation, continuity]
 - **Departing Senior Specialist:** Holds 3 years of edge-case knowledge in their head; tests whether handover prompts extract recurring "gotchas" and secret cron jobs.
 - **New Cross-Functional Partner:** Searches by symptom rather than internal project codename; tests discoverability and acronym hygiene.
 - **Security & Compliance Reviewer:** Scans KB pages for pasted credentials, customer PII examples, and unmaintained vendor access lists.
+
+## Line-Level & Implementation Checks
+- **Canonical Owner & Freshness Metadata**: Verify every runbook header declares a named Role owner (not generic team name), `last_verified` ISO date (`<= 180 days`), and review cadence.
+- **Operator Prerequisites & Least-Privilege**: Check that step 1 lists exact required IAM roles, VPN groups, and standard-operator permissions (zero hidden admin-only steps).
+- **Secret Vault References Only**: Scan runbooks for plaintext API keys, tokens, passwords, or customer PII; confirm only vault/secret-manager paths are referenced.
+- **Handover Packet Completeness**: Audit offboarding/shift handover docs for active inflight items (`Current State`, `What Was Tried`, `Next Owner Action`, `Blockers`), recurring cron/scheduled jobs, and vendor contacts.
+- **Deprecation & Out-of-Band Mirroring**: Confirm superseded docs carry a `DEPRECATED -> <new_link>` banner and P1 disaster-recovery runbooks have an offline/out-of-SSO mirror.
+- **Acronym & Link Hygiene**: Verify internal links resolve cleanly and domain-specific acronyms link to a canonical glossary.
+
+## Verification Commands
+```bash
+# Scan runbooks and handover docs for plaintext secrets, TBD owners, or personal-name dependencies
+rg -ni "TODO|TBD|FIXME|password=|api_key=|Bearer |sk-[a-zA-Z0-9]" *runbook* *handover* *playbook* *wiki* *.md 2>/dev/null || true
+
+# Check relative markdown links in KB/runbook files for 404s
+python3 -c "import glob, re, os; [print(f, m) for f in glob.glob('*.md') for m in re.findall(r'\]\(([^)#]+)\)', open(f).read()) if '://' not in m and not os.path.exists(os.path.join(os.path.dirname(f) or '.', m))]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

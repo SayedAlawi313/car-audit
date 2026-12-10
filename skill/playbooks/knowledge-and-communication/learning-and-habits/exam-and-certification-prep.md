@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/exam-and-certification-prep
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [exam-prep, certifications, active-recall, spaced-repetition, study-plans]
+file_types: ["*.md", "*.csv", "*.xlsx"]
 ---
 # Domain Playbook: Exam and Certification Prep
 *Covers: Professional certifications, licensing boards, graduate entrance exams, mock-test schedules, and score-recovery plans.*
@@ -23,6 +24,26 @@ tags: [exam-prep, certifications, active-recall, spaced-repetition, study-plans]
 3. **Mock-to-Real Fidelity Audit**: Verify practice tests match real exam time pressure (`sec/question`), question style (scenario vs. trivia), and test conditions (no phone, scratch paper rules, calculator limits). Require `>= 2` consecutive mocks at `target_score + 5%` buffer before exam day.
 4. **3-Day Illness / Work Crisis Simulation**: Delete Days 18-20 completely. Verify whether the plan has explicit `catch-up buffer days` (`>= 1 day/week` or `>= 15%` slack) and a clear triage rule ("skip low-yield chapter summaries, keep daily recall + scheduled mock") rather than naive linear shifting.
 5. **Spacing & Interleaving Check**: Verify topics studied in Week 1 re-enter active recall in Weeks 2, 4, and 6 via mixed-domain sets rather than blocked single-chapter memorization.
+
+## Line-Level & Implementation Checks
+- **Blueprint Weight Parity**: Verify study-hour percentages per domain align with the official exam blueprint weights (e.g., `30%` Security weight receives `>= 25-35%` prep time, not `10%`).
+- **Hours Feasibility Arithmetic**: Confirm `Available_h * 0.85 >= Required_h` across active prep weeks, including `1.5 * Exam_Len_h` for post-mock error review per full practice test.
+- **Active Recall Threshold**: Check that `>= 55%` of total scheduled blocks (`>= 70%` in final 3 weeks) are timed practice questions, PBQ/labs, or closed-book recall rather than passive video/reading.
+- **Diagnostic & Taper Placement**: Verify a full timed baseline diagnostic occurs in `Week 1` (`<= Day 5`), `>= 2` consecutive mocks exceed `target + 5%`, and the final `72 hours` contain zero new-topic cramming.
+- **Error-Log Root-Cause Tagging**: Confirm every missed-question entry logs question ID, domain, root-cause tag (`knowledge-gap`, `time-pressure`, `misread-stem`), and re-test date.
+- **Reschedule Cutoff Gate**: Verify an explicit `T-7 days` Go/No-Go checkpoint aligned with the testing vendor's free reschedule window (`24-72h`).
+
+## Verification Commands
+```bash
+# 1. Verify exam blueprint domain weights in blueprint.csv sum to 100%
+python3 -c "import csv; total=sum(float(r['weight_pct']) for r in csv.DictReader(open('blueprint.csv'))); assert abs(total-100.0)<1e-6, f'Blueprint sum={total}'"
+
+# 2. Audit study_plan.csv for active-recall ratio (>= 55%) and weekly hour caps
+python3 -c "import csv; rows=list(csv.DictReader(open('study_plan.csv'))); tot=sum(float(r['hours']) for r in rows); act=sum(float(r['hours']) for r in rows if r['mode'] in ('practice','lab','mock','review')); print(f'Active={act/tot:.1%}'); assert act/tot>=0.55"
+
+# 3. Check error log and study plan for untagged misses or TBD placeholders
+rg -n -i "TBD|TODO|untagged" study_plan.* error_log.* *.md
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

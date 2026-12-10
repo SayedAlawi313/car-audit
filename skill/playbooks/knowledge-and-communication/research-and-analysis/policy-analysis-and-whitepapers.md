@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/policy-analysis-and-whitep
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [policy-analysis, whitepapers, governance, cost-benefit, regulation]
+file_types: ["*.md", "*.mdx", "*.pdf", "*.csv"]
 ---
 # Domain Playbook: Policy Analysis and Whitepapers
 *Covers: Public/corporate policy briefs, regulatory impact analyses, governance frameworks, and authoritative technical/industry whitepapers.*
@@ -44,6 +45,18 @@ tags: [policy-analysis, whitepapers, governance, cost-benefit, regulation]
 - **Small-Operator / SMB Representative**: Tests whether fixed compliance overhead is survivable without a dedicated legal team.
 - **Skeptical Fiscal Analyst**: Demands quantified cost-benefit ranges, counterfactual baselines, and administrative budget reality.
 - **Cynical Regulator / Journalist**: Instantly spots sponsored whitepaper bias, selective citations, and cherry-picked denominators.
+
+## Line-Level & Implementation Checks
+- **Counterfactual Baseline Presence**: Check that the Options/Recommendations table includes a quantified `Status Quo / No Change` row alongside `>= 1` lower-burden alternative (disclosure, incentive, or phased standard).
+- **Compliance Cost & Staffing Arithmetic**: Verify `Total_Compliance_Cost = Affected_Entities * (Setup + Annual_Audit)` and agency enforcement FTE estimates are internally consistent across prose and tables.
+- **Undefined Threshold & Term Scan**: Flag vague legal/policy qualifiers (`"reasonable"`, `"high-risk"`, `"timely"`) or sharp binary cliffs (`>= 50 employees`) that lack explicit definitions or phase-in rules.
+- **Sunset / Review Trigger Presence**: Confirm every proposed mandate or governance rule specifies an explicit review horizon (`e.g., 24 months`) and measurable success/sunset KPIs.
+- **Sponsor Bias & Evidence Attribution**: In whitepapers, verify empirical statistics cite primary external sources rather than sponsor-commissioned surveys without methodology disclosure.
+
+## Verification Commands
+- `lychee --no-progress *.md *.mdx` — checks statutory, regulatory, and empirical reference links for broken URLs.
+- `markdownlint *.md *.mdx` — verifies heading hierarchy, list formatting, and table structure.
+- `rg -n "\b(reasonable|appropriate|high-risk|TBD|TODO)\b" *.md *.mdx` — flags undefined policy qualifiers and unresolved placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

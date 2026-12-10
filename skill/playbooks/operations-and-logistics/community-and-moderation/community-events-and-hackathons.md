@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/community-events-and-hacka
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [hackathons, community-events, judging, prizes, logistics]
+file_types: ["*.md", "*.csv", "*.json", "*rubric*", "*rules*", "*schedule*"]
 ---
 # Domain Playbook: Community Events and Hackathons
 
@@ -46,6 +47,24 @@ tags: [hackathons, community-events, judging, prizes, logistics]
 - **Solo / Dropped-Teammate Entrant:** Loses team support mid-weekend; tests matchmaking channels and solo-eligibility rules.
 - **Pre-Built / Sybil Gamer:** Submits an older repo or buys likes for Community Choice; tests commit-history window checks and verified-voter rules.
 - **Global Winner (Outside HQ Country):** Tests clear prize-eligibility country list, age rules, and timely tax/payout execution within 30 days.
+
+## Line-Level & Implementation Checks
+- **Explicit UTC Cutoff Timestamps:** Verify every submission deadline, judging window, and demo slot includes `YYYY-MM-DD HH:MM UTC` (no bare "midnight" or un-offset local times).
+- **Rubric Weight Sum = 100%:** Check every judging rubric table/JSON to confirm criterion weights sum to exactly `100%` and include an explicit tie-breaker rule.
+- **Judging Throughput Math:** Verify `(Expected_Submissions * Judges_Per_Entry * 8_min) / 60 <= Total_Judge_Hours` and `<= 20` entries per judge per round.
+- **Pre-Existing Code & IP Clauses:** Confirm rules state exact repo-creation cutoff timestamp, allowed OSS licenses, and participant IP ownership before registration opens.
+- **Prize Country & Age Eligibility:** Verify prize terms list excluded sanctioned regions, minimum age (`18+` or parental consent), and team-split payout formula.
+- **24/7 Mentor Coverage:** Check mentor shift schedule for any `> 4-hour` unstaffed gap across Americas, EMEA, and APAC time zones.
+- **Sandboxed Judging & Video Fallback:** Confirm judging runbook requires a `<= 3-min` recorded demo video and prohibits running `npm install`/`pip install` on un-sandboxed host machines.
+
+## Verification Commands
+```bash
+# Flag ambiguous deadlines ("midnight", "TBD") or missing UTC offsets in rules/schedules
+rg -n "TBD|TODO|midnight" *rules* *schedule* *.md
+
+# Verify judging rubric weights sum to 100%
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); total=sum(c["weight"] for c in d["criteria"]); assert total==100, f"Weights sum to {total}%"' rubric.json
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

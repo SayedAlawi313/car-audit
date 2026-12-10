@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/reading-and-synthesis-workfl
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [reading, synthesis, progressive-summarization, comprehension, research-habits]
+file_types: []
 ---
 # Domain Playbook: Reading and Synthesis Workflows
 *Covers: Non-fiction book queues, technical paper reading systems, industry newsletter triage, and active synthesis pipelines.*
@@ -22,6 +23,14 @@ tags: [reading, synthesis, progressive-summarization, comprehension, research-ha
 3. **Inspectional Pre-Filter Check**: Verify new books/papers pass a 10-minute TOC + Intro + Conclusion + Index skim before committing `10+ hours` of cover-to-cover reading.
 4. **Newsletter / Feed Saturation Audit**: Count daily incoming newsletters/feeds (`N * avg_min_each`). Flag queues exceeding `> 30 min/day` of uncurated feeds starving deep primary-source reading.
 5. **Application Conversion Check**: Verify each deep-read artifact yields at least `1` concrete output (experiment, memo, code refactor, spaced-repetition card, or updated mental model) within 14 days.
+
+## Line-Level & Implementation Checks
+- **Throughput & Synthesis Budget Math**: Verify planned book/paper targets use realistic speeds (`20-35 pph` non-fiction, `10-15 pph` academic, `4-8 pph` math/code) plus `+25%` synthesis time inside weekly available hours.
+- **Inspectional Pre-Filter Gate**: Confirm every deep-read candidate passes a 10-minute TOC + Intro + Conclusion + Index skim before committing `10+` hours.
+- **24-Hour Closed-Book Recall**: Check that each finished chapter or book includes a 3-bullet closed-book summary within `24h` rather than deferring synthesis until completion.
+- **Sunk-Cost Quit Threshold**: Verify an explicit bail-out rule (`e.g., 50 pages` or `20%`) and a concurrent active-book cap (`<= 2-3`).
+- **Feed & Newsletter Timebox**: Confirm daily newsletter/RSS triage is capped at `<= 30 min/day` so reactive feeds do not crowd out primary sources.
+- **14-Day Application Conversion**: Check that every deep-read item names 1 concrete output (memo, experiment, code change, or SRS card) within 14 days.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

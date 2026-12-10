@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/workshops-and-bootcamps
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [workshops, bootcamps, facilitation, hands-on-training, cohorts]
+file_types: ["*.md", "*.ipynb", "*.sh", "*.yml", "*.yaml"]
 ---
 # Domain Playbook: Workshops and Bootcamps
 *Covers: 90-minute technical workshops, full-day corporate trainings, multi-week intensive bootcamps, and facilitator run-of-show guides.*
@@ -20,6 +21,26 @@ tags: [workshops, bootcamps, facilitation, hands-on-training, cohorts]
 3. **10x Debugging Stall Simulation**: Simulate 4 participants hitting OS/firewall/proxy errors simultaneously during Lab 1. Verify checkpoint snapshots (`step-1-done`, `step-2-done`) exist so nobody falls permanently behind after a single snag.
 4. **Buffer & Slip Math**: Allocate `>= 15%` schedule buffer (`9 min/hr` or `1.5 days/2-week bootcamp`) for Q&A overrun, Wi-Fi hiccups, and bio breaks (`10 min` every `75-90 min`).
 5. **Retention & Post-Workshop Transfer Check**: Verify participants leave with a 1-page cheat sheet, repository/workbook link, and a `48-hour` micro-practice prompt to prevent 70% decay.
+
+## Line-Level & Implementation Checks
+- **Run-of-Show Duration & Block Cap**: Verify minute-by-minute schedule blocks sum exactly to the session duration, include `>= 15%` buffer, place breaks every `75-90 min`, and cap consecutive lecture blocks at `<= 20 min`.
+- **Talk-vs-Hands-On Ratio**: Confirm `HandsOn_Min / Total_Active_Min >= 0.50` (`>= 0.60` for coding/tool bootcamps) and every participant ships 1 concrete artifact by session end.
+- **Setup-Tax & Sandbox Fallback**: Check that Day-1 local setup takes `<= 10 min` (`< 8%` of 2h workshop) or includes a `T-48h` pre-flight check plus a zero-install browser/container fallback.
+- **Checkpoint Reset & Stretch Branches**: Verify every multi-step lab names explicit reset checkpoints (`step-1-done`, `step-2-done`) for trailing learners and stretch tasks for fast finishers.
+- **Secret & Rate-Limit Hygiene**: Scan starter scripts, notebooks, and YAML configs for hard-coded personal API keys, unpinned `latest` dependencies, or shared single-key rate-limit bottlenecks.
+- **Facilitator Triage Rules**: Confirm helper-to-learner ratio (`1:10` to `1:15`), silent stuck-signal protocol, and a `<= 3 min` timebox on 1-on-1 debugging.
+
+## Verification Commands
+```bash
+# 1. Check bash setup/lab scripts for syntax errors and leaked API keys
+bash -n scripts/*.sh && rg -n -i "sk-[A-Za-z0-9]{16,}|API_KEY\s*=\s*['\"][^'\"]+['\"]|TODO|TBD" *.md *.sh *.yml *.ipynb
+
+# 2. Verify run-of-show CSV block minutes sum to session total and hands-on >= 50%
+python3 -c "import csv; rows=list(csv.DictReader(open('run_of_show.csv'))); tot=sum(int(r['minutes']) for r in rows); ho=sum(int(r['minutes']) for r in rows if r['type']=='hands-on'); print(f'Total={tot}m, HandsOn={ho/tot:.1%}'); assert ho/tot>=0.50"
+
+# 3. Validate starter Jupyter notebooks execute cleanly end-to-end
+jupyter nbconvert --to notebook --execute --inplace labs/*.ipynb
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

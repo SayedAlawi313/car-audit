@@ -3,6 +3,7 @@ id: business-and-finance/growth-and-sales/landing-pages-and-funnels
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [landing-page, conversion, funnel, copywriting, cta]
+file_types: ["*.html", "*.tsx", "*.jsx", "*.md", "*landing*", "*funnel*"]
 ---
 # Domain Playbook: Landing Pages & Funnels
 
@@ -42,6 +43,26 @@ tags: [landing-page, conversion, funnel, copywriting, cta]
 - **Skeptical Technical Buyer**: Immediately checks pricing, architecture diagram, docs link, and security page before signing up.
 - **Mobile Commuter**: Browses on a slow 4G connection; abandons `4MB` unoptimized hero animations.
 - **High-Intent Enterprise Champion**: Needs a fast calendar slot and shareable 1-pager for their VP.
+
+## Line-Level & Implementation Checks
+- **Hero CTA & Form Field Count**: Verify above-the-fold `<header>`/`<section>` has `<= 1` primary CTA button and paid landing page forms have `<= 4` required `<input>` fields (no phone/address on top-of-funnel).
+- **Ad-to-H1 Message & Offer Parity**: Check exact `<h1>` text and pricing/trial claim against the corresponding ad copy and `<title>`/`<meta name="description">` tags.
+- **UTM & Click-ID Preservation**: Trace every `<a href>` redirect, trailing-slash rewrite, and form `action` to confirm `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, and `fbclid` survive into hidden form inputs or analytics payloads.
+- **Mobile Viewport & Asset Weight**: Check hero `<img>`/`<video>` tags for `width`/`height` attributes, lazy-loading exclusions on LCP elements, and total hero media size `< 500KB` on `375px` viewports.
+- **Consent Banner & Embed Blocking**: Verify calendar/chat embeds (`Calendly`, `HubSpot`, `Intercom`) degrade gracefully with a direct fallback link when ad-blockers or cookie consent scripts block third-party iframes.
+- **Broken / Placeholder Copy & Links**: Scan for `Lorem ipsum`, `TBD`, `TODO`, `example.com`, `#` dead CTA hrefs, or unverified `"10x ROI"` superlatives lacking cited methodology.
+
+## Verification Commands
+```bash
+# Check for placeholder copy, dead CTA links, or TBD/TODO markers in landing page templates
+rg -n "Lorem ipsum|TBD|TODO|href=\"#\"|example\.com" --glob "*.{html,tsx,jsx,md}" .
+
+# Count required form inputs and verify UTM hidden-field capture in HTML/JSX forms
+rg -n "<form|required|utm_source|gclid|fbclid" --glob "*.{html,tsx,jsx}" .
+
+# Check for oversized unoptimized media or missing alt/width attributes on hero images
+python3 -c "import glob, os; [print(f, os.path.getsize(f)) for f in glob.glob('**/*', recursive=True) if f.lower().endswith(('.png','.jpg','.webp','.mp4','.gif')) and os.path.getsize(f) > 512000]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

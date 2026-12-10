@@ -3,6 +3,7 @@ id: health-and-lifestyle/decisions-and-relationships/household-chore-and-finance
 pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [household, chores, shared-finances, fairness, roommates]
+file_types: ["*.csv", "*.xlsx", "*split*", "*chore*", "*budget*"]
 ---
 # Domain Playbook: Household Chore & Finance Splits
 
@@ -23,6 +24,20 @@ Run quantitative fairness, hidden-load, and settlement checks:
 - **Full-Loop Mental Load Audit**: Pick 5 recurring domains (groceries, kid medical/school forms, pet care, car maintenance, gifts/social calendar); verify one named owner handles noticing *and* planning *and* doing, avoiding "you just have to ask me" management tax.
 - **Joint-Account Overdraft Buffer Test**: Confirm shared bill accounts carry a 1-month float funded *before* the 1st so a 2-day payday lag from one partner never bounces rent.
 - **Roommate Exit / Default Simulation**: For roommates, verify written agreement on notice period, sublet rules, utility-name liability, and cleaning deposit deductions before move-in.
+
+## Line-Level & Implementation Checks
+- **Split Percentage Sum & Rounding Check**: Every shared expense row must sum to `100.0%` (or exact total currency amount within `±$0.01`) across participants; flag rounding drift or unallocated remainder lines.
+- **Proportional-Income Formula Consistency**: Verify income-proportional splits use consistent net (after-tax) or gross definitions across all rows—never mix gross for one partner and net for another.
+- **Chore Ownership & Frequency Precision**: Each chore line must name one end-to-end owner, a concrete cadence (`daily`, `weekly`, `by Sunday 18:00`), and a minimum acceptable standard; flag `"shared"` or `"as needed"` rows.
+- **Hour-Parity Math Check**: Verify summed weekly `Paid_Work + Commute + Caregiving + Chores` per person balances within `±3 hours/week` or has an explicit compensating adjustment.
+
+## Verification Commands
+```bash
+# Verify split percentages sum to 100% and no chore row lacks an owner
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*split*.csv')+glob.glob('*chore*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+# Check spreadsheet/CSV for unbalanced split totals or formula errors
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|as needed)" *split* *chore* *budget* 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

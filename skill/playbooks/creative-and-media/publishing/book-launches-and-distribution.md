@@ -3,6 +3,7 @@ id: creative-and-media/publishing/book-launches-and-distribution
 pillar: creative-and-media
 subdomain: publishing
 tags: [book-launch, distribution, publishing, metadata, marketing]
+file_types: ["*.md", "*.epub", "*.pdf", "*.csv", "*.yaml"]
 ---
 # Domain Playbook: Book Launches and Distribution
 
@@ -47,6 +48,24 @@ tags: [book-launch, distribution, publishing, metadata, marketing]
 - **ARC Early Reviewer**: Needs clean epub/PDF early and a frictionless Day-1 review reminder link.
 - **Indie Bookstore / Library Buyer**: Requires returnable wholesale terms, clean BISAC tags, and standard Ingram discount.
 - **Print-on-Demand QC Checker**: Auto-rejects low-DPI covers, text in bleed zone, or mismatched ISBN barcodes.
+
+## Line-Level & Implementation Checks
+- **Edition-to-ISBN Uniqueness**: Verify eBook, paperback, hardcover, and audiobook rows in the metadata sheet each have a distinct 13-digit ISBN (`978-...` / `979-...`) with valid ISBN-13 check digit and zero duplicates.
+- **Launch Timeline Lead-Time Gate**: Check launch schedule rows so physical print proof order is `<= T-60` days, ARC distribution is `<= T-45` days, and pre-order upload deadline has `>= 10 days` buffer before platform lock.
+- **Wholesale Royalty Margin Floor**: Compute `List_Price * (1 - Wholesale_Discount) - Print_Cost` per print edition; flag any pricing where net royalty is `<= $0.00` on 55% IngramSpark wholesale orders.
+- **EPUB Validation & Back-Matter Links**: Verify `.epub` passes `epubcheck` with zero errors, TOC links resolve, and back-matter "Next Book / Newsletter" CTA link appears at the end of the final chapter.
+- **Print Trim, Bleed & Gutter Specs**: Confirm print PDF page count, trim size (e.g., `6x9 in`), bleed (`0.125 in` on outer edges), and inner gutter (`>= 0.75 in` for 300+ pages) match cover spine width math.
+- **Metadata & Blurb Hook Check**: Verify subtitle, 7 backend keywords, BISAC codes, and first 2 lines of back-cover/retail blurb are populated without `TBD` placeholders.
+
+## Verification Commands
+```bash
+# Validate ISBN-13 check digits and uniqueness in book metadata CSVs
+python3 -c "import csv, glob; [print(f, r) for f in glob.glob('*.csv') for r in csv.DictReader(open(f)) if r.get('isbn') and sum((1 if i%2==0 else 3)*int(c) for i,c in enumerate(r['isbn'].replace('-',''))) % 10 != 0]"
+# Check EPUB archive structure and OPF manifest integrity
+for f in *.epub; do [ -f "$f" ] && python3 -c "import zipfile, sys; z=zipfile.ZipFile(sys.argv[1]); assert 'META-INF/container.xml' in z.namelist(), 'Missing container.xml'; print(sys.argv[1], 'OK', len(z.namelist()), 'entries')" "$f"; done
+# Scan launch plans and metadata YAML/MD for unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER)" *.md *.yaml
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

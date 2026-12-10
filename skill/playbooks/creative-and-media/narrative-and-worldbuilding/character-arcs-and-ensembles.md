@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/character-arcs-and-ensembles
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [characters, arcs, ensembles, voice, motivation]
+file_types: []
 ---
 # Domain Playbook: Character Arcs and Ensembles
 
@@ -21,6 +22,13 @@ tags: [characters, arcs, ensembles, voice, motivation]
 3. **Ensemble Redundancy Cut**: Remove one secondary character from the cast sheet and test if remaining characters absorb their plot functions with <= 1 scene rewrite. Redundant roles must be merged or sharpened.
 4. **Arc Turning-Point Ledger**: Confirm at least 4 distinct behavioral shifts for the lead (Baseline Lie -> Pressure Test -> False Victory/Crisis -> Truth Choice at Climax), not a single epilogue flip.
 5. **Antagonist Rationality Audit**: Restate the entire plot from the antagonist's POV. Verify their plan makes internal strategic sense given their information and resources.
+
+## Line-Level & Implementation Checks
+- **Dialogue-Tag & Quip Deduplication**: Scan 3 consecutive pages of ensemble dialogue; flag if > 2 characters use the same sentence cadence, sarcasm pattern, or filler interjection ("Look,", "Honestly,").
+- **Motivation-to-Action Line Link**: For every major character decision beat, verify the preceding paragraph or scene contains an explicit cue to their Want, Lie, or immediate threat—never an unmotivated pivot.
+- **POV Knowledge Boundary**: Check every line of dialogue and internal reaction against what that character has actually witnessed on-page; flag accidental omniscient slips where a character reacts to another POV's secret.
+- **Physical & Emotional Continuity**: Cross-check injuries, fatigue, trauma, and relationship temperature across consecutive scenes so a bruised or betrayed character does not reset to baseline in the next chapter.
+- **Passive-Verb & Filter-Word Sweep**: Replace distancing filter phrases ("she felt that", "he noticed that") in key emotional turns with direct sensory action or subtextual dialogue.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

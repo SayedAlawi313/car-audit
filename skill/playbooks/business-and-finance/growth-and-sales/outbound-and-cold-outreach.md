@@ -3,6 +3,7 @@ id: business-and-finance/growth-and-sales/outbound-and-cold-outreach
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [outbound, cold-email, deliverability, sdr, sequencing]
+file_types: ["*.md", "*.txt", "*.html", "*.csv", "*.json", "*sequence*", "*outreach*"]
 ---
 # Domain Playbook: Outbound & Cold Outreach
 
@@ -43,6 +44,26 @@ tags: [outbound, cold-email, deliverability, sdr, sequencing]
 - **Deliverability Postfix Filter**: Flags sudden volume spikes, unaligned DKIM, or URL shorteners into spam.
 - **Burned-Out SDR**: Compensated only on meetings booked, pushing unqualified tire-kickers onto AE calendars.
 - **Repeat-Target Prospect**: Already opted out 4 months ago; angry when new sequence hits inbox again.
+
+## Line-Level & Implementation Checks
+- **Opt-Out & Physical Address Compliance**: Verify every email template step includes a working unsubscribe/opt-out line and physical mailing address (CAN-SPAM / CASL / GDPR).
+- **Unresolved Merge-Tag & Fallback Check**: Inspect every `{{first_name}}`, `{{company}}`, or `{Variable}` token for safe fallback text (no `"Hi {{first_name | ''}},"` rendering as `"Hi ,"`).
+- **Word Count & Link Density**: Check each cold email body is `<= 90` words, contains `<= 1` external URL (no URL shorteners like `bit.ly`), and avoids spam-trigger phrases (`"100% free"`, `"act now"`, ALL CAPS subjects).
+- **Sender Domain & DNS Alignment**: Verify sequence sender addresses use warmed secondary domains (never `@primarydomain.com`) with valid `SPF`, `DKIM`, and `DMARC` (`p=quarantine` or `p=reject`) records.
+- **Suppression & OOO Pause Rules**: Check sequence JSON/YAML config for `stop_on_reply: true`, `pause_on_ooo: true`, and global DNC/unsubscribe suppression list checks before Step 1.
+- **CSV Lead List Hygiene**: Verify lead CSVs contain no role-based emails (`info@`, `sales@`, `noreply@`), invalid syntax, or unverified catch-all statuses exceeding `2%` of batch size.
+
+## Verification Commands
+```bash
+# Scan outbound templates for unresolved placeholders, URL shorteners, or missing unsubscribe text
+rg -n "TBD|TODO|bit\.ly|tinyurl\.com|\{\{.*\}\}" --glob "*.{md,txt,html,json}" .
+
+# Verify SPF/DKIM/DMARC DNS records for a secondary sending domain
+dig +short TXT example-outreach.com _dmarc.example-outreach.com
+
+# Audit lead CSV for role-based addresses, duplicate emails, and malformed rows
+python3 -c "import csv, re, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r['email'] for r in rows if re.match(r'^(info|sales|admin|support|noreply)@', r.get('email',''), re.I)]; print('Role emails:', len(bad), bad[:10])" leads.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

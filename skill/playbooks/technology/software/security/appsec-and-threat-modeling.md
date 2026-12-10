@@ -3,6 +3,7 @@ id: technology/software/security/appsec-and-threat-modeling
 pillar: technology
 subdomain: software
 tags: [appsec, threat-modeling, owasp, ssrf, injection]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.cs", "*.rb", "*.php"]
 ---
 
 # Domain Playbook: AppSec & Threat Modeling
@@ -34,6 +35,22 @@ tags: [appsec, threat-modeling, owasp, ssrf, injection]
 ## Edge Cases
 - **DNS Rebinding Attacks**: Attacker DNS responds with public IP initially, then returns `127.0.0.1` on second lookup. Prevent by pinning resolved IP to socket connection.
 - **Proof Oracle Verification Gap**: Unverified hypotheses reported as critical bugs inflate false positives. Always validate via reproducible test cases or code AST proofs.
+
+## Personas
+- **SSRF & Metadata Prober**: Submits `http://169.254.169.254/latest/meta-data/`, decimal IPs, and DNS-rebinding callbacks to every URL-fetching endpoint.
+- **Polyglot File Uploader**: Uploads `.svg` with embedded `<script>` or disguised binary payloads to bypass naive `Content-Type` and extension checks.
+- **Injection & Traversal Fuzzers**: Tests `ORDER BY` params, shell wrappers, and `../` archive entries for unparameterized interpolation and canonical-path gaps.
+- **Skeptical Proof Reviewer**: Demands AST trace, socket-level check, or unit-test proof for every reported security finding.
+
+## Line-Level & Implementation Checks
+- **Exact host & path canonicalization**: Verify URL allowlists parse `new URL(input)` and check exact `url.hostname === allowed` (never `url.includes(...)` or `startsWith`), and file paths check `resolved.startsWith(baseDir + path.sep)`.
+- **SSRF socket-IP pinning & redirect disable**: Check outbound URL fetchers resolve DNS, reject RFC1918/loopback/link-local (`169.254.169.254`) IPs on the connected socket, and set `redirect: "error"` / `allow_redirects=False`.
+- **Parameterized queries & safe subprocesses**: Grep for template-interpolated SQL (`SELECT ... ${...}`), `eval()`, `dangerouslySetInnerHTML`, and `shell=True` / `exec()` with user strings.
+- **AEAD crypto & `CharArray` zeroing**: Verify encryption uses `AES-GCM` / `ChaCha20-Poly1305` with fresh random nonces (never ECB/CBC-without-MAC or static IV), and sensitive buffers are zeroed in `finally`.
+
+## Verification Commands
+- `semgrep --config auto .` — scans for SQLi, SSRF, path traversal, weak crypto, and unsafe deserialization patterns.
+- `pytest -q tests/security/` / `npm test` / `go test ./...` — runs SSRF-IP-block, path-traversal, and auth-boundary tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

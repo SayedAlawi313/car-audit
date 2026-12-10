@@ -3,6 +3,7 @@ id: health-and-lifestyle/decisions-and-relationships/difficult-conversations-and
 pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [boundaries, communication, conflict, negotiation, relationships]
+file_types: []
 ---
 # Domain Playbook: Difficult Conversations & Boundaries
 
@@ -23,6 +24,12 @@ Run quantitative clarity, pushback, and follow-through stress tests:
 - **Enforceability Audit**: Ask "What happens 24 hours later if they ignore this?" If the answer is "nothing, I'll just remind them 8 more times," it is a wish, not a boundary—rewrite around actions strictly within the user's control.
 - **Bandwidth & Timing Collision Check**: Verify the talk is NOT scheduled right before a flight, sleep, client demo, or holiday dinner where time pressure forces premature shutdown.
 - **De-Escalation Pause Trigger**: Define an explicit pause phrase ("I want to solve this well, let's take 30 minutes and resume at 4:00") if heart rate/volume spikes into unproductive yelling or stonewalling.
+
+## Line-Level & Implementation Checks
+- **Opening-Line Camera Test**: Inspect the exact opening sentence for mind-reading verbs (`"you don't care"`, `"you're trying to"`) or character labels (`"selfish"`, `"toxic"`); rewrite to observable behavior + timestamp/count.
+- **Self-Action Clause Presence**: Every stated boundary line must contain an `"If [observable trigger], I will [self-controlled action]"` clause; flag any line whose enforcement depends on the other party's compliance.
+- **Pause & Exit Script Specificity**: Verify the de-escalation line includes a concrete cooldown duration (e.g., `20–30 minutes` or `"tomorrow at 10:00"`) rather than an open-ended walkout.
+- **Safety-Screen Branch**: Confirm a pre-talk check exists for physical intimidation, financial coercion, or retaliation risk before recommending in-person solo confrontation.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

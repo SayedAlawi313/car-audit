@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/screenplays-and-dialogue
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [screenplay, dialogue, film, television, pacing]
+file_types: ["*.fountain", "*.fdx", "*.md", "*script*"]
 ---
 # Domain Playbook: Screenplays and Dialogue
 
@@ -21,6 +22,25 @@ tags: [screenplay, dialogue, film, television, pacing]
 3. **Mute / Silent-Watch Test**: Read only sluglines and action blocks with all dialogue deleted. Verify at least 70% of the story's emotional beats and plot turns remain legible visually.
 4. **White-Space & Action Block Density Check**: Flag any action paragraph exceeding 4 lines or dialogue speech exceeding 5 lines without interruption/action beat.
 5. **30% Budget / Location Cut Simulation**: Collapse non-essential locations and day-players by 30%; verify whether merging two scenes into one location sharpens dramatic pressure.
+
+## Line-Level & Implementation Checks
+- **Slugline Completeness**: Verify every scene heading follows `INT./EXT. LOCATION - DAY/NIGHT` (or `CONTINUOUS`/`LATER`) with consistent location naming across the entire script so breakdown sheets group scenes accurately.
+- **Action-Block 4-Line Cap**: Flag any action/description paragraph exceeding 4 lines; break dense blocks into visual beats.
+- **Unfilmable & Camera-Direction Sweep**: Flag internal-thought verbs ("remembers", "realizes", "thinks") and unsolicited camera directions (`ANGLE ON`, `WE SEE`, `PAN TO`) in spec scripts.
+- **Dialogue-Speech Length & Parenthetical Audit**: Flag monologues > 5 lines without an action beat or interruption, and strip redundant parentheticals (`(angrily)`) where subtext already carries the tone.
+- **Character Name & Prop Continuity**: Verify consistent character cue spelling (`JONAH` vs `JONAH (CONT'D)`) and track prop handoffs/injuries across consecutive scenes.
+
+## Verification Commands
+```bash
+# Check slugline formatting and list unique locations in Fountain/Markdown scripts
+rg -n '^(INT\.|EXT\.|INT\./EXT\.)' script.fountain
+
+# Flag common unfilmable phrases and camera directions
+rg -ni '\b(we see|we hear|angle on|pan to|zoom in|thinks to|realizes that)\b' script.fountain
+
+# Render Fountain script to PDF/HTML to verify page count (afterwriting / screenplain)
+afterwriting --source script.fountain --pdf /tmp/script-check.pdf
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

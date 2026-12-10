@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-finance/major-purchase-and-rent-vs-buy
 pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [rent-vs-buy, housing, major-purchase, amortization, opportunity-cost]
+file_types: ["*.csv", "*.xlsx", "*rent*", "*buy*", "*tco*"]
 ---
 # Domain Playbook: Major Purchase & Rent vs. Buy
 
@@ -23,6 +24,19 @@ Run quantitative total-cost-of-ownership (TCO), break-even, and shock checks:
 - **Break-Even Horizon Stress Test**: Test sale at Year 3 and Year 5 assuming flat (0%) or -5% nominal appreciation plus 7% selling transaction costs; verify the buyer does not owe cash at closing.
 - **Post-Close Cash Reserve Audit**: Verify `Liquid_Cash_After_Close >= 6 months barebones expenses + 1–2% home value repair buffer`. Flag plans draining checking to $0 to hit 20% down.
 - **28/36 & Rate-Renewal Shock**: Keep total housing payment comfortably under gross/net ceilings and test ARM/refinance rate resets (+2% interest) or property-tax/HOA reassessment jumps (+20%).
+
+## Line-Level & Implementation Checks
+- **Unrecoverable Cost Line Completeness**: Verify the buy-side column includes mortgage interest, reassessed property tax (not seller's capped rate), insurance, HOA, `1–2%/yr` maintenance, `2–5%` buy closing, `6–8%` sell friction, and down-payment opportunity cost.
+- **Post-Close Liquidity Balance**: Check `Starting_Liquid_Cash - Down_Payment - Closing_Costs - Year1_MoveIn_Capex >= 6 * Barebones_Monthly_Spend`; flag models leaving `<3 months` cash.
+- **Amortization & Depreciation Formula Check**: Verify principal vs. interest split per year uses standard amortization math (not straight-line principal) and auto/asset TCO includes Year-1–5 depreciation.
+- **Holding-Period Sensitivity**: Confirm break-even year is tested at `0%` and `+3%` appreciation; flag `<5 year` horizons that rely on `>5%/yr` appreciation to break even.
+
+## Verification Commands
+```bash
+# Check rent-vs-buy / TCO spreadsheets for formula errors or missing assumption cells
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *rent* *buy* *tco* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*rent*.csv')+glob.glob('*tco*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: technology/games-and-interactive/tabletop-rules-and-boardgames
 pillar: technology
 subdomain: games-and-interactive
 tags: [boardgames, tabletop, rulebook, timing-rules, playtesting]
+file_types: []
 ---
 # Domain Playbook: Tabletop Rules and Boardgames
 
@@ -43,6 +44,12 @@ tags: [boardgames, tabletop, rulebook, timing-rules, playtesting]
 - **Cold-Start Table Host**: Unboxes and teaches 4 tired friends on Friday night; abandons game if setup + teach exceeds 25 minutes.
 - **Edge-Case Combo Breaker**: Plays three triggered reaction cards onto the same event to break missing stack/priority rules.
 - **Colorblind / Low-Light Player**: Plays under warm dining-room lighting and needs distinct silhouettes/symbols on every token.
+
+## Line-Level & Implementation Checks
+- **Precedence & timing clause audit**: Scan every triggered ability ("when", "whenever", "instead", "at start of") for explicit stack/tiebreak resolution order when two effects fire simultaneously.
+- **Supply & deck exhaustion rules**: Check every draw/gain instruction for explicit behavior when the supply or deck+discard is empty.
+- **End-game round parity**: Verify end-game trigger wording explicitly states whether the current round finishes so all players take equal turns (or documents why first-player advantage is offset).
+- **Tiebreaker termination**: Confirm the tiebreaker cascade ends with a deterministic final state (or explicit "shared victory") so two tied players never stall.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: technology/software/mobile/native-and-cross-platform
 pillar: technology
 subdomain: software
 tags: [ios, android, react-native, flutter, permissions]
+file_types: ["*.kt", "*.java", "*.swift", "*.m", "*.mm", "*.dart", "*.tsx", "*.ts", "AndroidManifest.xml", "Info.plist"]
 ---
 
 # Domain Playbook: Native & Cross-Platform
@@ -52,6 +53,16 @@ tags: [ios, android, react-native, flutter, permissions]
 - **2 GB Budget Android Under Memory Pressure**: Switches out to WhatsApp for 2FA code while Android kills the app process in the background.
 - **Cold-Start Deep-Linker**: Opens an email link while logged out and app force-closed.
 - **App Store Reviewer**: Tests account deletion flow, external payment links, and IPv6-only network compatibility.
+
+## Line-Level & Implementation Checks
+- **Coroutine cancellation & callback unregistration**: Verify `suspendCancellableCoroutine` wrappers register `cont.invokeOnCancellation { ... }` to unregister listeners, and `catch (e: CancellationException)` always rethrows `e` (never swallows it).
+- **Secure storage & clipboard hygiene**: Check auth tokens use `EncryptedSharedPreferences` / Keychain (never `AsyncStorage`/`SharedPreferences`), and sensitive copies set `ClipDescription.EXTRA_IS_SENSITIVE` on Android 13+.
+- **Compose/React state & effect keys**: Verify Jetpack Compose `remember(key)` / `LaunchedEffect(key)` and React `useEffect` pass stable, complete keys to prevent stale closures or infinite recomposition.
+- **ContentResolver & MediaStore stream bounds**: Confirm `openInputStream(uri)` streams in bounded chunks via `.use {}` (never `readBytes()` on unbounded URIs) and `openOutputStream(uri, "wt")` truncates SAF overwrites cleanly.
+
+## Verification Commands
+- `./gradlew testDebugUnitTest lintDebug` — runs Android unit tests, coroutine/lifecycle lint, and manifest checks.
+- `xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 15'` (or `flutter test` / `npm test`) — runs iOS/cross-platform unit tests.
 
 ## Learned Edge Cases
 

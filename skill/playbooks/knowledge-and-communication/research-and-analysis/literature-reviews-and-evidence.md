@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/literature-reviews-and-evi
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [literature-review, evidence-synthesis, systematic-review, bias, meta-analysis]
+file_types: ["*.md", "*.tex", "*.bib", "*.csv"]
 ---
 # Domain Playbook: Literature Reviews and Evidence
 *Covers: Systematic/scoping reviews, evidence hierarchies, search strings, and methodological quality appraisals.*
@@ -43,6 +44,18 @@ tags: [literature-review, evidence-synthesis, systematic-review, bias, meta-anal
 - **Contrarian Practitioner**: Looks immediately for excluded negative studies and real-world boundary conditions.
 - **Policy / Clinical Decision-Maker**: Needs a 1-page GRADE-style Evidence Summary Table (`Certainty: High/Mod/Low/Very Low`) before acting.
 - **Primary-Source Fact-Checker**: Traces bold headline statistics straight back to the original Methods table.
+
+## Line-Level & Implementation Checks
+- **PRISMA Funnel Arithmetic**: Verify `Identified - Duplicates - Excluded_TitleAbstract - Excluded_FullText == Included_Studies` across the text, flow diagram, and extraction CSV; zero silent mismatches allowed.
+- **Boolean Query & Date-Bound Reproducibility**: Check that every database search string records exact platform syntax, field tags, date range (`YYYY-MM-DD`), and raw hit count.
+- **BibTeX / Citation Key Integrity**: Verify every inline citation (`[@key]` or `\cite{key}`) resolves to a complete entry in `*.bib` with DOI/URL, year, and peer-reviewed vs. preprint status tagged.
+- **Sample Size & Effect Direction Precision**: Confirm synthesis tables report `n`, study design (`RCT / Cohort / Cross-sectional`), effect size + CI, and funding source rather than bare `"positive/negative"` vote counts.
+- **Duplicate Cohort Deduplication**: Check included study IDs and trial registry numbers (`NCT...`) to ensure multiple follow-up papers from the same cohort are grouped, not double-counted.
+
+## Verification Commands
+- `python3 -c "import csv; r=list(csv.DictReader(open('extraction.csv'))); print('Rows:', len(r), 'Missing DOI:', sum(1 for x in r if not x.get('doi')))"` — checks extraction table completeness and missing DOIs.
+- `rg -n "preprint|arXiv|medRxiv|bioRxiv" *.md *.bib` — ensures non-peer-reviewed preprints are explicitly tagged in synthesis tables.
+- `lychee --no-progress *.md` — verifies all DOI and reference URLs resolve cleanly.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

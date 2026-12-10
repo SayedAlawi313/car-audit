@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/proposals-and-rfp-responses
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [proposals, rfp, sales-writing, scoping, procurement]
+file_types: ["*.md", "*.docx", "*.csv", "*.xlsx"]
 ---
 # Domain Playbook: Proposals and RFP Responses
 *Covers: Client consulting proposals, enterprise RFP/RFI responses, SOW executive narratives, and commercial bid packages.*
@@ -42,6 +43,18 @@ tags: [proposals, rfp, sales-writing, scoping, procurement]
 - **Technical Evaluation Lead**: Audits architecture realism, security posture, edge-case handling, and whether proposed timeline matches complexity.
 - **Economic Buyer / Sponsor**: Reads Executive Summary, ROI payback, risk mitigation, and total cost vs. status quo.
 - **Adversarial Contract Redliner**: Hunts for vague commitments to lock into fixed-price SOW obligations.
+
+## Line-Level & Implementation Checks
+- **100% Compliance Matrix Traceability**: Verify every numbered RFP requirement (`REQ-01..N`) in `*.csv` / `*.md` has a non-empty `Status` (`Full / Partial / Exception`) and exact response section reference.
+- **Pricing Table vs. Executive Summary Reconciliation**: Sum line items in pricing tables/CSVs and verify the grand total matches the Executive Summary figure down to the dollar and currency.
+- **Uncapped Scope-Creep Phrase Scan**: Flag open-ended obligations (`"unlimited revisions"`, `"ongoing support"`, `"all necessary integrations"`, `"until launch"`) and convert each to explicit numeric caps (`e.g., 2 rounds`, `<= 40h`).
+- **Boilerplate & Wrong-Client Leak Scan**: Search every file (including headers/footers) for prior client names, stale years, or generic `"world-class"` filler.
+- **Client-Dependency & SLA Anchoring**: Confirm timeline milestones explicitly state client prerequisites (SSO/sandbox provisioning by Day N, `<= 3 business days` review SLA) and change-order triggers.
+
+## Verification Commands
+- `python3 -c "import csv; r=list(csv.DictReader(open('compliance_matrix.csv'))); print('Missing status:', [x['req_id'] for x in r if not x.get('status')])"` — verifies 100% of RFP requirements have an explicit compliance status.
+- `python3 -c "import csv; r=list(csv.DictReader(open('pricing.csv'))); print('Total:', sum(float(x['amount']) for x in r))"` — cross-checks pricing table line-item sum against the Executive Summary total.
+- `rg -ni "(unlimited|ongoing support|all necessary|TBD|TODO|\[Client)" *.md *.csv` — catches uncapped SOW commitments, placeholders, and unreplaced client templates.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

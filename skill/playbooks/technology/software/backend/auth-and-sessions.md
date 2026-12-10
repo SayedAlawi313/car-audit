@@ -3,6 +3,7 @@ id: technology/software/backend/auth-and-sessions
 pillar: technology
 subdomain: software
 tags: [oauth2, jwt, rbac, sessions, authorization]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.rb", "*.cs"]
 ---
 # Domain Playbook: Auth & Sessions
 
@@ -45,6 +46,16 @@ tags: [oauth2, jwt, rbac, sessions, authorization]
 - **Token Replay Thief**: Captures an expired access token and a one-time refresh token from browser logs and replays them concurrently.
 - **OAuth Redirect Manipulator**: Alters `redirect_uri` to `app.example.com.attacker.test` or strips `state`/`code_verifier`.
 - **Stale-Privilege Ex-Admin**: Still holds a valid session cookie 30 seconds after being removed from the organization.
+
+## Line-Level & Implementation Checks
+- **Algorithm & claim pinning**: Verify `jwt.verify()` / `jwt.decode()` passes an explicit `algorithms: ["RS256"]` (or `["EdDSA"]`) allowlist and enforces `iss`, `aud`, `exp`, and `nbf`.
+- **Tenant & object-level scoping (IDOR)**: Check every DB query in authenticated handlers includes `AND tenant_id = $principal_tenant_id` (or `owner_id = $user_id`) rather than fetching by `id` alone.
+- **Exact host & redirect URI matching**: Verify OAuth `redirect_uri` and CORS `Origin` checks use exact URL/origin equality (`new URL(origin).origin === allowed`), never `url.includes("example.com")` or `startsWith("https://example.com")` (which matches `example.com.evil.test`).
+- **Constant-time secret comparison**: Confirm API key, HMAC, and CSRF token checks use `crypto.timingSafeEqual` / `hmac.compare_digest` rather than `==` / `===`.
+
+## Verification Commands
+- `pytest -q tests/auth/` / `npm test` / `go test ./...` — runs IDOR, JWT alg-confusion, refresh-reuse, and CSRF tests.
+- `npx tsc --noEmit` / `ruff check .` — catches type/nullability traps in auth middleware and session claims.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

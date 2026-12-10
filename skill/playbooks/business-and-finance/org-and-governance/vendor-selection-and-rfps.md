@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/vendor-selection-and-rfps
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [vendor-selection, rfp, procurement, tco, due-diligence]
+file_types: ["*.csv", "*.xlsx", "*.md", "*rfp*", "*vendor*", "*tco*", "*scoring*"]
 ---
 # Domain Playbook: Vendor Selection & RFPs
 
@@ -42,6 +43,22 @@ tags: [vendor-selection, rfp, procurement, tco, due-diligence]
 - **Security & Privacy Gatekeeper**: Vetoing finalist late in procurement due to missing SSO, sub-processor disclosures, or encryption controls.
 - **TCO-Minded Finance Partner**: Models 36-month seat growth, implementation labor, and Year-2 price-cap protections.
 - **Day-to-Day End User**: Stuck using an awkward RFP checkbox winner that slows daily workflow by 40%.
+
+## Line-Level & Implementation Checks
+- **Scoring Weight Sum & Pass/Fail Separation**: Verify RFP scoring matrix weights sum to `100%` (or `1.0`) and non-negotiable blockers (`SOC 2`, `SSO/SAML`, data residency, budget cap) are binary pass/fail gates rather than weighted points.
+- **3-Year TCO & Overage Modeling**: Check TCO spreadsheets for Year 1, Year 2 (`2x` scale), and Year 3 (`5x` scale) totals including license, implementation/SI fees, internal eng hours, and overage tiers.
+- **POC Real-Data & Failure-Mode Criteria**: Confirm the POC plan specifies anonymized messy production payloads (nulls, bulk rows, concurrency, SSO) and objective pass/fail thresholds.
+- **InfoSec & DPA Parallel Gate**: Verify SOC 2 / ISO 27001, sub-processor list, encryption, and DPA review start *before* finalist commercial negotiation.
+- **Renewal Cap & Opt-Out Notice Sync**: Check draft contract terms for Year-2/3 renewal price-increase caps (`<= 5–7%`), data-export format guarantees, and `T-90d` opt-out calendar alerts.
+
+## Verification Commands
+```bash
+# Verify RFP scoring matrix CSV weights sum to 100% (or 1.0)
+python3 -c "import glob, csv; [print(f, round(sum(float(r['weight']) for r in csv.DictReader(open(f)) if r.get('weight')), 4)) for f in glob.glob('*rfp*.csv') + glob.glob('*scoring*.csv')]"
+
+# Scan RFP, vendor, and TCO docs for missing InfoSec/DPA checks or TBD pricing fields
+rg -ni "TBD|TODO|placeholder|estimated" *rfp* *vendor* *tco* *scoring* *.md *.csv 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

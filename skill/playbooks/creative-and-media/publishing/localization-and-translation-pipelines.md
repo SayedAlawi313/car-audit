@@ -3,6 +3,7 @@ id: creative-and-media/publishing/localization-and-translation-pipelines
 pillar: creative-and-media
 subdomain: publishing
 tags: [localization, translation, i18n, rtl, lqa]
+file_types: ["*.po", "*.pot", "*.xliff", "*.json", "*.arb", "*.strings"]
 ---
 # Domain Playbook: Localization and Translation Pipelines
 
@@ -42,6 +43,25 @@ tags: [localization, translation, i18n, rtl, lqa]
 - **i18n Engineer**: Audits UTF-8 encoding, ICU message syntax, font subsets, and RTL CSS mirroring.
 - **In-Context LQA Tester**: Hunts for truncated buttons, awkward line breaks, and leftover English strings.
 - **Regional Brand Lead**: Checks cultural nuance, idioms, date/currency conventions, and legal compliance.
+
+## Line-Level & Implementation Checks
+- **Source-vs-Target Placeholder Parity**: Compare every source and translated string to ensure identical placeholder sets (`{name}`, `%s`, `%1$d`, `{{count}}`, `<b>...</b>`) with zero dropped, renamed, or translated variables.
+- **ICU MessageFormat & Plural Category Validity**: Verify `{count, plural, ...}` blocks contain valid CLDR plural categories for the target locale (`one`/`few`/`many`/`other` for RU/PL; 6 forms for AR) and balanced braces `{}`.
+- **Key Parity & Empty/Untranslated Scan**: Flag missing keys, empty `""` target values, or untranslated English fallbacks (`target == source` on multi-word strings) across locale catalogs.
+- **UTF-8 Encoding & Escaped Quote Integrity**: Check `.strings`, `.po`, and `.json` files for invalid UTF-8, unescaped double quotes (`"` inside `"..."`), or stray control characters.
+- **Length-Expansion & UI Overflow Flag**: Compare translated character length against source length; flag UI button/label strings exceeding `+35%` (or explicit `max_chars` metadata) for layout review.
+- **Glossary & Do-Not-Translate (DNT) Compliance**: Verify brand names, product terms, and code identifiers listed in the DNT glossary were not machine-translated in target files.
+
+## Verification Commands
+```bash
+# Validate JSON/ARB syntax across all locale catalogs
+for f in *.json *.arb; do [ -f "$f" ] && jq empty "$f"; done
+# Check placeholder parity ({var}, %s, %d) between en.json and target locale JSON files
+python3 -c "import json, glob, re; src=json.load(open('en.json')); ph=lambda s: sorted(re.findall(r'\{[^}]+\}|%\d*\$?[sd]', str(s))); [print(f, k, ph(src[k]), ph(d.get(k))) for f in glob.glob('*.json') if f!='en.json' for d in [json.load(open(f))] for k in src if ph(src[k])!=ph(d.get(k,''))]"
+# Validate gettext PO/POT or XLIFF files if present
+for f in *.po *.pot; do [ -f "$f" ] && msgfmt --check -o /dev/null "$f"; done
+for f in *.xliff; do [ -f "$f" ] && xmllint --noout "$f"; done
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: technology/software/backend/realtime-and-websockets
 pillar: technology
 subdomain: software
 tags: [websockets, sse, pubsub, presence, backpressure]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.rs", "*.java", "*.kt"]
 ---
 # Domain Playbook: Realtime & WebSockets
 
@@ -45,6 +46,16 @@ tags: [websockets, sse, pubsub, presence, backpressure]
 - **Stalled 2G Subscriber**: Completes WS handshake, subscribes to a busy feed, and stops reading TCP buffers to starve server RAM.
 - **50k Deploy Herd**: Every browser tab wakes simultaneously when a pod rolls and slams `/ws` + `/auth/refresh` at `t=0`.
 - **Cross-Origin Hijacker**: Embeds `new WebSocket(...)` on an external page to piggyback browser session cookies.
+
+## Line-Level & Implementation Checks
+- **Per-socket send-buffer & frame caps**: Verify WebSocket server config sets `maxPayload` (e.g., `<= 64 KB`) and checks `ws.bufferedAmount > MAX_BUFFER` to drop slow consumers before node OOM.
+- **Upgrade `Origin` & per-message auth**: Check HTTP upgrade validates exact `Origin` allowlist (blocking CSWSH) and re-checks room/tenant ACLs on subscription or token expiry.
+- **Heartbeat & zombie socket reaping**: Confirm server sends `ping` every `15-30s`, tracks `isAlive` on `pong`, and calls `ws.terminate()` / `conn.Close()` on timeout.
+- **Jittered client reconnect & sequence catch-up**: Verify client reconnect handlers use exponential backoff + full jitter and pass `last_seen_seq` to replay missed frames without gaps.
+
+## Verification Commands
+- `npm test` / `go test -race ./...` / `pytest -q tests/ws/` — runs slow-consumer drop, heartbeat-reap, and sequence-gap recovery tests.
+- `npx tsc --noEmit` — verifies WebSocket message union types and sequence-number contracts.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

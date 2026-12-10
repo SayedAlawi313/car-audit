@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/user-interviews-and-survey
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [user-research, interviews, surveys, sampling-bias, discovery]
+file_types: ["*.md", "*.csv", "*.json", "*.yaml"]
 ---
 # Domain Playbook: User Interviews and Surveys
 *Covers: Customer discovery scripts, usability test guides, quantitative survey instruments, screener criteria, and synthesis plans.*
@@ -44,6 +45,18 @@ tags: [user-research, interviews, surveys, sampling-bias, discovery]
 - **Incentive Speed-Clicker**: Blasts through a paid survey in 45 seconds selecting column 3 on every matrix.
 - **Skeptical Data Scientist**: Immediately challenges subgroup cuts (`n = 11`), missing non-response bias, and leading wording.
 - **Time-Crunched Moderator**: Has 25 real minutes after 5 minutes of Zoom audio trouble; needs marked must-ask vs. optional questions.
+
+## Line-Level & Implementation Checks
+- **Double-Barreled & Leading Question Scan**: Inspect every interview/survey item for conjunctions joining two concepts (`"fast and affordable"`) or loaded framing (`"How frustrated are you by..."`).
+- **Mutually Exclusive & Exhaustive Buckets**: Check numeric/demographic ranges in `*.json` / `*.yaml` / `*.md` survey specs (`10–50`, `50–100` overlaps!) and verify every required single-select includes `None / N/A / Prefer not to say`.
+- **Decision-Linkage Mapping**: Confirm every question in the guide maps to a `Decision / Action if X vs. Y` tag; flag orphan curiosity questions.
+- **Time-Budget & Item-Count Reconciliation**: Count closed items (`~10s`), matrix rows (`~6s`), and open-ended items (`~45s`) to verify total estimated completion time matches the stated survey/interview duration (`<= 5 min` cold survey, `<= 10` core probes in `30 min` interview).
+- **Hypothetical WTP & Pitch-Leak Flag**: Scan interview scripts for future-tense hypotheticals (`"Would you use/pay..."`) or product pitch demos placed before behavioral discovery questions.
+
+## Verification Commands
+- `python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('*.json')]"` — validates survey schema JSON syntax.
+- `yq '.' *.yaml > /dev/null` — validates YAML interview/survey configs.
+- `rg -n "would you (pay|use|buy)|how frustrated|and (pricing|support|quality)" *.md *.json *.yaml` — flags hypothetical willingness-to-pay prompts, leading wording, and double-barreled items.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

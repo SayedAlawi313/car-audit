@@ -3,6 +3,7 @@ id: technology/software/infra-and-sre/containers-and-k8s
 pillar: technology
 subdomain: software
 tags: [kubernetes, docker, probes, graceful-shutdown, autoscaling]
+file_types: ["Dockerfile", "Dockerfile.*", "docker-compose*.yml", "*.yaml", "*.yml", "Chart.yaml", "helmfile.yaml"]
 ---
 # Domain Playbook: Containers & K8s
 
@@ -45,6 +46,17 @@ tags: [kubernetes, docker, probes, graceful-shutdown, autoscaling]
 - **20-Second DB Blip**: Takes the shared database offline briefly and checks whether healthy pods survive or `CrashLoopBackOff`.
 - **Noisy-Neighbor Log Flooder**: Writes 10 GB to `/tmp` or stdout inside a shared node without ephemeral storage limits.
 - **Cluster Upgrade Evictor**: Drains 2 of 3 AZ nodes during business hours.
+
+## Line-Level & Implementation Checks
+- **Non-root `USER` & pinned base digests**: Verify `Dockerfile` sets an explicit non-root `USER`, pins base images by `@sha256:...` or versioned slim tag (never `:latest`), and pairs with a `.dockerignore` excluding `.git`/`.env`.
+- **PID 1 signal forwarding & `preStop` drain**: Check `ENTRYPOINT`/`CMD` uses exec-form `["node", "server.js"]` (or `tini`), and K8s manifests define `lifecycle.preStop.exec` (`sleep 5`) + `terminationGracePeriodSeconds`.
+- **Probe separation & securityContext**: Confirm `livenessProbe` hits a local in-process `/healthz` (never external DB), `readinessProbe` checks dependencies, and `securityContext` sets `allowPrivilegeEscalation: false` + `readOnlyRootFilesystem: true`.
+- **Memory headroom & `PodDisruptionBudget`**: Verify JVM/Node heap flags (`-Xmx` / `--max-old-space-size`) are `<= 75-80%` of `resources.limits.memory` and multi-replica deployments include a `PodDisruptionBudget`.
+
+## Verification Commands
+- `hadolint Dockerfile` — checks Dockerfile best practices, pinned packages, and non-root user rules.
+- `kubeconform -strict k8s/` (or `helm lint chart/`) — validates Kubernetes/Helm YAML schemas against target K8s API versions.
+- `trivy config .` — scans Dockerfiles and K8s manifests for securityContext and privilege misconfigurations.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

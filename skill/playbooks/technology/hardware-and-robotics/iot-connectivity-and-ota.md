@@ -3,6 +3,7 @@ id: technology/hardware-and-robotics/iot-connectivity-and-ota
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [iot, ota, mqtt, battery-budget, fleet-management]
+file_types: ["*.c", "*.cpp", "*.rs", "*.py", "*.json", "*.bin"]
 ---
 # Domain Playbook: IoT Connectivity and OTA
 
@@ -43,6 +44,16 @@ tags: [iot, ota, mqtt, battery-budget, fleet-management]
 - **Fleet Storm Simulator**: Restarts the MQTT broker with 10,000 simulated clients connected to expose missing jitter.
 - **Expired-Cert Time-Traveler**: Sets RTC to 1970-01-01 or 2038-01-20 to test TLS + OTA recovery bootstrap.
 - **Cold-Climate Battery Skeptic**: Derates Li-SOCl2 / LiPo capacity by 35% at -20C and measures peak modem TX brownout dips.
+
+## Line-Level & Implementation Checks
+- **Signature & anti-rollback verification before slot swap**: Check OTA updater verifies cryptographic signature (ECDSA/Ed25519) over the entire image *and* checks `new_version > current_rollback_counter` before marking the inactive slot bootable.
+- **Post-boot self-test before confirm**: Verify `esp_ota_mark_app_valid_cancel_rollback()` (or slot-confirm call) executes *only after* network/MQTT connect and health check pass, never at line 1 of `main()`.
+- **Full-jitter backoff & retry cap**: Check reconnect loops compute `delay = random(0, min(max_delay, base * 2^attempt))` and enter deep-sleep backoff on prolonged outage instead of spinning at 400mA TX.
+- **Flash wear-leveling guard**: Confirm sensor/state persistence batches writes or uses wear-leveled NVS/ring buffers rather than writing raw flash pages on every loop tick.
+
+## Verification Commands
+- `pytest -q tests/ota/` — runs signature-tamper, downgrade-rejection, and jittered-backoff unit tests.
+- `cppcheck --enable=warning src/` / `cargo test` — validates firmware OTA state-machine and partition-parser safety.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

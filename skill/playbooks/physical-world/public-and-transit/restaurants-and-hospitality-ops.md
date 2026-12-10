@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/restaurants-and-hospitality-ops
 pillar: physical-world
 subdomain: public-and-transit
 tags: [restaurant, hospitality, kitchen-flow, seating, acoustics]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*kitchen*"]
 ---
 
 # Domain Playbook: Restaurants & Hospitality Ops
@@ -26,6 +27,18 @@ tags: [restaurant, hospitality, kitchen-flow, seating, acoustics]
    - Concrete floor + gypsum walls + bare wood tables yield `>82 dBA` at 80% occupancy, forcing diners to shout (Lombard effect) and driving staff hearing fatigue. Verify ceiling cloud absorption (`NRC >= 0.75` covering `>= 30–40%` of ceiling area) to hold peak conversation below `72–75 dBA`.
 4. **Delivery Courier & Restroom Queue Buffer**:
    - Simulate 6 couriers arriving simultaneously during rain. If they crowd the host stand or block the main FOH aisle, diners experience hostile friction; verify dedicated side pickup window or vestibule shelf (`>= 1.5 × 2.0 m`).
+
+## Line-Level & Implementation Checks
+- **Aisle & Chair-Clearance Tolerances**: Verify primary server aisles (`>= 105–120 cm`), hot-line rear aisle (`>= 120 cm`), chair-to-chair clearance (`>= 45 cm` seated + `>= 90 cm` pass-through), and `<= 6 mm` floor thresholds.
+- **Dirty-vs-Clean Loop Separation**: Confirm dirty bus-tub drop never crosses the clean expo pass and BOH doors have two-way viewing windows.
+- **Acoustic & HVAC Balance**: Verify `NRC >= 0.75` absorption over `>= 30%` of ceiling (`<= 75 dBA` peak) and slightly negative kitchen exhaust pressure vs. FOH.
+- **Courier & Restroom Buffering**: Check dedicated courier pickup shelf (`>= 1.5 x 2.0 m`) outside dining sightlines and restroom vestibule privacy baffle.
+
+## Verification Commands
+```bash
+# Check restaurant/kitchen floorplans for unresolved placeholders or tight pinch aisles
+rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *floorplan* *kitchen* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-ops/digital-declutter-and-backups
 pillar: health-and-lifestyle
 subdomain: personal-ops
 tags: [backups, digital-declutter, 3-2-1, restore-test, storage]
+file_types: ["*.sh", "*.yaml", "*.json", "*backup*"]
 ---
 # Domain Playbook: Digital Declutter & Backups
 
@@ -23,6 +24,20 @@ Run quantitative recovery, deletion-propagation, and storage-math checks:
 - **15-Minute Restore Drill**: Pick 3 random critical files (2022 tax PDF, family photo folder, key project repo); time end-to-end restoration from backup media onto a clean temp folder and confirm decryption key works.
 - **Storage Growth & Cost Projection**: Sum annual photo/video/project GB growth over 3 years against cloud tier caps; catch looming quota walls that silently halt phone/laptop backups mid-year.
 - **Vital-Document Retrieval Speed Test**: Ask for passport scan, home insurance policy, and immunization record—confirm any single record is located in `<60 seconds` without digging through 14,000 unorganized Downloads.
+
+## Line-Level & Implementation Checks
+- **3-2-1 Copy & Media Enumeration**: Every critical dataset row must name 3 distinct locations, 2 media types, and 1 offsite/immutable target; flag plans listing `"iCloud Drive"` or `"Dropbox"` as both primary sync and sole backup.
+- **Backup Script & Exclusion Safety**: Inspect backup scripts/configs (`.sh`, `.yaml`, `.json`) for `--delete` flags without snapshot retention, hardcoded plaintext passphrases, or missing critical paths (`~/Documents`, `~/Photos`).
+- **Restore-Test Cadence & Key Separation**: Verify a scheduled restore drill (`<= 90 days`) and confirm encryption keys/passphrases are stored outside the backed-up disk itself.
+- **Quota Headroom Check**: Confirm target cloud/disk capacity exceeds `Current_Used + 12_Months_Growth * 1.25`.
+
+## Verification Commands
+```bash
+# Check backup scripts/configs for risky --delete flags without dry-run/retention or hardcoded secrets
+rg -n "(--delete|PASSWORD=|SECRET=|TBD|TODO)" *backup* *.sh *.yaml 2>/dev/null
+# Syntax-check backup shell scripts if present
+for f in *backup*.sh; do [ -f "$f" ] && bash -n "$f"; done
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

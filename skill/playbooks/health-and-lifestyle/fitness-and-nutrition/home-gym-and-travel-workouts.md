@@ -3,6 +3,7 @@ id: health-and-lifestyle/fitness-and-nutrition/home-gym-and-travel-workouts
 pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [home-gym, travel, bodyweight, dumbbells, minimalism]
+file_types: ["*.csv", "*.md", "*workout*", "*travel*"]
 ---
 # Domain Playbook: Home Gym & Travel Workouts
 
@@ -23,6 +24,18 @@ Run quantitative spatial, load-ceiling, and continuity checks:
 - **Noise & Impact Floor Check**: For upstairs apartments, eliminate dropped barbells, box jumps, and burpee slams unless high-density rubber mats + controlled eccentrics are specified.
 - **Carry-On Weight & Time Budget**: Verify travel kit fits `<1 kg / <2 L` in a carry-on and workouts run 20–30 minutes without waiting for the hotel's single 15 kg dumbbell set.
 - **Travel Re-Entry Continuity Test**: Simulate a 5-day trip with 2 hotel sessions—confirm the plan preserves strength/habit continuity without causing crippling travel DOMS on long-haul flights.
+
+## Line-Level & Implementation Checks
+- **Equipment-to-Exercise Match**: Cross-check every exercise line against the stated home/hotel equipment list; flag barbell/cable/machine movements lacking a band, dumbbell, or bodyweight fallback.
+- **Progression Lever Beyond Fixed Weight**: When fixed dumbbells max out (`>20` reps/set), verify the row specifies a concrete progression lever (`3-1-1` tempo, unilateral split/single-leg swap, or `1.5`-rep pause).
+- **Clearance & Noise Line Audit**: Flag standing overhead presses in `<2.3 m` ceilings or plyometric jumps/barbell drops in upstairs apartments without mat/tempo controls.
+- **Anchor & Load-Limit Check**: Verify doorway pull-up bars and resistance bands specify structural anchor points—never closet knobs, hollow-core doors, or glass frames.
+
+## Verification Commands
+```bash
+# Check home/travel workout files for missing fallback exercises or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|barbell|cable machine)" *workout* *travel* 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

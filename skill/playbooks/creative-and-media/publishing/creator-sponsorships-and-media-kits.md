@@ -3,6 +3,7 @@ id: creative-and-media/publishing/creator-sponsorships-and-media-kits
 pillar: creative-and-media
 subdomain: publishing
 tags: [sponsorships, media-kit, creator-economy, contracts, monetization]
+file_types: ["*.md", "*.pdf", "*.csv", "*.docx"]
 ---
 # Domain Playbook: Creator Sponsorships and Media Kits
 
@@ -42,6 +43,24 @@ tags: [sponsorships, media-kit, creator-economy, contracts, monetization]
 - **Legal / Procurement Reviewer**: Demands W-9/tax forms, clear indemnification, FTC compliance, and usage dates.
 - **Loyal Audience Member**: Instantly spots fake enthusiasm or shady sponsors; rewards transparent fit.
 - **Creator Business Manager**: Guards exclusivity windows, revision caps, kill fees, and Net-30 cashflow.
+
+## Line-Level & Implementation Checks
+- **90-Day Median vs. Peak Metric Audit**: Verify media kit impression/view figures cite `90-day median` (not all-time viral peak or mean) with explicit measurement date and platform source.
+- **Deliverable & Placement Specificity**: Check every proposal/SOW line item specifies exact format (`60s mid-roll`, `newsletter primary`), placement window, pinned comment/link, and unique UTM tracking URL.
+- **Pricing & Add-On Line-Item Separation**: Confirm `Organic Integration Fee`, `Paid-Social Whitelisting/Usage Rights`, and `Category Exclusivity` are priced as separate line items with explicit durations (`30/90/365 days`), never `"perpetual worldwide"`.
+- **Revision Cap & Approval SLA**: Verify contract/brief specifies max `1-2` revision rounds, a `48-hour` brand feedback SLA, and a `25-50%` kill-fee clause if canceled post-production-start.
+- **FTC Disclosure & Payment Terms**: Confirm mandatory `#ad` / `Paid Partnership` disclosure language is present and payment terms specify deposit + `Net-15/30` (with late-fee terms) rather than unbounded `Net-60/90`.
+- **Package Tier & Rate Math**: Verify 3-tier rate card (`Gold`, `Silver`, `Bronze`) CPM math (`Rate / (Median_Views / 1000)`) is consistent and bundle discounts don't undercut unit floor.
+
+## Verification Commands
+```bash
+# Flag high-risk contract clauses (perpetual rights, unlimited revisions) and placeholders
+rg -in "(perpetual|irrevocable|unlimited revisions|Net-60|Net-90|TBD|TODO)" *.md
+# Verify sponsor tracking links include UTM parameters
+rg -n "https?://" *.md | rg -v "utm_"
+# Check CSV rate cards for missing fields or inconsistent CPM math
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

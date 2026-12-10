@@ -3,6 +3,7 @@ id: health-and-lifestyle/decisions-and-relationships/job-search-and-offer-negoti
 pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [job-search, negotiation, compensation, equity, career]
+file_types: ["*.csv", "*.xlsx", "*offer*", "*comp*"]
 ---
 # Domain Playbook: Job Search & Offer Negotiation
 
@@ -23,6 +24,19 @@ Run quantitative pipeline, comp-normalization, and risk-haircut checks:
 - **After-Tax & Benefit Net Delta**: Compare Offer A vs. Offer B on true annual net cash: `Base + Expected_Bonus + Employer_401k_Match - Annual_Health_Premiums - Commute_Cost_And_Hours`. A "+10% base" offer with $400/mo higher family health premiums and 90-min daily commute often pays *less* per hour.
 - **Options Exercise & Tax Cliff Check**: For ISOs/NSOs, calculate cash needed to exercise + AMT/tax hit + 90-day post-termination exercise window; flag golden handcuffs where leaving costs $50k+ in expired unexercised options.
 - **Single-Ask Counteroffer Simulation**: Bundle all requested adjustments into one clear, respectful package email rather than drip-negotiating 4 rounds sequentially; verify fallback acceptance threshold beforehand.
+
+## Line-Level & Implementation Checks
+- **Annualized Equity & Sign-On Math**: Verify 4-year equity grants and 1-time sign-on bonuses are divided by `4` (or exact vesting schedule, e.g., `5/15/40/40`) when computing Year-1 vs. Year-2+ recurring TC; flag models that count full 4-year grant value in Year 1.
+- **Option Strike vs. 409A Spread Check**: For stock options, verify `Shares * (Current_409A - Strike_Price)` is used—not gross share count times preferred fundraising price.
+- **Clawback & Vesting Cliff Dates**: Check exact month/day for 1-year cliff, sign-on repayment window (`12` vs. `24` months, gross vs. net), and current employer bonus/vesting payout dates.
+- **Hourly-Normalized Comp Line**: Verify `Net_Annual_Cash / (50 * (Weekly_Work_Hours + Weekly_Commute_Hours))` is computed for every offer row.
+
+## Verification Commands
+```bash
+# Check offer comparison CSVs for spreadsheet errors or missing annualized fields
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *offer* *comp* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*offer*.csv')+glob.glob('*comp*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

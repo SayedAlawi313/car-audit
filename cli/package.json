@@ -7,8 +7,10 @@
   },
   "scripts": {
     "lint": "node ./bin/car-audit.js lint",
+    "validate": "node ./bin/car-audit.js validate",
     "index": "node ./bin/car-audit.js index",
     "index:check": "node ./bin/car-audit.js index --check",
+    "route": "node ./bin/car-audit.js route",
     "search": "node ./bin/car-audit.js search",
     "tree": "node ./bin/car-audit.js tree",
     "status": "node ./bin/car-audit.js status"

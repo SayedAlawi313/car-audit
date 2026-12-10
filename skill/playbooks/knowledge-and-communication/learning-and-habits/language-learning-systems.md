@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/language-learning-systems
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [language-learning, comprehensible-input, fluency, speaking, immersion]
+file_types: []
 ---
 # Domain Playbook: Language Learning Systems
 *Covers: Foreign language study plans (A1-C2), comprehensible input pipelines, speaking/tutor loops, and bilingual maintenance.*
@@ -22,6 +23,14 @@ tags: [language-learning, comprehensible-input, fluency, speaking, immersion]
 3. **Comprehension Sweet-Spot Test**: Sample a planned reading/listening asset: count unknown words per 100 running words. If unknown density `> 15-20%` (`< 80%` known), flag as frustration-level input requiring graded readers or slowed/captioned audio first.
 4. **3-Day Travel/Work Disruption Test**: Verify the daily minimum floor (`10-15 min` SRS + audio review) prevents review backlog explosion and maintains streak without guilt.
 5. **Speaking Anxiety & Freeze Check**: Ensure output starts with low-stakes scripted islands/shadowing by `Week 2-3` rather than deferring first spoken sentence to `Month 6`.
+
+## Line-Level & Implementation Checks
+- **CEFR / FSI Hour Realism**: Check `Benchmark_h / Weekly_Focused_h` against FSI category norms (`~600-750h` Cat I, `~2,200h` Cat IV) so stated timeline matches target level (`A2` vs `B2/C1`).
+- **App-to-Immersion Ratio**: Verify gamified translation/tap-app time stays `<= 40%` of total weekly minutes, with `>= 60%` spent on connected listening/reading comprehension and live output.
+- **Comprehensible Input (`i+1`) Density**: Sample 100 running words of planned audio/reading material; flag assets with `> 15-20%` unknown words (`< 80%` comprehension) for beginners/intermediates.
+- **Early Output Milestone**: Confirm spoken/written production (shadowing, scripted islands, or 15-min tutor calls) begins by `Week 2-3` rather than deferring to `Month 6+`.
+- **Daily Minimum Floor**: Verify a `10-15 min` minimum-viable routine exists for travel/crunch days so SRS and listening continuity survive disruptions.
+- **Script & Tone Overhead**: For non-Latin scripts or tonal languages, confirm explicit `+60-150h` upfront budget for character/tone-pair discrimination before expecting reading fluency.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

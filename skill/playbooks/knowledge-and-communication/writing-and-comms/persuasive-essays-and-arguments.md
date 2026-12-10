@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/persuasive-essays-and-argument
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [essays, argumentation, rhetoric, persuasion, critical-thinking]
+file_types: ["*.md", "*.mdx", "*.txt"]
 ---
 # Domain Playbook: Persuasive Essays and Arguments
 *Covers: Op-eds, long-form analytical essays, thought-leadership posts, policy arguments, and thesis-driven narratives.*
@@ -42,6 +43,18 @@ tags: [essays, argumentation, rhetoric, persuasion, critical-thinking]
 - **Undecided Intelligent Layperson**: Follows clarity of terms, motivation, and whether the opening earns attention.
 - **Adversarial Debater**: Looks for logical fallacies (false dichotomy, survivorship bias, post hoc) and cherry-picked numbers.
 - **Time-Pressed Editor**: Cuts throat-clearing, passive bloat, and redundant paragraphs without losing argument force.
+
+## Line-Level & Implementation Checks
+- **Unbacked Universal & Weasel-Word Scan**: Flag unqualified absolutes (`"always"`, `"never"`, `"everyone"`) and unattributed appeals (`"studies show"`, `"experts agree"`, `"most teams"`) lacking inline primary citations.
+- **Thesis Falsifiability & Early Placement**: Verify the central arguable thesis appears before paragraph 3 (zero "dawn-of-time" throat-clearing) and could be reasonably disagreed with by a smart reader.
+- **Scope-Shift & Motte-and-Bailey Check**: Compare the subject/scope in the title and thesis against body paragraphs (`solo creators` vs. `Fortune 500`) to catch silent scope swaps mid-essay.
+- **Steelman Counterargument Presence**: Confirm a dedicated counterargument section states the strongest opposing case fairly *before* rebutting or bounding it.
+- **Citation & Link Integrity**: Verify every quoted statistic, study, and URL resolves to a primary source rather than a broken link or misquoted secondary blog summary.
+
+## Verification Commands
+- `lychee --no-progress *.md *.mdx` — verifies all cited studies, articles, and reference URLs resolve without `404`s.
+- `rg -ni "\b(studies show|experts agree|most teams|always|never|obviously|dawn of)\b" *.md *.mdx *.txt` — surfaces unbacked generalizations, truisms, and throat-clearing phrases.
+- `markdownlint *.md *.mdx` — checks heading structure and formatting consistency.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

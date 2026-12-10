@@ -3,6 +3,7 @@ id: operations-and-logistics/workflows-and-processes/procurement-and-expense-wor
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [procurement, expenses, vendors, approvals, renewals]
+file_types: ["*.csv", "*.xlsx", "*.md", "*.yaml", "*.yml", "*procurement*", "*expense*", "*renewal*", "*po*"]
 ---
 # Domain Playbook: Procurement and Expense Workflows
 
@@ -46,6 +47,23 @@ tags: [procurement, expenses, vendors, approvals, renewals]
 - **Budget-Stretching Requester:** Tries to classify an annual $18k commitment as "$1.5k/mo operating expense"; tests annualized contract valuation.
 - **Departing SaaS Admin:** Leaves with 6 corporate-card subscriptions under personal login; tests billing transfer during offboarding.
 - **External Financial Auditor:** Samples 20 disbursements; tests 3-way match evidence, approval timestamps, and conflict-of-interest checks.
+
+## Line-Level & Implementation Checks
+- **Annualized Spend & Cumulative Structuring Check**: Verify approval thresholds evaluate annualized commitment (not monthly installment) and aggregate 12-month spend per vendor to catch split-invoice structuring.
+- **Parallel Review Routing**: Confirm Security/DPA, Legal, and Finance gates trigger in parallel after intake completeness rather than serial waterfalls.
+- **3-Way Match & Overage Tolerance**: Check AP workflow rules require PO + Receipt/Delivery Confirmation + Invoice match, flagging any `> 0%` price/quantity variance or missing PO.
+- **Out-of-Band Bank/ACH Callback Rule**: Verify vendor bank-detail change procedures mandate voice/video callback to a previously verified phone number on file (never email reply alone).
+- **Renewal Notice-Deadline Anchor**: Confirm SaaS renewal alerts trigger at `notice_deadline - 30 days` (not `contract_end_date`) with a named business owner and central corporate billing (never personal cards).
+- **Emergency Waiver Expiry**: Verify sole-source/urgent waivers carry a hard `<= 30-day` expiration and mandatory post-hoc Security/Finance audit.
+
+## Verification Commands
+```bash
+# Scan procurement/expense policies and renewal trackers for missing notice deadlines or personal-card risks
+rg -ni "TBD|TODO|Misc Software|personal card|contract_end_date|placeholder" *procurement* *expense* *renewal* *po* *.md *.csv *.yaml *.yml 2>/dev/null || true
+
+# Check SaaS renewal CSVs for missing notice_deadline or owner_role
+python3 -c "import glob, csv; [print(f, i) for f in glob.glob('*renewal*.csv') + glob.glob('*procurement*.csv') for i, r in enumerate(csv.DictReader(open(f)), 2) if not r.get('notice_deadline') or not r.get('owner_role')]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

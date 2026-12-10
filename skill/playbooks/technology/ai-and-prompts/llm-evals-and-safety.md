@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/llm-evals-and-safety
 pillar: technology
 subdomain: ai-and-prompts
 tags: [evals, red-teaming, llm-as-judge, safety, regression-testing]
+file_types: ["*.py", "*.ts", "*.js", "*.jsonl", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: LLM Evals and Safety
 
@@ -43,6 +44,18 @@ tags: [evals, red-teaming, llm-as-judge, safety, regression-testing]
 - **Position-Biased Judge**: Always picks Option A in pairwise evals unless candidate order is randomized and swapped.
 - **Indirect Injector**: Hides malicious directives inside markdown comments, HTML alt text, or repo READMEs read by the agent.
 - **Silent Drift Watcher**: Compares nightly pinned snapshots against baseline distributions to catch provider-side regressions.
+
+## Line-Level & Implementation Checks
+- **Deterministic seeding & temperature**: Check eval runner calls explicitly set `seed` and `temperature=0` (or log `pass@k` across explicit N runs) rather than relying on provider defaults.
+- **Prompt/dataset leakage guard**: Verify few-shot prompt templates and RAG fixture loaders exclude `evals/` or `golden` dataset paths via explicit allow/deny filters.
+- **Judge bias & parsing**: Confirm pairwise LLM-as-judge evaluators randomize A/B order (`rng.random() < 0.5`) and strip markdown fences before parsing score JSON, raising on invalid grades rather than defaulting to `0` or `pass`.
+- **Timeout & exception handling**: Check grader loops wrap API calls in per-case `timeout` + `try/except` that records `error` status distinctly from `fail` so network blips don't silently skew accuracy.
+- **Pinned model snapshots**: Verify model IDs use dated/pinned versions (e.g. `claude-3-5-sonnet-20241022`) rather than floating `latest` aliases in CI configs.
+
+## Verification Commands
+- `pytest -q tests/evals/` — runs deterministic grader unit tests and schema/leakage assertions.
+- `python3 -m json.tool evals/golden.jsonl >/dev/null` (or `jq -e . evals/golden.jsonl`) — validates JSONL dataset syntax.
+- `npx tsc --noEmit` / `ruff check .` — verifies type safety and lint cleanliness in TS/Python eval harnesses.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

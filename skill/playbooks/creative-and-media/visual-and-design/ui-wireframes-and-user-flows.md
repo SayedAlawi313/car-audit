@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/ui-wireframes-and-user-flows
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [wireframes, ux-flows, states, responsive, handoff]
+file_types: ["*.fig", "*.svg", "*.html", "*.md"]
 ---
 # Domain Playbook: UI Wireframes and User Flows
 
@@ -21,6 +22,23 @@ tags: [wireframes, ux-flows, states, responsive, handoff]
 3. **Worst-Case Content Stress Test**: Replace tidy 2-word names ("Jane Doe") with 45-character names, 0-item lists, 500-item lists, and missing avatars. Check for button wrapping, modal clipping, and overlap.
 4. **Click-Count & Thumb-Zone Audit**: Count taps/clicks from entry to task completion on 375x812px mobile viewport. Verify primary CTAs meet `>= 44x44px` tap targets and avoid destructive/primary button adjacency.
 5. **30% Scope Cut Simulation**: Identify which secondary filters, widgets, or settings panels can be deferred to v1.1 without blocking the core user job-to-be-done.
+
+## Line-Level & Implementation Checks
+- **5-State Screen Coverage**: Verify every screen frame/spec explicitly defines `[Empty, Loading, Populated, Error, Overflow]` states rather than populated-only happy paths.
+- **Lorem Ipsum & Fake-Data Sweep**: Scan all wireframe copy, SVG text, and HTML prototypes for `Lorem ipsum`, `John Doe`, or `Test 123` and replace with realistic max-length strings.
+- **Touch-Target & Destructive-Spacing Check**: Confirm mobile interactive controls measure `>= 44x44px` and destructive actions ("Delete", "Remove") are separated from primary CTAs with confirmation friction.
+- **Keyboard Focus & ARIA Label Annotations**: Verify icon-only buttons, modals, and form errors specify accessible labels, focus-trap rules, and tab order.
+- **Escape-Hatch & Backtrack Audit**: Confirm every modal, multi-step wizard, and permission-denied screen provides an explicit Cancel/Back/Retry path that preserves unsaved input.
+
+## Verification Commands
+```bash
+# Scan HTML/SVG/MD wireframe specs for placeholder Lorem Ipsum or missing alt/aria labels
+rg -ni 'lorem ipsum|placeholder text|tbd' wireframes/
+rg -n '<button[^>]*>' wireframes/*.html
+
+# Run HTML accessibility/link checks if interactive prototypes exist
+npx html-validate wireframes/*.html
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

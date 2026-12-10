@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/storage-and-declutter-systems
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [storage, decluttering, shelving, pantry, home-organization]
+file_types: ["*.csv", "*.svg", "*storage*", "*shelving*", "*inventory*"]
 ---
 
 # Domain Playbook: Storage & Declutter Systems
@@ -27,6 +28,19 @@ tags: [storage, decluttering, shelving, pantry, home-organization]
    - Shelves deeper than `35–40 cm` for small goods (pantry cans, toiletries, cables) create a hidden back row that expires or gets double-bought. Verify either pull-out drawers/turntables or `<= 30 cm` stepped risers.
 4. **Reset Effort & 80% Fill Rule**:
    - Calculate total item volume vs bin volume. A system filled to `100%` on Day 1 has zero buffer for new groceries/laundry and collapses within 2 weeks. Target `<= 80%` fill capacity with a dedicated `20%` expansion/staging buffer.
+
+## Line-Level & Implementation Checks
+- **Bin-to-Shelf Dimension & Fill Cap**: Compare every container's `W x D x H` against clear interior shelf dimensions (`<= 80%` fill cap, zero lip overhang) and verify `<= 2` actions for daily-use items.
+- **Shelf Span & Stud-Anchor Load**: Check `18 mm` particleboard spans (`<= 60 cm`) or `19 mm` plywood (`<= 80 cm`), stud-lagged rails (`>= 2` studs) for `>30 kg` loads, and anti-tip straps on units `>120 cm` tall.
+- **Reach-Tier & Weight Placement**: Confirm heavy cookware/totes sit below `145 cm` (never overhead) and bottom `15 cm` of closet floor stays clear/wheeled for cleaning.
+- **Humidity & Archive Container Match**: Flag cardboard boxes in attics/basements/garages (`>60% RH`); require gasketed PP totes + labels.
+
+## Verification Commands
+```bash
+# Check storage/shelving CSVs for missing dimensions, weights, or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *storage* *shelving* *inventory* *.svg 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*storage*.csv')+glob.glob('*shelving*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/self-taught-skill-roadmaps
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [self-taught, skill-acquisition, roadmaps, deliberate-practice, projects]
+file_types: ["*.md", "*.csv"]
 ---
 # Domain Playbook: Self-Taught Skill Roadmaps
 *Covers: Independent learning tracks for coding, design, data, trades, or creative skills without formal enrollment.*
@@ -20,6 +21,26 @@ tags: [self-taught, skill-acquisition, roadmaps, deliberate-practice, projects]
 3. **2-Week Motivation & Friction Drop Test**: Simulate Week 3 when initial novelty fades and the learner hits their first hard bug without a TA. Verify the plan includes a troubleshooting loop (rubber-duck checklist, community office hours, smaller fallback milestone).
 4. **Portfolio Signal Verification**: Test each planned capstone against a cold hiring manager or peer: does it prove independent problem-solving (tests, README, tradeoffs, non-trivial edge cases) rather than a cloned tutorial to-do app?
 5. **Sequential vs. Parallel Blocker Check**: Flag plans stacking `> 2` unfamiliar tools simultaneously (e.g., new language + new cloud + new frontend framework in Week 1).
+
+## Line-Level & Implementation Checks
+- **Tutorial-to-Original Ratio**: Verify `No_Scaffold_h / Total_h >= 0.50` by Month 2 (`>= 0.70` in capstone phase) so guided courses do not crowd out blank-slate builds.
+- **Hour & Tool-Stack Realism**: Check total roadmap hours against weekly capacity (`e.g., 8-10h/wk * 12 wks = 96-120h`) and flag plans stacking `> 2` unfamiliar tools in Week 1.
+- **Terminal Artifact Definition**: Confirm every phase ends in a verifiable public artifact (repo with tests, README, tradeoffs doc, deployed demo) rather than "finish Course X."
+- **48-Hour Theory-to-Build Coupling**: Check that every concept block pairs with a closed-book micro-exercise or project increment within 48 hours.
+- **Resource Freshness & Link Validity**: Verify cited tutorials/docs match current runtime/framework versions and have zero dead URLs or deprecated CLI commands.
+- **No-AI Diagnostic Checkpoint**: Confirm periodic `30-min` blank-editor / no-copilot checkpoints to verify independent problem-solving.
+
+## Verification Commands
+```bash
+# 1. Verify roadmap CSV hours and unguided build ratio (>= 50%)
+python3 -c "import csv; rows=list(csv.DictReader(open('roadmap.csv'))); tot=sum(float(r['hours']) for r in rows); build=sum(float(r['hours']) for r in rows if r['type']=='unguided-build'); print(f'Total={tot}h, Unguided={build/tot:.1%}'); assert build/tot>=0.50"
+
+# 2. Scan roadmap Markdown for TBD milestones or placeholder links
+rg -n -i "TBD|TODO|FIXME|example\.com" roadmap.md *.md
+
+# 3. Check external resource URLs in roadmap.md for link rot (HTTP >= 400)
+python3 -c "import re,urllib.request; urls=re.findall(r'https?://[^\s\)\>]+',open('roadmap.md').read()); [print(u, urllib.request.urlopen(urllib.request.Request(u,method='HEAD'),timeout=5).status) for u in urls]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

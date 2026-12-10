@@ -3,6 +3,7 @@ id: technology/games-and-interactive/anti-cheat-and-game-security
 pillar: technology
 subdomain: games-and-interactive
 tags: [anti-cheat, security, server-authority, telemetry, griefing]
+file_types: ["*.cs", "*.cpp", "*.h", "*.rs", "*.go", "*.ts", "*.lua"]
 ---
 # Domain Playbook: Anti-Cheat and Game Security
 
@@ -43,6 +44,16 @@ tags: [anti-cheat, security, server-authority, telemetry, griefing]
 - **Packet-Sniffer ESP User**: Never modifies memory; passively reads unencrypted/occluded server state updates on a second PC.
 - **Concurrency Item Duper**: Spams bank withdraw + instance crash + trade accept across two sessions simultaneously.
 - **High-Ping Innocent Player**: Suffers 400ms jitter and physics knockback to expose false-positive anti-cheat bans.
+
+## Line-Level & Implementation Checks
+- **Server-side authority on RPC/packet handlers**: Verify incoming client RPCs validate `playerId == senderSession.playerId`, clamp speed/position deltas (`distance <= maxSpeed * dt + tolerance`), and recompute damage/loot server-side.
+- **Fog-of-war replication culling**: Check entity-sync serializers filter out occluded/hidden enemies *before* writing to the client socket buffer, never relying on client-side visibility flags.
+- **Atomic inventory & currency transactions**: Confirm trade/mail/bank mutations wrap balance checks and item transfers in a single DB transaction (`SELECT ... FOR UPDATE`) or actor lock.
+- **Server-owned RNG**: Verify loot rolls, crit chances, and shuffle seeds use server CSPRNG (`crypto/rand`, `secrets`) rather than client-supplied seeds.
+
+## Verification Commands
+- `go test ./...` / `cargo test` / `dotnet test` — runs RPC validation, inventory race-condition, and replication-culling tests.
+- `npm test` — runs TypeScript game-server packet fuzzing and rate-limit tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

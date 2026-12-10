@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/vehicle-maintenance-and-roadtrips
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [vehicle-maintenance, roadtrip, ev-charging, payload, roadside-safety]
+file_types: ["*.csv", "*.gpx", "*vehicle*", "*roadtrip*", "*checklist*"]
 ---
 
 # Domain Playbook: Vehicle Maintenance & Roadtrips
@@ -26,6 +27,20 @@ tags: [vehicle-maintenance, roadtrip, ev-charging, payload, roadside-safety]
    - Check the trunk BEFORE departing: does the vehicle even *have* a spare tire (many modern/hybrid/EVs ship only with a tiny 12V foam kit that fails on sidewall slashes)? Is the spare inflated to `60 PSI` (donuts drop to 15 PSI in 2 years)? Can the factory scissor jack lift a loaded car on soft gravel shoulder (`pack a 20×20 cm plywood jack pad`)?
 4. **Steep Mountain Descent & Winter Pass Simulation**:
    - Riding friction brakes down a `12 km`, `7%` grade overheats fluid into vapor lock (`zero pedal!`); verify driver knows low-gear/engine-braking or regen levels, carries legal tire chains (`practice fitting in dry driveway first!`), and checks pass closure cams before committing past last services.
+
+## Line-Level & Implementation Checks
+- **Payload & Dynamic Roof-Load Sum**: Sum `Passengers + Cargo + Tongue_Weight + Roof_Box_And_Gear` against door-jamb payload (`kg`/`lb`) and roof dynamic rating (`<= 68–75 kg`).
+- **Leg Distance & Reserve Buffer**: For every route leg row, verify `Leg_Distance <= Usable_Real_Range * 0.75` (leaving `>= 20–25%` arrival reserve) and confirm backup fuel/charging station within reserve range.
+- **Tire, Spare & Lug-Key Tolerance**: Check tread depth (`>= 3–4 mm`), DOT age (`<= 6 yr`), cold spare PSI (`60 PSI` donut), lug-key presence, and jack pad.
+- **Cabin Cargo & Clearance**: Verify heavy cargo sits below seatback height (or behind cargo net) and roof-loaded vehicle height is noted on steering-wheel reminder.
+
+## Verification Commands
+```bash
+# Check vehicle/roadtrip CSVs for missing leg buffers or unresolved maintenance items
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *vehicle* *roadtrip* *checklist* 2>/dev/null
+# Validate GPX route files if present
+python3 -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) and print('OK:', f) for f in glob.glob('*.gpx')]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

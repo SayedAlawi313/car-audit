@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/sows-and-client-contracts
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [sow, client-contracts, scope-creep, milestones, acceptance]
+file_types: ["*.pdf", "*.docx", "*.md", "*sow*", "*contract*"]
 ---
 # Domain Playbook: SOWs & Client Contracts
 
@@ -41,6 +42,26 @@ tags: [sow, client-contracts, scope-creep, milestones, acceptance]
 - **Over-Eager Agency Account Lead**: Signs vague "full integration" SOW copy to hit Q1 quota, dumping 300 unpriced hours on delivery.
 - **Scope-Creep Product Manager**: Slips new integrations into weekly standups without issuing written Change Orders.
 - **Commercial Contracts Counsel**: Escalates indemnity, consequential damages waivers, and IP ownership clauses for formal review.
+
+## Line-Level & Implementation Checks
+- **Subjective Approval & Holdback Trap**: Flag any payment milestone conditioned on `"Client's sole satisfaction"` or `"final approval"` lacking objective acceptance criteria and a `5-10 business day` deemed-accepted clause.
+- **Revision Round Cap**: Verify design/build deliverables specify an explicit revision cap (e.g., `2 rounds`) with excess rounds billed via Change Order.
+- **Calendar Days vs. Business Days Consistency**: Audit all review, notice, and delivery timelines for unambiguous `"business days"` vs. `"calendar days"` definitions.
+- **Client Dependency & Timeline Shift**: Check the Client Responsibilities table for explicit delivery SLAs (`<= 5 business days` for credentials/SME review) and automatic milestone date shifts if client delays.
+- **Background IP Carve-Out**: Verify IP ownership clauses explicitly exclude vendor's pre-existing tools, frameworks, and reusable templates from `"Work Made for Hire"` assignment.
+- **Vague Scope Verbs & TBD Placeholders**: Flag unquantified scope phrases (`"integrate with ERP"`, `"optimize performance"`, `"ongoing support"`, `[TBD]`, `$XX`) lacking endpoint counts or hour caps.
+
+## Verification Commands
+```bash
+# Scan SOW drafts for subjective acceptance wording, vague scope verbs, or TBD placeholders
+rg -ni "sole satisfaction|unlimited revisions|work made for hire|TBD|TODO|\[\s*\]|\$XX" --glob "*.{md,txt}" .
+
+# Check for ambiguous 'days' without 'business' or 'calendar' qualifier in SOW markdown/text
+rg -n "\b\d+\s+days\b" --glob "*.{md,txt}" . | rg -v "business days|calendar days"
+
+# Extract and inspect payment milestone percentages from SOW text/PDF to verify sum = 100%
+python3 -c "import re, sys; txt=open(sys.argv[1]).read(); pcts=[int(x) for x in re.findall(r'(\d+)%\s+(?:upon|at|of|milestone)', txt, re.I)]; print('Milestone % found:', pcts, 'Sum:', sum(pcts))" sow.md
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

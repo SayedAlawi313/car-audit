@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/pivots-and-sunsetting
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [pivot, sunsetting, deprecation, migration, sunk-cost]
+file_types: []
 ---
 # Domain Playbook: Pivots & Sunsetting
 
@@ -41,6 +42,13 @@ tags: [pivot, sunsetting, deprecation, migration, sunk-cost]
 - **Sunk-Cost Founder**: Resistant to killing an original product module despite 18 months of flat retention.
 - **Integrations Engineer**: Runs automated nightly jobs against your API and misses blog-only deprecation posts.
 - **Lead Investor**: Audits post-pivot cash burn, remaining runway months, and falsifiable validation milestones.
+
+## Line-Level & Implementation Checks
+- **Prepaid Refund & Liability Math**: Verify every annual/multi-year prepaid customer row calculates exact pro-rata refund liability (`Remaining_Days / 365 * Contract_Value`) and reserves 100% of that cash in the post-pivot runway model.
+- **Hard Sunset Date & Freeze Gates**: Confirm timeline specifies distinct dates for (1) new-signup freeze, (2) export tooling release, (3) read-only mode, (4) `HTTP 410` API shutdown, and (5) data deletion — with zero "VIP exception" extensions.
+- **Data Export Completeness**: Verify export spec includes attachments, timestamps, foreign-key relationships, and open formats (`CSV`/`JSON`/`Markdown`), not opaque internal UUIDs.
+- **Statutory Retention vs. Deletion**: Check compliance retention schedule separates tenant workspace deletion (`30–90 days`) from mandatory tax/audit/billing archive retention (`5–7 years`).
+- **Post-Pivot Runway Floor**: Confirm remaining cash after severance, refunds, and migration engineering leaves `>= 12 months` runway at zero new-product revenue.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

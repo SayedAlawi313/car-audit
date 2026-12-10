@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/compliance-readiness-soc2-gdpr
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [compliance, soc2, gdpr, controls, audit-readiness]
+file_types: ["*.md", "*.csv", "*.xlsx", "*.yaml", "*.json", "*policy*", "*soc2*", "*gdpr*"]
 ---
 # Domain Playbook: Compliance Readiness (SOC2/GDPR)
 
@@ -43,6 +44,26 @@ tags: [compliance, soc2, gdpr, controls, audit-readiness]
 - **Enterprise CISO Reviewer**: Rejects Type I reports or generic "we take security seriously" answers on 200-row SIG questionnaires.
 - **Rushed Startup CTO**: Uses admin privileges to hotfix prod on Sunday, accidentally invalidating change-control sampling.
 - **Privacy/Legal Counsel**: Owns statutory breach-notification thresholds and formal regulatory determinations.
+
+## Line-Level & Implementation Checks
+- **Policy-to-Evidence Timestamp Parity**: Verify every control row in the SOC 2/GDPR matrix links to an automated, timestamped artifact (PR approval log, IAM export, restore test log) rather than static `"TBD"` or `"Manual"` placeholders.
+- **Change-Management Branch Protection**: Check repo/CI configs for `require_pull_request_reviews`, `dismiss_stale_reviews`, and zero admin-bypass merges on `main`/`production`.
+- **Offboarding SLA Consistency**: Compare HR/IT offboarding policy (`<= 24 hours`) against actual IdP/AWS/GitHub revocation timestamps and DPA breach-notice promises (`24h` vs. `72h`).
+- **Backup Restore Proof Recency**: Confirm backup evidence logs include a dated restore verification (`RPO`/`RTO` passed) within the past `6-12 months`, not just snapshot creation logs.
+- **Sub-Processor & DPA Alignment**: Cross-check production egress/API configs against the published sub-processor list to catch unvetted beta APIs or missing DPAs.
+- **DSAR 30-Day End-to-End Trace**: Verify deletion/access runbooks cover every downstream store (DB, logs, CRM, analytics) within statutory `30-day` limits.
+
+## Verification Commands
+```bash
+# Scan compliance policies and control matrices for incomplete TBD/TODO/placeholder entries
+rg -n "TBD|TODO|FIXME|\[INSERT|placeholder" --glob "*.{md,csv,yaml,json}" .
+
+# Check SOC 2 / GDPR control matrix CSV for rows missing an evidence_link or owner
+python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r.get('control_id') for r in rows if not r.get('evidence_link') or not r.get('owner')]; print('Controls missing evidence/owner:', bad)" controls.csv
+
+# Verify GitHub branch protection enforces PR reviews on main (requires gh CLI)
+gh api repos/{owner}/{repo}/branches/main/protection --jq '{enforce_admins: .enforce_admins.enabled, required_reviews: .required_pull_request_reviews.required_approving_review_count}'
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

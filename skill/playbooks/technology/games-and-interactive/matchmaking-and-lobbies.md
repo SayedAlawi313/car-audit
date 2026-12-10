@@ -3,6 +3,7 @@ id: technology/games-and-interactive/matchmaking-and-lobbies
 pillar: technology
 subdomain: games-and-interactive
 tags: [matchmaking, lobbies, mmr, queues, backfill]
+file_types: ["*.go", "*.rs", "*.ts", "*.cs", "*.cpp", "*.py"]
 ---
 # Domain Playbook: Matchmaking and Lobbies
 
@@ -43,6 +44,16 @@ tags: [matchmaking, lobbies, mmr, queues, backfill]
 - **High-Skill Smurf**: Tests how fast placement MMR adaptation isolates outlier win streaks from newbie lobbies.
 - **Premade 5-Stack**: Queues coordinated voice squad against solo players to test coordination offset math.
 - **Serial Dodger / AFK Troll**: Declines 5 ready-checks in a row or goes AFK at minute 1 to test priority requeue and early-abort rules.
+
+## Line-Level & Implementation Checks
+- **Party MMR weighting**: Verify party-rating functions apply coordination/high-MMR weighting (not naive `avg(party_mmr)`) when skill spread exceeds threshold.
+- **Ready-check & server-alloc rollback**: Check lobby state machines return accepted players to the *front* of the priority queue and release reserved server slots if any player declines or server allocation times out.
+- **Backfill loss-forgiveness flag**: Confirm match-result handlers check `player.joinedAfterStart` / `isBackfill` and waive MMR loss + leaver penalties on defeat.
+- **Ping & region relaxation cap**: Verify queue expansion clamps `maxPingMs` (or requires explicit opt-in) rather than relaxing indefinitely across continents.
+
+## Verification Commands
+- `go test ./...` / `cargo test` / `pytest -q` — runs party-MMR math, ready-check timeout, and backfill-protection unit tests.
+- `npx tsc --noEmit` — validates lobby state-machine types and queue configuration schemas.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-finance/emergency-fund-and-debt-payoff
 pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [emergency-fund, debt-payoff, avalanche, snowball, liquidity]
+file_types: ["*.csv", "*.xlsx", "*debt*", "*payoff*"]
 ---
 # Domain Playbook: Emergency Fund & Debt Payoff
 
@@ -23,6 +24,19 @@ Run quantitative interest-burn, runway, and promo-cliff checks:
 - **0% APR Deferred-Interest Cliff Check**: Inspect promotional financing (store cards, medical financing); if "deferred interest" applies retroactively on $1 remaining at expiration, verify payoff completes >= 30 days before promo end.
 - **401(k)/Employer Match Arbitrage Check**: Compare guaranteed 50–100% instant employer match against debt APR; unless imminent eviction/utility shutoff threatens, capturing full match before extra `<15%` debt payments typically dominates mathematically.
 - **Liquidity-Shock Simulation**: Inject an unexpected $1,500 car/medical bill in Month 3—confirm starter cash absorbs it without re-revolving high-APR cards or triggering 401(k) hardship penalties.
+
+## Line-Level & Implementation Checks
+- **Debt Row Completeness**: Every debt line must state principal balance, exact APR (`%`), minimum monthly payment, and promo expiration date (if `0%`); flag rows missing APR or lumping multiple cards into one balance.
+- **Monthly Payment & Interest Amortization**: Verify `Minimum_Payment > Monthly_Interest` (`Balance * APR / 12`) on every active loan, and confirm total monthly debt service plus starter-buffer transfer fits within net surplus.
+- **0% Promo Payoff Margin**: For deferred-interest rows, verify `Promo_Payoff_Date <= Promo_Expiration_Date - 30 days`.
+- **Liquid-Only Emergency Denominator**: Confirm emergency-fund line items exclude retirement accounts, crypto, and volatile equities, and divide by barebones monthly expenses.
+
+## Verification Commands
+```bash
+# Check debt payoff CSVs for formula errors, missing APRs, or unresolved placeholders
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *debt* *payoff* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*debt*.csv')+glob.glob('*payoff*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

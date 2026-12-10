@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/brand-identity-and-style-guides
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [branding, typography, color-contrast, style-guide, identity]
+file_types: ["*.svg", "*.fig", "*.css", "*.tokens.json", "*.pdf"]
 ---
 # Domain Playbook: Brand Identity and Style Guides
 
@@ -21,6 +22,26 @@ tags: [branding, typography, color-contrast, style-guide, identity]
 3. **Font Licensing & Fallback Stress Check**: Verify font licenses explicitly cover web views, mobile app embedding, and commercial print; simulate a CSS load failure to confirm fallback metrics avoid severe layout shift.
 4. **3-Second Category Blind Test**: Place the identity mockup alongside 3 direct competitors with names blurred. If a cold viewer cannot distinguish the brand's tone/mark, sharpen silhouette or palette contrast.
 5. **Template Stress-Test (Worst-Case Copy)**: Pour a 42-character German/long headline and a 3-word CTA into the social/web templates to verify type scale and grid margins hold without clipping.
+
+## Line-Level & Implementation Checks
+- **WCAG Foreground/Background Pair Math**: Verify every semantic text/background token pair (`--fg-primary` on `--bg-surface`, button text on `--accent`) meets `>= 4.5:1` (body) and `>= 3.0:1` (large text/icons).
+- **SVG ViewBox & Stroke Minimums**: Check exported SVG logos for explicit `viewBox` attributes, outlined text paths (no missing system fonts), and stroke widths `>= 1.5px` at 24px icon scale.
+- **Dark-Mode & Inverted Asset Parity**: Confirm every light-mode logo and surface token has a corresponding dark-mode token/SVG (never relying on `filter: invert()`).
+- **CSS Token & Fallback Stack Completeness**: Verify typography tokens declare system fallbacks (`'Inter', system-ui, -apple-system, sans-serif`) and include neutral/error/warning ramps.
+- **CMYK / Pantone Print Equivalents**: Confirm every digital hex brand color lists calibrated CMYK/Pantone values for print and merch vendors.
+
+## Verification Commands
+```bash
+# Validate design token JSON syntax and check for duplicate hex values
+jq empty tokens/*.tokens.json
+
+# Inspect SVG logos for missing viewBox or embedded <text> elements that break without fonts
+rg -L 'viewBox=' assets/logos/*.svg
+rg -n '<text' assets/logos/*.svg
+
+# Check CSS custom properties for missing fallback fonts
+rg -n 'font-family:' styles/*.css
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

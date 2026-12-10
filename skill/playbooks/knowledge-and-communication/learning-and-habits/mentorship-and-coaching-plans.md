@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/mentorship-and-coaching-plan
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [mentorship, coaching, career-growth, feedback, 1-on-1]
+file_types: ["*.md"]
 ---
 # Domain Playbook: Mentorship and Coaching Plans
 *Covers: Structured 1:1 mentorship charters, technical/executive coaching tracks, onboarding buddy plans, and 90-day growth plans.*
@@ -20,6 +21,26 @@ tags: [mentorship, coaching, career-growth, feedback, 1-on-1]
 3. **Psychological Safety & Eval Conflict Check**: If the mentor is also the direct manager or promotion calibrator, test whether honest admission of struggle could penalize performance ratings; flag mixed-role plans lacking clear confidentiality rules.
 4. **Missed-Session & Stall Simulation**: Simulate 2 cancelled meetings in a row due to product launch crunch. Verify async checkpoint fallback (Loom/2-bullet Slack update) keeps momentum alive without guilt.
 5. **Measurable 90-Day Verification**: Test whether an independent observer at Day 90 could verify success using observable evidence (e.g., "led 2 architecture reviews independently with zero critical escalations") vs. subjective feelings.
+
+## Line-Level & Implementation Checks
+- **Observable 90-Day Delta**: Check each growth goal states `current baseline -> target observable behavior` verifiable by an independent observer at Day 90 (reject vague phrases like "be more strategic").
+- **Mentor Load Ceiling**: Sum mentor time (`prep + 1:1 + async review`) per month and verify it stays `<= 60-90 min/month` with agenda submission placed on the mentee `>= 24h` prior.
+- **Artifact-to-Session Ratio**: Confirm `>= 75%` of scheduled 1:1 sessions anchor to a concrete pre-submitted artifact (design doc, PR, deck, roleplay) rather than open-ended venting.
+- **Manager-Mentor Confidentiality Boundary**: If mentor overlaps with performance/comp evaluation, verify an explicit confidentiality & non-retaliation clause in the charter.
+- **Async Stall Fallback**: Check that consecutive cancelled meetings trigger an async Loom / 2-bullet update rather than silent drift.
+- **6-Week & 12-Week Exit Gates**: Confirm explicit midpoint calibration (`Week 6`) and graduation/renewal decision (`Week 12`) dates are written into the charter.
+
+## Verification Commands
+```bash
+# 1. Check mentorship charters and 1:1 templates for vague goals or missing dates
+rg -n -i "TBD|TODO|be more (senior|strategic)|\[date\]" charter.md agenda*.md *.md
+
+# 2. Verify every 90-day plan includes 6-week midpoint and 12-week exit gates
+rg -n -i "week 6|midpoint|week 12|day 90|graduation" *.md
+
+# 3. Lint Markdown formatting across mentorship docs
+markdownlint *.md
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

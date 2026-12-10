@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/spaced-repetition-and-anki
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [spaced-repetition, anki, flashcards, memory, retention]
+file_types: ["*.apkg", "*.csv", "*.tsv", "*.md"]
 ---
 # Domain Playbook: Spaced Repetition and Anki
 *Covers: Flashcard deck architectures, FSRS/SM-2 settings, card-writing rules, daily review budgets, and backlog recovery.*
@@ -25,6 +26,26 @@ tags: [spaced-repetition, anki, flashcards, memory, retention]
    - Context domain is missing ("What is the threshold?" without naming which protocol/exam).
 4. **14-Day Missed-Reviews Backlog Simulation**: Simulate `14 * 150 = 2,100` due cards piled up after vacation. Verify plan uses `new = 0`, filtered catch-up deck (ascending difficulty / newest-first), or FSRS reschedule cap—not brute-forcing 2,100 cards in one weekend or deleting the deck.
 5. **Leech Cost Audit**: Identify cards failing `>= 6` times; compute wasted minutes (`6 lapses * repeated relearning = 10x normal card cost`) and enforce rewrite/split/delete protocol.
+
+## Line-Level & Implementation Checks
+- **Card Atomicity & Length**: Verify each card tests `1` atomic retrieval cue (`<= 2` lines prompt, `<= 1` short answer) and contains zero unsplit multi-item lists (`>= 4` bullets on one card).
+- **Cloze Syntax & Hint-Leak Audit**: Check `{{c1::...}}` cloze syntax for balanced braces, non-empty targets, and zero grammatical giveaways (`an {{c1::...}}`) or missing domain context.
+- **Steady-State Review Math**: Confirm `Daily_New_Cards * 8` (7x–10x rule) fits the learner's daily review minute budget (`~8-12 sec/card`), and cap FSRS target retention within `0.85–0.92`.
+- **Sibling Burying & Leech Threshold**: Verify sibling burying is enabled for reverse/multi-cloze notes and leech auto-suspend triggers at `6–8` lapses.
+- **Backlog Recovery Rule**: Confirm recovery plans set `new_cards = 0` and cap daily due reviews (`e.g., 150/day`) rather than resetting/deleting the deck.
+- **Duplicate & Empty-Field Check**: Scan CSV/TSV deck exports for duplicate Front prompts, trailing HTML artifacts, or empty Back fields.
+
+## Verification Commands
+```bash
+# 1. Validate Anki cloze syntax ({{cN::...}}) and flag unclosed braces or empty clozes in CSV/TSV exports
+python3 -c "import re,glob; lines=[l for f in glob.glob('*.tsv')+glob.glob('*.csv') for l in open(f)]; bad=[l for l in lines if ('{{c' in l and not re.search(r'\{\{c\d+::[^}:]+(::[^}]+)?\}\}',l)) or l.count('{{')!=l.count('}}')]; print('Malformed cloze lines:', len(bad))"
+
+# 2. Check TSV/CSV deck for duplicate prompts or empty front/back fields
+python3 -c "import csv; rows=list(csv.reader(open('deck.tsv'),delimiter='\t')); fronts=[r[0].strip() for r in rows if r]; print('Empty:', sum(1 for r in rows if len(r)<2 or not r[0].strip() or not r[1].strip()), 'Dupes:', len(fronts)-len(set(fronts)))"
+
+# 3. Verify steady-state daily review load (new_cards * 10 * 10s / 60 <= daily_budget_min)
+python3 -c "new_cards=12; budget_min=20; est_min=new_cards*10*10/60; print(f'Est steady-state: {est_min:.1f} min/day'); assert est_min<=budget_min"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

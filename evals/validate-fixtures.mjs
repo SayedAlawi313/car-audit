@@ -83,6 +83,87 @@ function resolveLeaf(tree, expectedLeaf) {
   );
 }
 
+function globToRegExp(pattern) {
+  let regex = "";
+  let i = 0;
+  while (i < pattern.length) {
+    const ch = pattern[i];
+    if (ch === "*") {
+      if (pattern[i + 1] === "*") {
+        if (pattern[i + 2] === "/") {
+          regex += "(?:.*/)?";
+          i += 3;
+          continue;
+        }
+        regex += ".*";
+        i += 2;
+        continue;
+      }
+      regex += pattern.includes("/") ? "[^/]*" : ".*";
+      i++;
+    } else if (ch === "?") {
+      regex += "[^/]";
+      i++;
+    } else if ("\\^$.|+()[]{}".includes(ch)) {
+      regex += "\\" + ch;
+      i++;
+    } else {
+      regex += ch;
+      i++;
+    }
+  }
+  return new RegExp(`^${regex}$`, "i");
+}
+
+function matchesFileType(filePath, pattern) {
+  const normFile = String(filePath || "").trim().replace(/\\/g, "/").replace(/^\.\//, "");
+  const normPat = String(pattern || "").trim().replace(/\\/g, "/").replace(/^\.\//, "");
+  if (!normFile || !normPat) return false;
+  const target = normPat.includes("/") ? normFile : path.posix.basename(normFile);
+  return globToRegExp(normPat).test(target);
+}
+
+function validateTreeLeaves(tree) {
+  let treeFailures = 0;
+
+  for (const leaf of tree.leaves) {
+    const leafErrs = [];
+    if (!Array.isArray(leaf.file_types)) {
+      leafErrs.push("tree.json leaf missing `file_types` array");
+    } else if (leaf.file_types.some((ft) => typeof ft !== "string" || !ft.trim())) {
+      leafErrs.push("tree.json leaf `file_types` must contain only non-empty strings");
+    }
+
+    const leafOnDisk = path.join(REPO_ROOT, "skill", leaf.path || "");
+    if (!leaf.path || !fs.existsSync(leafOnDisk)) {
+      leafErrs.push(`Leaf file missing on disk: skill/${leaf.path}`);
+    } else {
+      const normalized = fs.readFileSync(leafOnDisk, "utf8").replace(/\r\n/g, "\n");
+      if (!/^##\s+Line-Level & Implementation Checks\s*$/m.test(normalized)) {
+        leafErrs.push("Missing mandatory heading `## Line-Level & Implementation Checks`");
+      }
+      if (Array.isArray(leaf.file_types) && leaf.file_types.length > 0) {
+        if (!/^##\s+Verification Commands\s*$/m.test(normalized)) {
+          leafErrs.push("Missing mandatory heading `## Verification Commands` (required when `file_types` is non-empty)");
+        }
+      }
+    }
+
+    if (leafErrs.length > 0) {
+      treeFailures++;
+      console.error(`[FAIL] leaf ${leaf.path || leaf.id || "<unknown>"}`);
+      for (const e of leafErrs) {
+        console.error(`  - ${e}`);
+      }
+    }
+  }
+
+  console.log(
+    `Validated ${tree.leaves.length} tree leaf/leaves (file_types + sections): ${tree.leaves.length - treeFailures} passed, ${treeFailures} failed.`
+  );
+  return treeFailures;
+}
+
 function main() {
   if (!fs.existsSync(TREE_PATH)) {
     console.error(`ERROR: Missing ${path.relative(REPO_ROOT, TREE_PATH)}. Run \`node cli/bin/car-audit.js index\` first.`);
@@ -102,6 +183,7 @@ function main() {
     process.exit(1);
   }
 
+  const treeFailures = validateTreeLeaves(tree);
   const validPillars = new Set(tree.pillars.map((p) => p.id));
 
   if (!fs.existsSync(FIXTURES_DIR)) {
@@ -154,6 +236,14 @@ function main() {
           if (!fs.existsSync(leafOnDisk)) {
             errs.push(`Resolved leaf file missing on disk: skill/${matchedLeaf.path}`);
           }
+          if (typeof data.expected_file === "string" && data.expected_file.trim()) {
+            const ftList = Array.isArray(matchedLeaf.file_types) ? matchedLeaf.file_types : [];
+            if (!ftList.some((pat) => matchesFileType(data.expected_file, pat))) {
+              errs.push(
+                `\`expected_file\` "${data.expected_file}" does not match any \`file_types\` pattern on "${matchedLeaf.path}": [${ftList.join(", ")}]`
+              );
+            }
+          }
         }
       }
 
@@ -194,7 +284,7 @@ function main() {
   }
 
   console.log(`\nValidated ${files.length} eval fixture(s): ${files.length - failures} passed, ${failures} failed.`);
-  process.exit(failures > 0 ? 1 : 0);
+  process.exit(failures > 0 || treeFailures > 0 ? 1 : 0);
 }
 
 main();

@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/data-visualization-and-infographics
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [dataviz, infographics, charts, analytics, accessibility]
+file_types: ["*.svg", "*.vega", "*.vl.json", "*.csv", "*.html"]
 ---
 # Domain Playbook: Data Visualization and Infographics
 
@@ -21,6 +22,26 @@ tags: [dataviz, infographics, charts, analytics, accessibility]
 3. **Colorblind & Grayscale Print Check**: Convert the chart to deuteranopia simulation and monochrome grayscale. Verify series remain 100% distinguishable via direct labels, line dashes, or marker shapes—never red/green color alone.
 4. **Sparsity / Overload Stress Test**: Test the chart with 0 data points, 1 outlier 10x larger than the median, and 2x the expected categories (long labels). Ensure labels don't collide or require 45-degree neck-strain rotation.
 5. **Chartjunk Removal Cut**: Delete gridlines, 3D shadows, redundant legends (when direct labels fit), and repeating units (`$10M, $20M, $30M` -> `USD (Millions)`). Verify clarity increases.
+
+## Line-Level & Implementation Checks
+- **Axis Zero & Scale Honesty**: Inspect bar-chart y-axis domain specs (`zero: true` / `min: 0`) and verify area/bubble encodings scale by area (`r ~ sqrt(v)`), not radius (`r ~ v`).
+- **Percentage & Denominator Audit**: Check every percentage label in the chart/caption against its underlying CSV numerator and denominator (`n=...`), flagging missing sample sizes or sums `!= 100%` on part-to-whole charts.
+- **Colorblind-Safe Palette & Redundant Encoding**: Verify series do not rely solely on red/green (`#ff0000`/`#00ff00`) and include direct labels, dash patterns, or marker shapes.
+- **Label Font Size & Collision Check**: Confirm tick and callout labels remain `>= 11px` at target mobile/report render width with zero overlapping SVG `<text>` bounding boxes.
+- **Source & Date Provenance Line**: Verify the footer explicitly names data source, collection/snapshot date range, and exact measurement units.
+
+## Verification Commands
+```bash
+# Validate Vega-Lite / JSON chart specs
+jq empty charts/*.vl.json
+
+# Check CSV data columns for NaN, null, or negative values before plotting
+python3 -c "import csv, glob; [print(f, sum(1 for _ in csv.reader(open(f)))) for f in glob.glob('data/*.csv')]"
+
+# Scan SVG charts for tiny font sizes (< 11px) or missing <title>/<desc> accessibility tags
+rg -n 'font-size:\s*[0-9](\.[0-9]+)?px' charts/*.svg
+rg -L '<title>' charts/*.svg
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

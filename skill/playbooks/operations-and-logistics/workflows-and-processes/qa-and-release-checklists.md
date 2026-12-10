@@ -3,6 +3,7 @@ id: operations-and-logistics/workflows-and-processes/qa-and-release-checklists
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [qa, checklists, release, rollback, verification]
+file_types: ["*.md", "*.yaml", "*.yml", "*.sh", "*checklist*", "*release*", "*qa*"]
 ---
 # Domain Playbook: QA and Release Checklists
 
@@ -46,6 +47,24 @@ tags: [qa, checklists, release, rollback, verification]
 - **Rollback Engineer (02:00 UTC):** Has to undo the release under high stress; tests whether revert steps are copy-pasteable and data-safe.
 - **Old-Client Mobile User:** Runs app version from 2 weeks ago; tests backward compatibility of APIs and feature flags.
 - **Compliance Reviewer:** Audits release evidence 3 months later; tests whether test outputs and sign-offs are archived per release ID.
+
+## Line-Level & Implementation Checks
+- **Objective Pass/Fail & Evidence Artifact**: Verify every checklist line item specifies a concrete pass predicate (HTTP status, metric threshold, command output) and requires an attached verification artifact for steps `> 5 min`.
+- **Verifier Independence & Go/No-Go Owner**: Confirm checklists separate author vs. verifier for medium/high blast-radius releases and name a single Go/No-Go decision role.
+- **Rollback & Expand-Contract DB Safety**: Check that every release step has a copy-pasteable rollback command and separates destructive DB `DROP`/`ALTER` cleanup into an `N+1` release after drain.
+- **Explicit Abort Thresholds**: Verify numeric abort triggers (e.g., `5xx > 1%`, `p99 > 800ms`, queue lag) and post-release bake windows (`T+15m`, `T+2h`, `T+24h`) with named watchers.
+- **Backward Compatibility & Feature-Flag Matrix**: Check API/schema changes against `vN-1` mobile/cached clients and verify canary `ON`/`OFF` toggle behavior.
+- **Destructive Command & Locale Guards**: Confirm 02:00 UTC destructive steps have confirmation prompts and QA data covers non-ASCII, non-USD, and production-like RLS/scale.
+
+## Verification Commands
+```bash
+# Flag vague verbs or unfinished items in release checklists
+rg -ni "TBD|TODO|verify works|check mobile|test payments|skip" *checklist* *release* *qa* *.md 2>/dev/null || true
+
+# Validate YAML/shell release scripts syntax
+python3 -c "import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob('*release*.y*ml') + glob.glob('*qa*.y*ml')]"
+for s in *release*.sh *qa*.sh; do [ -f "$s" ] && bash -n "$s"; done
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

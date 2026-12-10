@@ -3,6 +3,7 @@ id: technology/games-and-interactive/game-economy-and-balancing
 pillar: technology
 subdomain: games-and-interactive
 tags: [game-economy, balancing, faucets-sinks, inflation, progression-math]
+file_types: ["*.csv", "*.json", "*.xlsx", "*.py"]
 ---
 # Domain Playbook: Game Economy and Balancing
 
@@ -43,6 +44,16 @@ tags: [game-economy, balancing, faucets-sinks, inflation, progression-math]
 - **Unlucky 1st-Percentile Grinder**: Runs 400 attempts on a 1% drop to test whether pity caps actually prevent despair.
 - **Spreadsheet Theorycrafter**: Stacks every multiplicative buff to break damage caps and prove 1 build dominates all alternatives.
 - **Gold-Selling Botter**: Farms low-effort faucets 24/7 to test inflation sinks and trade restrictions.
+
+## Line-Level & Implementation Checks
+- **Crafting & salvage conservation**: Check every recipe row in economy tables/scripts satisfies `salvage_value < sum(input_costs)` and `vendor_sell < vendor_buy` so no arbitrage loop exists.
+- **64-bit / checked integer currency math**: Verify currency additions/multiplications use `int64` / checked arithmetic (`checked_add`, `BigInt`) and reject negative quantities (`qty > 0`) before multiplying `qty * unit_price`.
+- **Pity counter persistence & bounds**: Confirm drop-table code increments `pity_counter` atomically on miss, resets to `0` on hit, and guarantees `p == 1.0` at `pity_counter >= pity_cap`.
+- **Stacking formula caps**: Verify buff/modifier aggregators clamp multiplicative stacks or use additive diminishing returns rather than unbounded `pow(1 + bonus, n)`.
+
+## Verification Commands
+- `pytest -q tests/economy/` — runs faucet-vs-sink steady-state, salvage-arbitrage, and overflow unit tests.
+- `python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('data/**/*.json', recursive=True)]"` — validates economy/drop-table JSON syntax.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/small-apartments-and-micro-living
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [micro-living, studio-apartment, murphy-bed, space-saving, airflow]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*studio*", "*layout*", "*floorplan*"]
 ---
 
 # Domain Playbook: Small Apartments & Micro-Living
@@ -25,6 +26,18 @@ tags: [micro-living, studio-apartment, murphy-bed, space-saving, airflow]
    - Calculate net linear closet/drawer volume (`m³`): a single adult typically needs `1.5–2.2 m³` for clothes/linens/shoes + `0.8 m³` for kitchen/cleaning/luggage. If built-ins provide `< 2.0 m³`, verify under-bed hydraulic lift (`~0.6–0.9 m³`) or ceiling-high `240 cm` cabinets; otherwise boxes permanently occupy floor corners.
 4. **Moisture & Cooking Odor Volume Check**:
    - In a `28 m²` (`~70 m³`) studio, boiling water or air-drying one laundry load releases `1.5–2.5 L` of vapor (`>75% RH` within 1 hr if unvented), condensing on cold windows and bedding. Verify continuous bath/kitchen exhaust or `10–15 L/day` dehumidifier capacity + induction/vented hood.
+
+## Line-Level & Implementation Checks
+- **Deployed-Bed Egress & Transform Steps**: Verify `>= 50–60 cm` clear side path to bathroom/entry when Murphy/sofa-bed is deployed, and `<= 3` steps (`<60 s`, zero monitor unplugging) to convert.
+- **Storage Volume & Bulky-Item Bay**: Sum closed wardrobe/under-bed volume (`>= 2.3–3.0 m³` per adult) and confirm dedicated slot for luggage (`75 x 50 x 32 cm`) + vacuum/broom + fold step-stool.
+- **Moisture, Exhaust & HVAC Clearance**: Verify vented bath/kitchen exhaust (or `10–15 L/day` dehumidifier), closed wardrobe doors near stove, and unobstructed mini-split/radiator airflow.
+- **Wall-Bed Anchor Spec**: Check Murphy bed mounting against stud/compression-post support (`>150 kg` pullout load—flag bare hollow drywall).
+
+## Verification Commands
+```bash
+# Check studio/micro-living floorplan files for unresolved placeholders or missing deployed clearances
+rg -n "(TBD|TODO|PLACEHOLDER)" *studio* *layout* *floorplan* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

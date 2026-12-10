@@ -3,6 +3,7 @@ id: technology/software/data/databases-and-schemas
 pillar: technology
 subdomain: software
 tags: [sql, indexing, transactions, locking, schema-design]
+file_types: ["*.sql", "*.prisma", "*.py", "*.ts", "*.go", "*.java", "*.kt"]
 ---
 # Domain Playbook: Databases & Schemas
 
@@ -45,6 +46,16 @@ tags: [sql, indexing, transactions, locking, schema-design]
 - **100x Data Growth Year**: Evaluates every query and index when 10k dev rows become 50M production rows with skewed tenant distribution.
 - **Lagging Read Replica**: Serves 200ms–2s stale data immediately after a user writes a form and refreshes the page.
 - **GDPR Erasure Auditor**: Requests immediate PII deletion while demanding immutable 7-year financial invoice totals remain balanced.
+
+## Line-Level & Implementation Checks
+- **Transactional race & lock-order safety**: Verify balance/inventory/quota updates use `SELECT ... FOR UPDATE`, atomic `UPDATE ... WHERE balance >= :amt`, or `version = version + 1`, and lock multiple rows in canonical ascending ID order.
+- **No external I/O inside DB transactions**: Check `BEGIN...COMMIT` / `prisma.$transaction` blocks do not perform HTTP calls or sleep, which exhausts connection pools and holds row locks.
+- **Parameterized queries & N+1 elimination**: Confirm zero string-interpolated SQL (`f"SELECT ... {x}"`), and list endpoints batch-load relations (`WHERE id = ANY($1)`) instead of querying inside `for` loops.
+- **Money & timestamp column types**: Verify currency uses `BIGINT` minor units or `NUMERIC(p,s)` (never `FLOAT`/`DOUBLE`) and timestamps use `TIMESTAMPTZ`.
+
+## Verification Commands
+- `sqlfluff lint db/` / `npx prisma validate` — validates SQL/Prisma schema syntax, constraints, and index definitions.
+- `pytest -q tests/db/` / `go test -race ./...` — runs concurrent double-spend, deadlock, and tenant-isolation tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

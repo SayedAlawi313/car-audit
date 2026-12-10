@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/decision-matrices-and-trad
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [decision-matrix, tradeoffs, weighted-scoring, risk-analysis, strategy]
+file_types: ["*.md", "*.csv", "*.xlsx"]
 ---
 # Domain Playbook: Decision Matrices and Tradeoffs
 *Covers: Vendor selection matrices, build-vs-buy analyses, strategic option evaluations, weighted scorecards, and scenario planning.*
@@ -42,6 +43,19 @@ tags: [decision-matrix, tradeoffs, weighted-scoring, risk-analysis, strategy]
 - **Advocate Gaming the Scorecard**: Adds bespoke criteria (`must have dark mode widget`) tailored solely to their pet vendor.
 - **Neutral Executive Tie-Breaker**: Needs the top 2 distinguishing tradeoffs and irreversible risks in 60 seconds, not a 40-row spreadsheet dump.
 - **Future Maintainer Inheriting Choice**: Needs the exact assumptions and exit conditions recorded when conditions change 18 months later.
+
+## Line-Level & Implementation Checks
+- **Weight Sum Invariant (`1.0` / `100%`)**: Sum every criterion weight column in Markdown tables and CSV/XLSX sheets; reject any matrix where weights do not sum exactly to `1.0` or `100%` (within `±0.001` rounding).
+- **Weighted Score Arithmetic Verification**: Recompute `sum(weight_i * score_i)` row-by-row for every option to catch manual spreadsheet/Markdown arithmetic drift or stale totals after a weight edit.
+- **Hard Knockout Gate Separation**: Verify pass/fail constraints (compliance, budget ceiling, deadline) are evaluated *before* weighted scoring so a `5/5` soft score cannot mask a `FAIL` knockout.
+- **Rubric Anchor Presence (`1 / 3 / 5`)**: Check that every criterion row has explicit objective anchor definitions for `1`, `3`, and `5` rather than uncalibrated subjective stars.
+- **Correlated Criteria & Status-Quo Baseline**: Confirm no two criteria measure the same underlying cost/UX factor without explicit weight splitting, and verify `Do Nothing / Status Quo` appears as a scored column.
+- **False-Precision Rounding**: Flag scores reported to 2+ decimal places (`4.173 vs 4.168`) when inputs are integer `1–5` subjective ratings.
+
+## Verification Commands
+- `python3 -c "import csv; rows=list(csv.DictReader(open('matrix.csv'))); w=sum(float(r['weight']) for r in rows); assert abs(w-1.0)<1e-6 or abs(w-100.0)<1e-6, f'Bad weight sum: {w}'"` — verifies decision-matrix weights sum to `1.0` or `100%`.
+- `markdownlint *.md` — checks Markdown table alignment and heading structure in tradeoff memos.
+- `rg -n "TBD|\?\?\?|0\.00" *.md *.csv` — flags unpopulated criterion scores or placeholder weights.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

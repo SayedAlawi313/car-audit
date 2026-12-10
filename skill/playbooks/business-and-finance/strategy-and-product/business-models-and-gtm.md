@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/business-models-and-gtm
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [business-model, go-to-market, assumptions, unit-economics, pre-mortem]
+file_types: ["*.md", "*.pptx", "*.pdf", "*gtm*", "*business-plan*"]
 ---
 # Domain Playbook: Business Models & GTM
 
@@ -46,6 +47,29 @@ tags: [business-model, go-to-market, assumptions, unit-economics, pre-mortem]
 - **Enterprise Procurement Gatekeeper**: Blocks deals lacking security artifacts, predictable renewal caps, or clear budget owner.
 - **Overloaded GTM Lead**: Surfaces conflicting priorities across too many ICP segments with insufficient SDR/enablement capacity.
 - **Status-Quo Buyer**: Prefers doing nothing unless pain exceeds `3x` the migration effort and political risk.
+
+## Line-Level & Implementation Checks
+- **Assumption Tagging (`Observed` vs. `Assumed`)**: Verify every cell/bullet citing conversion rate, CAC, ACV, churn, or sales cycle explicitly states whether it is observed historical data or an unvalidated assumption.
+- **LTV & Payback Formula Consistency**: Check `LTV` uses `(ARPA * Gross_Margin%) / Churn%` (never raw revenue) and `CAC_Payback` uses gross-margin-adjusted ARPA with consistent monthly/annual time units.
+- **Milestone Prerequisite Ordering**: Trace every `Q1 -> Q4` milestone row to confirm prerequisites (SOC2, billing integration, hiring ramp) land *before* dependent revenue targets begin.
+- **TAM/SAM/SOM Non-Overlapping Math**: Verify bottom-up `SOM = Target_Accounts * ACV * Capture%` reconciles with pricing tiers and does not double-count overlapping segments.
+- **Stop-Loss & Kill Gate Thresholds**: Confirm each GTM bet names a specific numerical threshold (`< X` SQLs or `> Y mo` payback at `Week N`) and who owns the pause/pivot decision.
+
+## Verification Commands
+```bash
+# Check GTM plans/memos for unresolved placeholders, TODOs, or untagged assumptions
+rg -n "TODO|TBD|FIXME|\?\?\?|\[Insert" *.md 2>/dev/null || true
+
+# Verify relative links and image/model references in GTM markdown docs resolve on disk
+python3 -c "
+import glob, os, re
+for p in glob.glob('*.md'):
+    for m in re.finditer(r'\[[^\]]+\]\(([^)#]+)\)', open(p).read()):
+        target = m.group(1)
+        if not target.startswith('http') and not os.path.exists(target):
+            print(f'BROKEN LINK in {p}: {target}')
+"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

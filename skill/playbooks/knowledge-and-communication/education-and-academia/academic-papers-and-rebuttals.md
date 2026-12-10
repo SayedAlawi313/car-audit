@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/academic-papers-and-rebut
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [academic-papers, peer-review, rebuttals, methodology, statistics]
+file_types: ["*.tex", "*.bib", "*.md", "*.pdf"]
 ---
 # Domain Playbook: Academic Papers and Rebuttals
 *Covers: Journal/conference manuscripts (IMRaD), empirical/ML/social-science papers, preprints, and peer-review rebuttal letters.*
@@ -20,6 +21,29 @@ tags: [academic-papers, peer-review, rebuttals, methodology, statistics]
 3. **Consistency Cross-Check**: Reconcile `N` across Abstract, Methods flow diagram, Tables 1-3, and Discussion (`Total_Recruited - Excluded == Analyzed`). Flag unexplained sample-size discrepancies.
 4. **Rebuttal Tone & Word-Budget Simulation**: Under strict rebuttal limits (e.g., `500-1,000` words or `1 page`), ensure top-priority methodological/blocker objections occupy the first 50% of space, zero defensive/snarky phrasing appears, and every agreed edit is quoted verbatim.
 5. **Citation & Claim Precision Audit**: Flag overclaiming ("proves", "solves", "state-of-the-art across all domains") where data only supports "outperforms X on benchmark Y under setting Z."
+
+## Line-Level & Implementation Checks
+- **Citation & Cross-Reference Integrity**: Verify every `\cite{...}`, `\ref{...}`, and `\eqref{...}` resolves to an existing `.bib` entry or `\label{...}` with zero `??` or `Citation ... undefined` warnings.
+- **Sample-Size & Arithmetic Reconciliation**: Check that `Total_Recruited - Excluded == Analyzed` across Abstract, CONSORT/PRISMA flow, Tables 1–3, and text prose, and that table row/column percentages sum to `100%` (within rounding).
+- **Figure/Table Caption Completeness**: Confirm every caption states exact `n`, error-bar metric (`SD`, `SE`, or `95% CI`), units, and directionality ("higher is better" or "lower is better").
+- **Claim-Scope Precision**: Flag absolutist verbs (`proves`, `solves`, `guarantees`, `state-of-the-art across all`) in Introduction/Conclusion unless bounded to the tested benchmark, dataset, and setting.
+- **Double-Blind Anonymization Scan**: Inspect headers, footnotes, `\url{...}`, GitHub links, acknowledgments, and PDF metadata for author names, institutional emails, or IRB/grant numbers during blind review.
+- **Rebuttal Anchor & Quote Accuracy**: Confirm every reviewer item (`R1.1..Rn.k`) has an explicit Disposition tag, exact page/line or section anchor, and verbatim quoted diff matching the revised manuscript.
+
+## Verification Commands
+```bash
+# 1. Build LaTeX manuscript & check for undefined citations/references
+latexmk -pdf -interaction=nonstopmode main.tex && rg -n "Citation.*undefined|Reference.*undefined|\?\?" main.log
+
+# 2. Lint LaTeX syntax, spacing, and punctuation
+chktex -q -n1 -n8 main.tex
+
+# 3. Scan for anonymization leaks, placeholders, and overclaiming language
+rg -n -i "TODO|FIXME|XXX|github\.com|@\w+\.|proves|solves|across all domains" *.tex *.md
+
+# 4. Cross-check \cite{} keys against .bib entries
+python3 -c "import re,glob; cites=set(k for f in glob.glob('*.tex') for m in re.findall(r'\\\\cite[a-z]*\{([^}]+)\}',open(f).read()) for k in m.split(',')); bibs=set(k for f in glob.glob('*.bib') for k in re.findall(r'@\w+\{([^,]+),',open(f).read())); print('Missing bib keys:', cites-bibs)"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

@@ -3,6 +3,7 @@ id: technology/data-and-science/simulation-and-monte-carlo
 pillar: technology
 subdomain: data-and-science
 tags: [monte-carlo, simulation, stochastic, convergence, sensitivity]
+file_types: ["*.py", "*.jl", "*.r", "*.R", "*.cpp", "*.rs"]
 ---
 # Domain Playbook: Simulation and Monte Carlo
 
@@ -43,6 +44,16 @@ tags: [monte-carlo, simulation, stochastic, convergence, sensitivity]
 - **Tail-Risk Actuary**: Ignores the mean and inspects p95/p99/CVaR and probability of crossing absorbing ruin barriers.
 - **Seed-Flip Skeptic**: Re-runs the simulation with 3 new seeds to see if the headline conclusion reverses.
 - **Boundary-Value Physicist**: Tests `dt -> dt/4`, zero-variance analytical limits, and conservation laws before trusting stochastic runs.
+
+## Line-Level & Implementation Checks
+- **Independent parallel RNG streams**: Verify multiprocessing/vectorized workers use `SeedSequence.spawn(n_workers)` (or PCG/Philox jump-ahead) rather than `seed + worker_id` or shared global `np.random`.
+- **Step-loop invariant & termination guards**: Check discrete-time loops enforce `max_steps` / absorbing-state exit conditions and assert conservation invariants (`abs(total_after - total_before) < 1e-9`) at each tick.
+- **Zero-variance & boundary clamping**: Confirm `dt > 0` and probability/stock clamping never silently discards negative-balance violations without logging/raising.
+- **No mutable default state across trials**: Verify each Monte Carlo trial resets or deep-copies initial state so trial `i` cannot leak mutated arrays into trial `i + 1`.
+
+## Verification Commands
+- `pytest -q tests/sim/` — runs analytical-limit (`sigma=0`), conservation-law, and seed-replay bit-parity tests.
+- `ruff check .` / `mypy src/` — validates simulation code types and catches unused/shadowed loop variables.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-ops/goal-setting-and-quarterly-reviews
 pillar: health-and-lifestyle
 subdomain: personal-ops
 tags: [goals, quarterly-review, okrs, metrics, execution]
+file_types: []
 ---
 # Domain Playbook: Goal Setting & Quarterly Reviews
 
@@ -23,6 +24,12 @@ Run quantitative workload, lag-to-lead, and review-cadence checks:
 - **85%-Execution Threshold Check**: Rather than binary 100%-or-fail scoring, verify a weekly lead-score >= 80–85% reliably moves the lag indicator over 12 weeks.
 - **Week-6 Mid-Quarter Course-Correction Test**: Simulate hitting Week 6 at 40% of target due to an unexpected 2-week work crunch—does the review trigger an explicit scope trim/re-baseline, or does the user abandon the system out of shame?
 - **Zombie-Goal Purge Check**: Inspect last 2 quarters' carry-over goals; any goal deferred twice without starting must be either shrunk to a 2-week pilot or explicitly killed.
+
+## Line-Level & Implementation Checks
+- **WIP Count & Hour-Sum Cap**: Count active quarterly goals (`<= 3`) and sum their weekly required hours; flag plans adding `>10 h/week` without an explicit subtracted commitment.
+- **Controllable Lead-Metric Pairing**: Every lag goal line must pair with a Friday-controllable weekly input count (`N` sessions/outreaches/drafts); flag pure outcome wishes.
+- **10-Week Effective Sprint Math**: Verify 12-week milestone targets leave `2 weeks` of illness/travel slack rather than requiring `12/12` uninterrupted weeks.
+- **Kill/Pivot Gate Definition**: Confirm each goal states an explicit Week-6 review threshold for shrinking scope or killing zombie carry-overs.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

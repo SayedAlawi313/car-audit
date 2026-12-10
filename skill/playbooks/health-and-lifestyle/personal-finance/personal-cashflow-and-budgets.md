@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-finance/personal-cashflow-and-budgets
 pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [budget, cashflow, sinking-funds, expenses, liquidity]
+file_types: ["*.csv", "*.xlsx", "*budget*", "*cashflow*"]
 ---
 # Domain Playbook: Personal Cashflow & Budgets
 
@@ -23,6 +24,19 @@ Run quantitative solvency, timing, and stress tests across a 12-month horizon:
 - **Biweekly 2-Paycheck-Month Stress Test**: For biweekly earners, build the budget strictly on 2 paychecks/month (24/year), treating the 2 extra "3rd-paycheck" months as reserve/debt acceleration rather than baseline survival.
 - **Week-1 vs. Week-3 Cashflow Crunch**: Trace day-by-day checking balance when rent/mortgage hits on the 1st while paycheck 1 arrives on the 5th—verify a >= 1-month checking buffer or shifted due dates prevent overdrafts.
 - **20% Income-Drop Simulation**: Reduce net income 20% and identify exact discretionary/subscription cuts needed within 48 hours without touching high-interest credit cards.
+
+## Line-Level & Implementation Checks
+- **Net-Income Basis Verification**: Confirm top-line income rows reflect actual bank-deposited net pay (after tax, health, 401k)—never gross salary.
+- **Outflow-to-Income Reconciliation**: Sum `Fixed_Bills + Sinking_Funds + Variable_Spend + Automated_Savings`; verify it equals `Monthly_Net_Income` within `±$1` (zero unallocated phantom surplus).
+- **Sinking-Fund Amortization Math**: Verify every annual/semi-annual expense row is divided by `12` (or `6`) and included in monthly outflows.
+- **Due-Date vs. Payday Ordering**: Check day-of-month (`1..31`) on fixed auto-debits against paycheck deposit dates and checking float; flag any running balance `<$500` mid-month.
+
+## Verification Commands
+```bash
+# Check budget/cashflow CSVs for formula errors, missing amounts, or unbalanced totals
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *budget* *cashflow* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*budget*.csv')+glob.glob('*cashflow*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

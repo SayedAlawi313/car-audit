@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/performance-reviews-and-leveling
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [performance-reviews, leveling, calibration, promotions, compensation]
+file_types: ["*.md", "*.csv", "*.xlsx", "*leveling*", "*rubric*", "*calibration*", "*promo*", "*pip*"]
 ---
 # Domain Playbook: Performance Reviews & Leveling
 
@@ -42,6 +43,23 @@ tags: [performance-reviews, leveling, calibration, promotions, compensation]
 - **Overlooked Glue-Work Contributor**: Keeps builds green and mentors 6 juniors yet lacks a flashy launch bullet for promo packet.
 - **Title-Chasing IC**: Pushes for Staff/Principal title without demonstrating cross-team leverage or multiplicative impact.
 - **People Ops Calibration Chair**: Enforces evidence-backed level anchors, bias checks, and comp equity bands.
+
+## Line-Level & Implementation Checks
+- **Scope-Based Level Anchors**: Verify every level row (`L3`–`L7+`) defines concrete scope, ambiguity, and leverage criteria rather than years-of-tenure rules.
+- **Dual-Track IC vs. Management Parity**: Confirm senior IC levels (`Staff`, `Principal`) have equivalent comp bands and promo paths without requiring people-management duties.
+- **Evidence-Window & Artifact Coverage**: Check promo packets and review templates for dated artifacts spanning the full `6–12 month` cycle (preventing recency bias).
+- **Calibration Distribution & Cross-Team Parity**: Audit calibration sheets for rating skew (`> 20%` variance in "Exceeds" across peer orgs) and verify leave-proration rules are applied.
+- **PIP Measurability & Support Gates**: Check every PIP template for objective, verifiable `30–60 day` milestones, weekly check-in cadences, and HR/legal sign-off before issuance.
+- **Comp Compression & Band Alignment**: Verify new-hire offer bands against existing employee comp at the same level to flag `> 10%` compression anomalies.
+
+## Verification Commands
+```bash
+# Scan leveling rubrics, promo packets, and PIP templates for vague subjective language or TBDs
+rg -ni "TBD|TODO|executive presence|proactivity|culture fit|years of experience" *leveling* *rubric* *calibration* *promo* *pip* *.md 2>/dev/null || true
+
+# Check calibration/comp CSVs for missing level, rating, or proration fields
+python3 -c "import glob, csv; [print(f, i) for f in glob.glob('*calibration*.csv') + glob.glob('*leveling*.csv') for i, r in enumerate(csv.DictReader(open(f)), 2) if not r.get('level') or not r.get('rating')]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

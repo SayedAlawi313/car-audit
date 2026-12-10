@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/okrs-and-incentive-design
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [okrs, incentives, metrics, goodhart-law, alignment]
+file_types: ["*.csv", "*.xlsx", "*.md", "*okr*", "*kpi*", "*commission*", "*incentive*"]
 ---
 # Domain Playbook: OKRs & Incentive Design
 
@@ -44,6 +45,23 @@ tags: [okrs, incentives, metrics, goodhart-law, alignment]
 - **Sandbagging Team Lead**: Negotiates trivial KRs that guarantee 1.0 green status every quarter.
 - **Cross-Functional Victim (CS/Support)**: Inherits churn bombs from unchecked Sales/Marketing volume incentives.
 - **Data-Literal PM**: Measures exact dashboard baseline, counter-metrics, and data source before quarter kickoff.
+
+## Line-Level & Implementation Checks
+- **KR Weight Sum & Focus Cap**: Verify Objective/KR weights sum to `100%` (or `1.0`) per scope and each team carries `<= 3-5` Objectives with `<= 4` KRs each.
+- **Outcome vs. Binary Output Audit**: Check every KR line item for a baseline value, target value, unit, and measurement deadline (`X -> Y by Date`), flagging binary launch tasks ("Ship V2").
+- **Counter-Metric & Guardrail Pairing**: Verify every volume/speed KR or commission accelerator has an explicit paired quality/margin guardrail (e.g., `Demo-to-SQL %`, `Gross Margin Floor`, `Net Retention`).
+- **Owner Controllability & Attribution**: Confirm the assigned owner role directly controls the input levers for each KR and no two teams claim `100%` duplicate credit without holdout rules.
+- **Clawback & Fiscal Boundary Rules**: Check sales/bonus incentive tables for explicit collection/retention clawback windows (`90–180 days`), discount approval floors, and quarter-end pull-forward caps.
+- **Stretch vs. Committed Tagging**: Verify every KR explicitly declares `committed` (`100%` expected) vs. `aspirational` (`70%` target) and is decoupled from 1:1 punitive bonus cuts.
+
+## Verification Commands
+```bash
+# Verify OKR CSV weights sum to 100% (or 1.0) per team and check for missing baselines/targets
+python3 -c "import glob, csv, collections; [print(f, {k: round(sum(v), 4) for k, v in collections.defaultdict(list, ((r.get('team',''), float(r['weight'])) for r in csv.DictReader(open(f)) if r.get('weight'))).items()}) for f in glob.glob('*okr*.csv')]"
+
+# Scan OKR and incentive docs for ambiguous TBD baselines, missing data sources, or binary ship-only KRs
+rg -ni "TBD|TODO|ship |launch |placeholder" *okr* *kpi* *commission* *incentive* *.md *.csv 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

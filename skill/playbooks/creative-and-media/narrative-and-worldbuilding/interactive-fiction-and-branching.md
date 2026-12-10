@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/interactive-fiction-and-branc
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [interactive-fiction, branching, narrative-design, state-machine, agency]
+file_types: ["*.ink", "*.twee", "*.tw", "*.yarn", "*.json"]
 ---
 # Domain Playbook: Interactive Fiction and Branching
 
@@ -21,6 +22,26 @@ tags: [interactive-fiction, branching, narrative-design, state-machine, agency]
 3. **False-Choice Audit**: Sample 10 consecutive choice menus. Flag choices where 2+ options route directly to identical text with zero state variable mutation or tone callback.
 4. **Delayed Callback Verification**: For every major Act-1/Act-2 choice flagged as "remembered," verify at least 1 downstream scene explicitly reads that flag before credits roll.
 5. **First-3-Minute Onboarding Check**: Measure clicks/words before the player's first meaningful choice. Flag any opening exceeding 400 words of passive exposition before player input.
+
+## Line-Level & Implementation Checks
+- **Choice-Label vs. Outcome Alignment**: Check every choice string against its immediate target node's first 2 lines; flag tone whipsaws where a polite label triggers hostile dialogue.
+- **Variable Initialization & Bounds**: Verify every state variable (`VAR`, `<<set>>`, JSON key) has an explicit default value at startup and clamped min/max bounds on increments/decrements.
+- **Fallback `else` Branch Coverage**: Inspect every conditional text block (`{cond: ... | ...}`, `<<if>>...<<else>>`) to confirm a non-empty fallback exists so edge-case states never render blank lines or raw template syntax.
+- **Dead Knot / Broken Divert Audit**: Verify 100% of `-> target`, `[[Passage]]`, and `<<goto>>` targets exist, and every non-ending node has at least one valid outgoing choice or divert.
+- **Node Word-Count Ceiling**: Flag single passages/nodes exceeding 250-350 words without a break, choice, or interactive beat on mobile/VN viewports.
+
+## Verification Commands
+```bash
+# Compile & validate Ink scripts (flags broken diverts, unused knots, syntax errors)
+inklecate -c story.ink
+
+# Compile Twine/Twee3 stories and check for missing passages
+tweego -o /tmp/story-check.html src/
+
+# Validate JSON dialogue/state trees and check for unreferenced variable names
+jq empty dialogue/*.json
+rg -n '\{\{.*\}\}|<<set |VAR ' src/
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

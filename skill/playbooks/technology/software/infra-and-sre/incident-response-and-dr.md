@@ -3,6 +3,7 @@ id: technology/software/infra-and-sre/incident-response-and-dr
 pillar: technology
 subdomain: software
 tags: [incident-response, disaster-recovery, runbooks, failover, postmortem]
+file_types: ["*.md", "*runbook*", "*postmortem*", "*.sh", "*.tf"]
 ---
 # Domain Playbook: Incident Response & DR
 
@@ -45,6 +46,17 @@ tags: [incident-response, disaster-recovery, runbooks, failover, postmortem]
 - **2-Month-Old Runbook**: Points to renamed Kubernetes namespaces, expired tokens, and deprecated Terraform workspaces.
 - **Split-Brain Network Partition**: Cuts link between Primary and Standby for 90 seconds while both think the other is dead.
 - **Quota-Capped Standby Region**: Boots 5 test pods fine, then hits AWS/GCP vCPU limit at 25% of production traffic.
+
+## Line-Level & Implementation Checks
+- **Safe shell defaults & dry-run flags**: Verify DR/failover scripts start with `set -euo pipefail`, quote all `$VAR` expansions, and require explicit `--confirm` / `--target` flags before destructive promotion or fencing.
+- **Runbook command & variable parity**: Check every copy-pasteable command in runbooks for placeholder variables (`<CLUSTER>`, `<REGION>`), current CLI flags, and an explicit rollback/verification query.
+- **DNS TTL & fencing order**: Confirm Terraform/DNS DR configs set low failover TTL (`<= 60s`) and failover scripts fence/demote the old primary *before* promoting the standby.
+- **Break-glass independence**: Verify DR runbooks and break-glass IAM configs do not depend on the primary SSO/IdP or primary region's CI runner to execute.
+
+## Verification Commands
+- `shellcheck dr-scripts/*.sh` — validates failover/recovery shell scripts for quoting and error handling.
+- `terraform validate` — checks DR region IaC modules, quota variables, and DNS/RDS failover blocks.
+- `npx markdownlint-cli2 "runbooks/**/*.md"` — verifies runbook markdown structure and code-block formatting.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

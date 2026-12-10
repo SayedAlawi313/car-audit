@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/due-diligence-and-fact-che
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [due-diligence, fact-checking, verification, provenance, risk-audit]
+file_types: ["*.md", "*.csv", "*.xlsx", "*.pdf"]
 ---
 # Domain Playbook: Due Diligence and Fact-Checking
 *Covers: Vendor/investment/partner due diligence briefs, investigative fact-checking, claim-verification dossiers, and reputational/operational risk checks.*
@@ -42,6 +43,18 @@ tags: [due-diligence, fact-checking, verification, provenance, risk-audit]
 - **Deal Sponsor Under Time Pressure**: Tempted to waive missing diligence items to hit a Friday closing deadline; needs explicit risk sign-off list.
 - **Compliance / Legal Reviewer**: Checks defamation safety, factual precision, date scoping, and distinction between verified fact and allegation.
 - **Post-Mortem Reader 1 Year Later**: Audits exactly what was verified vs. skipped before signing the deal.
+
+## Line-Level & Implementation Checks
+- **Claim-to-Primary-Source Mapping**: Every row in the Material Claim Ledger must specify a primary record (filing, registry ID, raw dataset, live demo log) and status (`Verified Primary / Corroborated Secondary / Unverified Assertion / Contradicted`)—never leave status blank or cite only a pitch deck.
+- **Denominator & Definition Matching**: Check every headline metric (`99.9% uptime`, `120% NRR`, `50k MAU`, `ARR`) for an inline definition of numerator, denominator, exclusions, and measurement window.
+- **Certificate & License Validity Dates**: Inspect SOC2/ISO/regulatory credential lines for exact issue date, expiration date, and covered entity/scope (catching expired certs or wrong subsidiary names).
+- **Circular Citation Detection**: Flag any claim whose cited URL points back to the subject's own blog, press release, or marketing site rather than an independent third-party or registry source.
+- **Open-Item vs. Cleared Distinction**: Verify unverified items are explicitly listed under `Open / Unverified Blockers` rather than omitted or phrased as `"no issues found"`.
+
+## Verification Commands
+- `lychee --no-progress *.md` — validates every registry, filing, and external evidence URL in the diligence dossier.
+- `rg -n "Unverified|TBD|Pending|pitch deck|press release" *.md *.csv` — surfaces unverified assertions and weak secondary citations before sign-off.
+- `python3 -c "import csv; r=list(csv.DictReader(open('claims.csv'))); print('Unverified:', sum(1 for x in r if x.get('status')!='Verified Primary'), '/', len(r))"` — quantifies primary-source verification coverage across the claim ledger.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

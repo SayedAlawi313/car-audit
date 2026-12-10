@@ -3,6 +3,7 @@ id: technology/software/data/data-pipelines-and-etl
 pillar: technology
 subdomain: software
 tags: [etl, data-pipelines, airflow, dbt, data-quality]
+file_types: ["*.py", "*.sql", "*.scala", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: Data Pipelines & ETL
 
@@ -45,6 +46,16 @@ tags: [etl, data-pipelines, airflow, dbt, data-quality]
 - **48-Hour Offline Partner**: Uploads Friday's transactions on Sunday night after Saturday's daily rollup already closed.
 - **0-Byte Upstream Feed**: Returns HTTP `200 OK` with headers only during a vendor maintenance window.
 - **Dirty String Column**: Injects `"unknown"` and UTF-8 BOM characters into a numeric `amount_cents` CSV field.
+
+## Line-Level & Implementation Checks
+- **Logical-date parameterization**: Verify SQL/Python ETL tasks filter on `{{ ds }}` / `logical_date` (with lookback window) rather than `NOW()` / `CURRENT_DATE()`, ensuring deterministic backfills.
+- **Idempotent `MERGE` / partition overwrite**: Confirm target writes use `MERGE INTO` / `INSERT OVERWRITE` or `DELETE + INSERT` inside one transaction rather than bare `INSERT INTO`.
+- **Staging gate before swap**: Check pipelines validate non-zero row count, primary-key uniqueness, and schema match on a staging table *before* swapping or truncating production tables.
+- **Explicit column lists & safe casting**: Flag `SELECT *` into typed targets and unmonitored `TRY_CAST` that silently turns malformed numbers into `NULL` without dead-lettering.
+
+## Verification Commands
+- `sqlfluff lint models/ pipelines/` — validates SQL syntax, explicit column selection, and dialect hygiene.
+- `dbt test` / `pytest -q tests/etl/` — runs uniqueness, non-null, idempotent-rerun, and schema-drift tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

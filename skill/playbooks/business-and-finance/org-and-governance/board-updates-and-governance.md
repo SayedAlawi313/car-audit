@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/board-updates-and-governance
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [board-updates, governance, investor-relations, reporting, fiduciary]
+file_types: ["*.pptx", "*.pdf", "*.md", "*.xlsx", "*board*", "*investor*", "*consent*"]
 ---
 # Domain Playbook: Board Updates & Governance
 
@@ -41,6 +42,23 @@ tags: [board-updates, governance, investor-relations, reporting, fiduciary]
 - **Time-Pressed Independent Director**: Refuses to attend 2-hour slide-reading monologues; demands 72h pre-read and 2 concrete decision prompts.
 - **Defensive Founder**: Tempted to reframe missed bookings as "expanded pilot pipeline" instead of diagnosing root bottleneck.
 - **Corporate Secretary / Counsel**: Audits signed board minutes, 409A option approvals, and protective-provision consents.
+
+## Line-Level & Implementation Checks
+- **Headline Cash & Variance Reconciliation**: Verify Cash, Net Burn, Runway Months, and Net New ARR on Slide 1–2 match the latest closed financial model/ledger within rounding tolerance (`<= 1%`) and show Plan vs. Actual variance.
+- **KPI Definition & Denominator Lock**: Check every metric footnote (`ARR`, `GRR`, `NRR`, `CAC`, `Burn Multiple`) against prior-quarter definitions; flag any unannounced denominator or cohort-window change.
+- **Pre-Read Timestamp & Decision Prompts**: Confirm pre-read distribution timestamp is `>= 48h` before meeting start and each agenda block states a concrete decision prompt or named "ask" (not passive status).
+- **Consent & Option Grant Tie-Out**: Verify every pending offer equity grant, 409A strike price, SAFE, or executive comp change has a dated board resolution / written consent matching the cap table.
+- **Protective Provision & Quorum Check**: Audit financing, debt, M&A, or budget items against charter/IRA protective-provision thresholds (preferred majority/supermajority) and quorum requirements.
+- **Observer Redaction Boundary**: Confirm executive-session items (HR/PIP, M&A term sheets, legal disputes) are separated into a voting-director-only appendix when board observers are present.
+
+## Verification Commands
+```bash
+# Scan board memos, decks, and consent drafts for unfinished placeholders or unverified figures
+rg -n "TODO|TBD|FIXME|\[insert|placeholder|XX%" *board* *investor* *consent* *.md 2>/dev/null || true
+
+# Check markdown links in board/governance docs for broken relative references
+python3 -c "import glob, re, os; [print(f, m) for f in glob.glob('*.md') for m in re.findall(r'\]\(([^)#]+)\)', open(f).read()) if '://' not in m and not os.path.exists(os.path.join(os.path.dirname(f) or '.', m))]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

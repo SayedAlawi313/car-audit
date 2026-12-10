@@ -3,6 +3,7 @@ id: creative-and-media/audio-and-video/sound-design-and-mixing-workflows
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [audio-mixing, sound-design, mastering, loudness, stems]
+file_types: ["*.wav", "*.mp3", "*.flac", "*.aiff", "*.als", "*.rpp"]
 ---
 # Domain Playbook: Sound Design and Mixing Workflows
 
@@ -46,6 +47,24 @@ tags: [audio-mixing, sound-design, mastering, loudness, stems]
 - **Sync / Trailer Editor**: Needs perfectly synced `Instrumental`, `No-Percussion`, and `Stems` printing exact bar-1 start.
 - **Smartphone Listener**: Hears 0% sub-bass below 120 Hz; relies on upper harmonics and mono clarity.
 - **Broadcast QC Inspector**: Automated fail for > `-2.0 dBTP` peaks, dialogue loudness violations, or phase inversion.
+
+## Line-Level & Implementation Checks
+- **Sample-Rate & Bit-Depth Consistency**: Verify all deliverables and stems share exact sample rate/bit depth (`48 kHz / 24-bit` video/game; `44.1` or `48 kHz / 24-bit` music) with zero accidental `44.1/48 kHz` mismatch.
+- **Integrated Loudness & True-Peak Ceiling**: Confirm rendered masters hit target spec (`-14 to -9 LUFS` music, `-14 LUFS` YouTube/social, `-24 LKFS / -23 LUFS` broadcast) with true peak `<= -1.0 dBTP` (`<= -2.0 dBTP` broadcast).
+- **Pre-Master Headroom & DC Offset**: Verify pre-master bounces peak between `-6.0` and `-3.0 dBFS` with zero clipped samples (`0` overs) and negligible DC offset.
+- **Mono Compatibility & Phase Correlation**: Check stereo mixes for phase correlation `>= +0.3` across chorus/drop sections and verify low-end (`< 120 Hz`) sums cleanly in mono.
+- **Stem Length & Tail Alignment**: Confirm every exported stem (`Drums`, `Bass`, `Music`, `Vocals`, `SFX`) has identical start-to-end sample duration (`bar 1` to final reverb tail) so stems align automatically on import.
+- **Silence-Tail & Asset Naming Hygiene**: For game/SFX packs, verify leading/trailing silence is trimmed (`<= 10 ms` head, clean fade-out tail) and filenames follow `Category_Asset_Var01.wav` without spaces.
+
+## Verification Commands
+```bash
+# Verify uniform sample rate, bit depth, channels, and exact duration across stems
+for f in *.wav *.flac *.aiff; do [ -f "$f" ] && ffprobe -v error -show_entries stream=sample_rate,bits_per_raw_sample,channels -show_entries format=duration -of csv=p=0 "$f"; done
+# Check integrated LUFS and true-peak (dBTP) compliance
+for f in *.wav *.mp3 *.flac; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done
+# Check pre-master peak headroom and DC offset
+for f in *.wav; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af astats=metadata=1:reset=1 -f null - 2>&1 | rg "(Peak level dB|DC offset|Flat factor)"; done
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

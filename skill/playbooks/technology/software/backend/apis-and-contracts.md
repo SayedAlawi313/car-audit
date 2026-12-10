@@ -3,6 +3,7 @@ id: technology/software/backend/apis-and-contracts
 pillar: technology
 subdomain: software
 tags: [rest-api, openapi, idempotency, versioning, webhooks]
+file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.rs", "*.yaml", "*.yml", "*.proto", "*.graphql"]
 ---
 # Domain Playbook: APIs & Contracts
 
@@ -46,6 +47,16 @@ tags: [rest-api, openapi, idempotency, versioning, webhooks]
 - **Stale N-2 SDK Consumer**: Sends legacy payload without new optional fields and crashes if response omits deprecated aliases or sends unexpected enum values.
 - **Hostile Fuzzing Caller**: Sends `100 MB` nested JSON, negative `limit=-1`, `NaN` floats, Unicode null bytes, and `10,000` GraphQL aliases.
 - **Slow Downstream Partner**: Holds TCP sockets open for `45s` before returning HTTP `200` with an HTML maintenance page instead of JSON.
+
+## Line-Level & Implementation Checks
+- **Silent parameter & field drops**: Verify request DTO/schema parsers do not silently ignore unknown fields or drop optional parameters (`PATCH` explicit `null` vs omitted `undefined`).
+- **64-bit integer & decimal serialization**: Check IDs > `2^53 - 1` and money amounts serialize as `string` or minor-unit `int64`, never IEEE-754 `float`/`number`.
+- **Timeout & connection pool bounds**: Confirm every outbound HTTP/gRPC client sets explicit connect (`<= 2s`) and read (`<= 5s`) timeouts and closes response bodies (`defer resp.Body.Close()` / `using`).
+- **Idempotency key scoping**: Verify idempotency middleware keys on `(tenant_id, method, path, idempotency_key)` and compares request payload hash before returning cached `200`/`201`.
+
+## Verification Commands
+- `npx tsc --noEmit` / `mypy src/` / `go test ./...` — verifies API handler types, schema contracts, and idempotency/timeout unit tests.
+- `oasdiff breaking openapi/base.yaml openapi/head.yaml` (or `buf breaking`) — detects backward-incompatible API schema changes.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

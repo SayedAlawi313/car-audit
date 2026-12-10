@@ -3,6 +3,7 @@ id: technology/data-and-science/ab-testing-and-experimentation
 pillar: technology
 subdomain: data-and-science
 tags: [ab-testing, experimentation, statistics, causal-inference, metrics]
+file_types: ["*.py", "*.r", "*.R", "*.sql", "*.ipynb"]
 ---
 # Domain Playbook: A/B Testing and Experimentation
 
@@ -43,6 +44,17 @@ tags: [ab-testing, experimentation, statistics, causal-inference, metrics]
 - **SRM Sleuth**: Refuses to read lift numbers until chi-square split ratio passes `p >= 0.001`.
 - **Unit-Mismatch Analyst**: Feeds raw event rows into a naive proportions test instead of aggregating to the randomization unit.
 - **Network-Spillover Skeptic**: Tests whether treatment wins solely by cannibalizing shared inventory from control.
+
+## Line-Level & Implementation Checks
+- **Deterministic assignment hashing**: Verify bucketing uses a salted cryptographic/Murmur hash (`hash(experiment_salt + entity_id) % 10000`) rather than `random.random()` or `user_id % 2` (which correlates across experiments).
+- **Randomization-unit aggregation**: Check SQL/Python analysis queries aggregate metrics to `GROUP BY randomization_unit, variant` before computing t-tests/CIs, never passing raw click/order rows directly into `ttest_ind`.
+- **Zero-denominator & null guards**: Verify ratio metrics wrap denominators with `NULLIF(denom, 0)` in SQL or explicit `denom > 0` masks in NumPy/Pandas.
+- **SRM gate before lift calculation**: Confirm analysis scripts run `chisquare(observed, expected)` and abort or flag `p < 0.001` before printing treatment lift.
+
+## Verification Commands
+- `pytest -q tests/experiments/` — runs bucketing determinism, SRM, and cluster-SE unit tests.
+- `sqlfluff lint models/experiments/` — validates SQL aggregation and `NULLIF` hygiene.
+- `ruff check .` — checks Python experiment analysis scripts for lint/type issues.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

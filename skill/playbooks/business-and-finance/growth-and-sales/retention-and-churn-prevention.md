@@ -3,6 +3,7 @@ id: business-and-finance/growth-and-sales/retention-and-churn-prevention
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [retention, churn, nrr, cohorts, customer-success]
+file_types: ["*.csv", "*.xlsx", "*.sql", "*.tsx", "*.md", "*churn*", "*retention*"]
 ---
 # Domain Playbook: Retention & Churn Prevention
 
@@ -43,6 +44,23 @@ tags: [retention, churn, nrr, cohorts, customer-success]
 - **Coupon-Hunting Subscriber**: Clicks cancel quarterly expecting an automatic retention discount modal.
 - **Seasonal Operator**: Wants data preserved cheaply during off-season rather than permanent cancellation.
 - **Overloaded CSM**: Manages 180 accounts and only notices churn risks after cancellation tickets arrive.
+
+## Line-Level & Implementation Checks
+- **GRR vs. NRR Formula Integrity**: Check cohort spreadsheet/SQL definitions to confirm `GRR` caps at `100%` (excludes expansion) and `annual` vs. `monthly` plans are not blended into a single headline churn rate.
+- **Cancel-Flow Dark Pattern Check**: Inspect cancel UI components to verify online self-serve cancellation takes `<= 3` clicks without forced phone calls or hidden buttons.
+- **Save-Offer Cooldown Guard**: Check retention discount logic for per-account cooldown (`>= 12 months`) so repeat cancel-clicks cannot farm infinite 30–50% coupons.
+- **Dunning & Card-Updater Retries**: Verify billing webhook/config enables smart retry schedules (`>= 4` retries over 14–21 days) and pre-expiry email nudges for involuntary churn.
+- **Auto-Renew Notice Window**: Check renewal email templates and scheduler triggers fire `>= 30 days` before annual auto-renew opt-out deadlines.
+- **Health Score & Single-Thread Alert**: Verify SQL/telemetry health queries flag accounts with `< 40%` active seats, `>= 3` reopened tickets in 30 days, or only `1` active user.
+
+## Verification Commands
+```bash
+# Search billing/cancel-flow code and SQL for dunning retries, save-offer cooldowns, and GRR/NRR formulas
+rg -n "GRR|NRR|cancel|dunning|cooldown|auto_renew|TBD|TODO" --glob "*.{sql,tsx,md,csv}" .
+
+# Verify cohort retention CSV has no Month-N values > 100% for GRR or missing cohort_month keys
+python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r for r in rows if float(r.get('grr_pct',0)) > 100]; print('Invalid GRR > 100%:', len(bad))" cohorts.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

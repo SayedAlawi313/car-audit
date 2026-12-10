@@ -3,6 +3,7 @@ id: technology/hardware-and-robotics/bom-and-dfm-manufacturing
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [bom, dfm, dfa, manufacturing, supply-chain]
+file_types: ["*.csv", "*.xlsx", "*bom*", "*.gerber", "*.gbr", "*.step", "*.stp"]
 ---
 # Domain Playbook: BOM and DFM Manufacturing
 
@@ -43,6 +44,16 @@ tags: [bom, dfm, dfa, manufacturing, supply-chain]
 - **Supply-Chain Shortage Auditor**: Checks distributor stock across >= 2 suppliers for every active component before releasing Gerbers.
 - **Factory Test Engineer**: Refuses any board lacking 1.0mm+ pogo test pads for power rails, reset, SWD/JTAG, and UART logs.
 - **Assembly Line Operator**: Catches rotated connectors, unkeyed harnesses that plug in backwards, and hidden screws blocked by tall parts.
+
+## Line-Level & Implementation Checks
+- **BOM required-column completeness**: Verify every CSV/XLSX BOM row includes `Designator`, `Quantity`, `MPN`, `Manufacturer`, `Package`, `Value/Rating`, and `RoHS` without blank cells or ambiguous `"10uF"` strings lacking voltage/dielectric.
+- **Quantity-to-designator count parity**: Check `len(designators.split(",")) == int(quantity)` on every BOM line so Pick-and-Place population counts match schematic quantities.
+- **Keepout & fiducial presence**: Inspect Gerber/fabrication layers for global + local fine-pitch fiducials, >= 2mm MLCC clearance from V-score/mouse-bite edges, and non-overlapping silkscreen polarity marks.
+- **Alternate-part footprint parity**: Confirm every Approved Manufacturer List (AML) alternate shares identical pinout, pad geometry, and height/thermal envelope.
+
+## Verification Commands
+- `python3 -c "import csv; r=list(csv.DictReader(open('bom.csv'))); assert all(row.get('MPN') and row.get('Quantity') for row in r)"` — validates BOM column completeness.
+- `kicad-cli pcb drc --exit-code-violations board.kicad_pcb` — runs automated PCB Design Rule Check for clearances, annular rings, and silkscreen-over-pad violations.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

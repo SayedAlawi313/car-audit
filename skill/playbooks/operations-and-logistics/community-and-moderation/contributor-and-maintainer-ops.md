@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/contributor-and-maintainer
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [open-source, maintainers, contributors, triage, governance]
+file_types: ["CONTRIBUTING.md", "CODEOWNERS", "SECURITY.md", "*.yml", "*.yaml", "*.md"]
 ---
 # Domain Playbook: Contributor and Maintainer Ops
 
@@ -46,6 +47,23 @@ tags: [open-source, maintainers, contributors, triage, governance]
 - **Malicious / Opportunistic Fork Submitter:** Probes CI workflows for leaked secrets or submits disguised backdoor dependencies.
 - **Enterprise Adopter Contributor:** Needs clear Apache/MIT/CLA terms, predictable release cadence, and CVE disclosure channel (`SECURITY.md`).
 - **Incoming Co-Maintainer:** Steps in to share release duty; tests automated CI release pipelines, `CODEOWNERS`, and emeritus offboarding hygiene.
+
+## Line-Level & Implementation Checks
+- **Untrusted Fork CI Safety:** Inspect `.github/workflows/*.yml` to verify fork PRs do *not* run `pull_request_target` with `actions/checkout` on PR head ref and secret access.
+- **CODEOWNERS Bus Factor >= 2:** Check every critical path in `CODEOWNERS` has `>= 2` active maintainers or a team handle (no single-person SPOF).
+- **Reproducible Local Test Command:** Verify `CONTRIBUTING.md` lists exact local setup/test commands that succeed without paid API keys or internal-only secrets.
+- **PR Scope & Test Checklist:** Confirm `.github/pull_request_template.md` requires a linked issue/RFC for `> 200 LOC` changes and a "How Tested" verification step.
+- **Private Security Disclosure:** Check `SECURITY.md` for a non-public vulnerability reporting address/advisory link and explicit acknowledgment SLA (e.g., `<= 72h`).
+- **CI OIDC Trusted Publishing:** Verify package release workflows use OIDC/trusted publishing rather than a single maintainer's personal npm/PyPI token.
+
+## Verification Commands
+```bash
+# Detect dangerous pull_request_target triggers in GitHub Actions workflows
+rg -n "pull_request_target" .github/workflows/
+
+# Check CODEOWNERS for single-owner paths (bus factor = 1)
+awk '!/^#/ && NF>0 && NF<3 {print NR ": single owner -> " $0}' CODEOWNERS
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: technology/software/backend/bots-and-automation
 pillar: technology
 subdomain: software
 tags: [bots, webhooks, cron, rate-limiting, automation]
+file_types: ["*.py", "*.ts", "*.js", "*.sh", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: Bots & Automation
 
@@ -45,6 +46,16 @@ tags: [bots, webhooks, cron, rate-limiting, automation]
 - **3.1-Second Webhook Platform**: Drops the connection at `3,000ms` and immediately retries the exact webhook payload 3 times.
 - **Midnight DST Cron**: Fires twice at 01:30 AM or skips a daily billing summary during daylight saving shift.
 - **Runaway Cleanup Rule**: A malformed date filter matches `12,000` active issues instead of `12` stale ones.
+
+## Line-Level & Implementation Checks
+- **Raw-body HMAC verification**: Check webhook signature validators hash the raw unparsed request bytes (`req.rawBody` / `await request.arrayBuffer()`) with `timingSafeEqual`, never `JSON.stringify(req.body)`.
+- **Self-echo & loop guard**: Verify event handlers check `event.sender.id === BOT_ID` or `event.subtype === "bot_message"` at the very top of the handler before any DB/LLM/API call.
+- **Subprocess & HTTP safety in Python/shell bots**: Check `subprocess.run(..., shell=False, check=True, timeout=...)` (never `shell=True` with interpolated inputs) and `requests`/`httpx` calls set explicit `timeout=`.
+- **Distributed lock & mutation cap**: Confirm cron/worker loops acquire a TTL-bounded lock and enforce `actions_count <= MAX_ACTIONS_PER_RUN` before committing batch mutations.
+
+## Verification Commands
+- `pytest -q tests/bots/` / `npm test` — runs self-echo suppression, HMAC raw-body, and rate-limit backoff tests.
+- `shellcheck scripts/*.sh` / `ruff check .` — catches unquoted shell variables, `shell=True` hazards, and Python lint errors.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

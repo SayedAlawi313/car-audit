@@ -3,6 +3,7 @@ id: operations-and-logistics/workflows-and-processes/customer-support-and-escala
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [support, triage, escalation, sla, ticketing]
+file_types: ["*.md", "*.yaml", "*.yml", "*.json", "*support*", "*escalation*", "*sla*", "*triage*"]
 ---
 # Domain Playbook: Customer Support and Escalation
 
@@ -46,6 +47,24 @@ tags: [support, triage, escalation, sla, ticketing]
 - **Impatient On-Call Engineer:** Rejects any escalation missing tenant ID, timestamp, and payload; tests mandatory escalation packet fields.
 - **Social Engineer:** Requests account email change claiming lost phone; tests identity verification gates.
 - **Angry Repeat-Ticket User:** Replied 4 times on a split thread; tests duplicate-thread merging and SLA clock fairness.
+
+## Line-Level & Implementation Checks
+- **Severity Anchor Precision**: Verify P1–P4 definitions specify objective impact criteria (affected tenant count, data loss, checkout/auth down) with explicit first-response and update-cadence SLAs in minutes/hours.
+- **Tier-1-to-Engineering Packet Validation**: Confirm escalation templates enforce required fields (`tenant_id`, `timestamp_utc`, `repro_steps`, `expected_vs_actual`) and preserve single-owner customer-comms accountability.
+- **SLA Clock Pause & 24/7 Coverage**: Audit SLA rule configs for `waiting_on_customer` pause/resume states, breach-warning thresholds (`50%`, `80%`), and P1 24/7 holiday/weekend routing.
+- **Refund & PII Verification Gate**: Check refund/credit authority tables for per-role dollar caps and mandatory identity verification (2FA/last-4/registered email) before PII disclosure or account-email/MFA changes.
+- **Legal / Regulatory Keyword Routing**: Verify macros and triage rules auto-route keywords (`chargeback`, `GDPR`, `subpoena`, `counsel`) to Legal/Trust instead of standard Tier-1 troubleshooting.
+- **Auto-Close Grace Window**: Confirm automated deflection or pending-reply rules enforce `>= 72h` grace window and never mark tickets `solved` on first agent reply without confirmation.
+
+## Verification Commands
+```bash
+# Scan support triage, escalation, and SLA configs for missing thresholds or TBD/TODOs
+rg -ni "TBD|TODO|FIXME|placeholder|unlimited" *support* *escalation* *sla* *triage* *.md *.yaml *.yml *.json 2>/dev/null || true
+
+# Validate JSON/YAML support routing or SLA config syntax
+python3 -c "import glob, json; [json.load(open(f)) for f in glob.glob('*support*.json') + glob.glob('*escalation*.json') + glob.glob('*sla*.json')]"
+python3 -c "import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob('*support*.y*ml') + glob.glob('*escalation*.y*ml') + glob.glob('*sla*.y*ml')]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

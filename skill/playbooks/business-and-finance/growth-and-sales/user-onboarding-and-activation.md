@@ -3,6 +3,7 @@ id: business-and-finance/growth-and-sales/user-onboarding-and-activation
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [onboarding, activation, ttfv, funnel, product-led-growth]
+file_types: ["*.tsx", "*.jsx", "*.html", "*.json", "*.md", "*onboarding*", "*signup*"]
 ---
 # Domain Playbook: User Onboarding & Activation
 
@@ -44,6 +45,23 @@ tags: [onboarding, activation, ttfv, funnel, product-led-growth]
 - **Non-Admin Champion**: Wants to test the workflow before asking IT/Security for OAuth approval.
 - **Invited Collaborator**: Clicks a Slack/email link expecting to jump directly to the shared item, not a generic wizard.
 - **High-Touch Enterprise Admin**: Needs bulk CSV/SCIM provisioning and clear progress milestones across 50 seats.
+
+## Line-Level & Implementation Checks
+- **Pre-Value Field & Gate Count**: Count mandatory `<input>` fields and blocking modals between signup click and first core workflow action; flag if `> 5` required fields or credit card is gated before workspace preview.
+- **Empty-State Seed Data**: Verify first-run dashboard components render realistic sample/template data rather than an empty `"0 items"` blank canvas.
+- **Invite-Link & Domain-Merge Flow**: Check invite acceptance routes for handling users already signed in under a different email or unverified SSO domain without creating orphan workspaces.
+- **Trial Clock Start Trigger**: Inspect trial expiration logic to confirm the clock starts on workspace activation/first meaningful event (or supports grace extensions), not raw email registration.
+- **Deterministic Step Telemetry**: Verify every onboarding step emits `user_id`, `workspace_id`, and `step_name` events with consistent naming across client and server.
+- **Timezone & Locale Defaults**: Check onboarding schedule/digest defaults use browser/IP-detected timezone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) rather than hardcoded `America/New_York`.
+
+## Verification Commands
+```bash
+# Scan onboarding UI and config for hardcoded timezones, blocking credit-card gates, or TODOs
+rg -n "America/New_York|credit_card|requirePayment|TBD|TODO" --glob "*.{tsx,jsx,html,json,md}" .
+
+# Verify onboarding telemetry event schema consistency across frontend components
+rg -n "track\(|analytics\.track|onboarding_step" --glob "*.{tsx,jsx,ts,js}" .
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

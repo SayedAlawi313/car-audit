@@ -3,6 +3,7 @@ id: technology/software/frontend/forms-and-checkout-flows
 pillar: technology
 subdomain: software
 tags: [forms, checkout, payments, validation, idempotency]
+file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.vue", "*.svelte"]
 ---
 # Domain Playbook: Forms & Checkout Flows
 
@@ -45,6 +46,16 @@ tags: [forms, checkout, payments, validation, idempotency]
 - **DevTools Price Tamperer**: Edits `total: 100` and applies `quantity: -5` in the checkout request body.
 - **Tab-Closing 3DS Buyer**: Completes bank 2FA on mobile and closes Safari before the redirect finishes.
 - **International Customer**: Uses `name+tag@example.com`, apostrophe surname `D'Angelo`, alphanumeric postcode `SW1A 1AA`, and JPY currency.
+
+## Line-Level & Implementation Checks
+- **Submit lock & idempotency key**: Verify form submit handlers set `isSubmitting` synchronously (ref or state before `await`), disable the submit button, and send a stable `idempotency_key` generated per checkout attempt.
+- **Zero client-trusted price/discount**: Check checkout payload builders and API routes never send or trust `total`, `unitPrice`, or `discountAmount` from client state; compute totals server-side from catalog IDs + integer `quantity >= 1`.
+- **Minor-unit currency exponents**: Verify currency formatters and PSP amount converters use an explicit exponent map (`JPY: 0`, `USD: 2`, `KWD: 3`) rather than hardcoding `* 100`.
+- **Form state preservation on `422`**: Confirm validation error handlers map field errors back to inputs without resetting user-entered values or disabling paste (`onPaste={(e) => e.preventDefault()}`).
+
+## Verification Commands
+- `npx tsc --noEmit` — verifies checkout form schemas, currency minor-unit types, and API payload contracts.
+- `npm test` / `npx playwright test tests/checkout/` — tests double-submit lock, price-tamper rejection, and 3DS webhook settlement.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

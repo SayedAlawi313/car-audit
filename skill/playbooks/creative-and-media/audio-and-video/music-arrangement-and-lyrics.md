@@ -3,6 +3,7 @@ id: creative-and-media/audio-and-video/music-arrangement-and-lyrics
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [music, songwriting, arrangement, lyrics, composition]
+file_types: ["*.md", "*.txt", "*.als", "*.rpp", "*.mid", "*.wav"]
 ---
 # Domain Playbook: Music Arrangement and Lyrics
 
@@ -42,6 +43,24 @@ tags: [music, songwriting, arrangement, lyrics, composition]
 - **Lead Vocalist**: Flags awkward vowel shapes on high notes, tongue-twisters, and missing breath gaps.
 - **Mix Engineer**: Hunts for arrangement crowding where 6 instruments fight the exact same octave.
 - **A&R / Music Supervisor**: Evaluates chorus memorability, lyrical specificity, and sync editability.
+
+## Line-Level & Implementation Checks
+- **Header Metadata Completeness**: Verify lyric/arrangement sheets specify `BPM`, `Key/Scale`, `Time Signature`, and `Target Duration` at the top with no `TBD` fields.
+- **Chorus Arrival Time Math**: Compute `Bars_Before_Chorus * Beats_Per_Bar * 60 / BPM` from the section map; flag pop/streaming arrangements where Chorus 1 lands after `60s` (`0:60`) unintentionally.
+- **Section Bar-Count & Mutation Cadence**: Verify every section (`Intro`, `Verse`, `Pre-Chorus`, `Chorus`, `Bridge`, `Outro`) has explicit bar counts (typically multiples of `4` or `8`) and an arrangement change noted every `4-8 bars`.
+- **Lyric Syllable & Breath-Window Check**: Scan verse/chorus lines for extreme syllable density (`> 14 syllables/bar` in standard pop/rock) or missing breath rests (`>= 0.5-1.0 beat`) between consecutive dense phrases.
+- **Prosody & Stress-Alignment Annotation**: Check that stressed syllables in key hook lines align with strong beats (`1` and `3`) rather than forcing articles/prepositions (`"the"`, `"of"`, `"in"`) onto downbeats.
+- **Alt-Mix & Cutdown Spec**: Confirm arrangement notes or bounce list include `Full`, `Instrumental`, `TV/Backing`, and bar-aligned stinger ending markers.
+
+## Verification Commands
+```bash
+# Scan lyric and arrangement sheets for missing BPM/Key metadata or TBD markers
+rg -n "(BPM|Key|Time Signature|TBD|TODO|\[ \])" *.md *.txt
+# Compute chorus arrival time in seconds from BPM, beats-per-bar, and pre-chorus bars
+python3 -c "bpm, beats, bars = 120, 4, 24; print(f'Chorus 1 at {bars*beats*60/bpm:.1f}s')"
+# Verify demo/alt-mix WAV bounce durations and sample rates
+for f in *.wav; do [ -f "$f" ] && ffprobe -v error -show_entries stream=sample_rate,channels -show_entries format=duration -of csv=p=0 "$f"; done
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

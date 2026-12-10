@@ -3,6 +3,7 @@ id: technology/games-and-interactive/ttrpg-campaigns-and-liveops
 pillar: technology
 subdomain: games-and-interactive
 tags: [ttrpg, campaigns, liveops, encounter-balance, session-design]
+file_types: []
 ---
 # Domain Playbook: TTRPG Campaigns and LiveOps
 
@@ -43,6 +44,12 @@ tags: [ttrpg, campaigns, liveops, encounter-balance, session-design]
 - **5-Turn Alpha-Strike Party**: Dumps every daily cooldown on round 1 to expose solo-boss action economy collapse.
 - **Creative Rule-Bender**: Uses utility spells (`Fly`, `Teleport`, `Speak with Dead`) to bypass linear dungeon walls.
 - **Biweekly Busy Adult**: Misses every third session and needs a 3-minute recap + graceful drop-in hook without losing loot/XP parity.
+
+## Line-Level & Implementation Checks
+- **Three-Clue Rule per bottleneck**: Check every critical investigation node in the scenario outline has >= 3 independent discovery paths, including at least one non-roll/fail-forward path.
+- **Action-economy ratio check**: Verify boss/solo encounters list legendary/lair actions or minions so `enemy_actions_per_round / party_actions_per_round >= 0.7`.
+- **Session-time budget sum**: Sum estimated minutes per planned scene + tactical encounter (`<= 60m` each) + 20m recap/break and verify total fits within session slot.
+- **Safety & quorum clauses**: Confirm Session Zero doc specifies Lines/Veils, X-card/pause trigger, and minimum player quorum (`>= N-1`) for running vs rescheduling.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

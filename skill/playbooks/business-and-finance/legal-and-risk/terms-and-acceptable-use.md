@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/terms-and-acceptable-use
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [terms-of-service, acceptable-use, liability, abuse, contract-clarity]
+file_types: ["*.md", "*.html", "*.pdf", "*.docx", "*.tsx", "*terms*", "*tos*", "*aup*"]
 ---
 # Domain Playbook: Terms & Acceptable Use
 
@@ -41,6 +42,23 @@ tags: [terms-of-service, acceptable-use, liability, abuse, contract-clarity]
 - **Enterprise Redline Counsel**: Checks precedence order between MSA, DPA, SLA, and clickwrap ToS before signing.
 - **Disputed Chargeback Customer**: Claims they never saw auto-renewal terms buried three clicks deep in a footer link.
 - **Qualified Legal Escalation Gate**: Flags consumer-protection waivers, indemnification language, and jurisdiction clauses for attorney review.
+
+## Line-Level & Implementation Checks
+- **Clickwrap Assent & Audit Log**: Inspect signup/checkout UI components to verify an unchecked-by-default explicit checkbox (`"I agree to the Terms of Service"`) logs `user_id`, `timestamp`, `ip_address`, and `tos_version`.
+- **MSA vs. Online ToS Precedence**: Check ToS order-of-precedence clause explicitly states that a mutually executed MSA/Order Form supersedes online clickwrap terms.
+- **Immediate Security Suspension Right**: Verify AUP/Suspension clauses allow immediate suspension without a 30-day cure period for active DDoS, phishing, crypto-mining, or credential-stuffing abuse.
+- **Liability Cap vs. Indemnity Carve-Out Alignment**: Check Limitation of Liability (`12 months fees paid`) against indemnity and confidentiality carve-outs for contradictory uncapped obligations.
+- **Material Change Notice Window**: Verify unilateral ToS/pricing amendment clauses require `>= 30 days` prior email notice and an opt-out/termination right before changes take effect.
+- **Auto-Renewal Disclosure Proximity**: Inspect checkout/billing UI and ToS for conspicuous auto-renewal cadence, amount, and cancellation deadline near the final payment CTA.
+
+## Verification Commands
+```bash
+# Check signup/checkout TSX/HTML components for active clickwrap checkbox and auto-renewal disclosure
+rg -n "Terms of Service|auto-renew|cancel anytime|defaultChecked|tos_version|TBD|TODO" --glob "*.{tsx,html,md}" .
+
+# Scan ToS/AUP markdown for contradictory governing law, liability cap, or cure-period clauses
+rg -ni "governing law|limitation of liability|12 months|30 days|immediate suspension|supersede" --glob "*.{md,txt}" .
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: operations-and-logistics/workflows-and-processes/meeting-cadences-and-async-
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [meetings, async, cadences, rfc, decisions]
+file_types: ["*.md", "*.csv", "*rfc*", "*decision*", "*agenda*", "*cadence*"]
 ---
 # Domain Playbook: Meeting Cadences and Async Ops
 
@@ -46,6 +47,23 @@ tags: [meetings, async, cadences, rfc, decisions]
 - **Over-Scheduled Team Lead:** Sits in 28 hours of calls/week; tests delegation, optional-attendee rules, and meeting-cost visibility.
 - **New Joiner (Month 1):** Needs to understand why a policy exists; tests whether decision logs record *rationale* and *rejected alternatives*.
 - **Fast-Moving Incident / Launch Owner:** Hits an urgent tie-breaker stalemate in an async thread; tests the escalation rule from async comment war to 15-minute live resolution.
+
+## Line-Level & Implementation Checks
+- **Meeting Mode & Pre-Read Gate**: Verify every recurring invite declares one mode (`Decision`, `Alignment/Unblock`, or `Retro`), requires pre-reads `>= 24h` ahead, and enforces `T-4h` auto-cancel if no agenda items exist.
+- **Async RFC Quorum & Escalation Trigger**: Check every async RFC template for explicit decider/approver list, comment deadline (`48h`), "silence = consent" scope, and `2-round / 48h` escalation to a 15-min live tie-breaker.
+- **Durable Decision Log Fields**: Confirm every decision record includes `date`, `DRI`, `decision`, `rationale`, `rejected_alternatives`, and `reversibility` (never left in ephemeral chat).
+- **Action-Item Owner & Due Date**: Audit meeting notes so every action item binds a single Role owner and ISO due date (flagging "we should..." statements).
+- **Timezone Equity & Backup Chair**: Verify recurring cross-region cadences rotate late-night slots or provide async parity, and list a backup chair + note-taker rotation.
+- **Maker-Time & Zombie Threshold**: Flag IC roles with `> 25%` weekly meeting load or recurring syncs with `>= 2` of the last 4 sessions producing zero decisions.
+
+## Verification Commands
+```bash
+# Scan RFCs, decision logs, and meeting agendas for unassigned actions or missing escalation triggers
+rg -ni "TBD|TODO|we should|someone should|unassigned" *rfc* *decision* *agenda* *cadence* *.md 2>/dev/null || true
+
+# Validate decision-log CSVs for missing dri, date, or rationale fields
+python3 -c "import glob, csv; [print(f, i) for f in glob.glob('*decision*.csv') for i, r in enumerate(csv.DictReader(open(f)), 2) if not all(r.get(k) for k in ('date', 'dri', 'decision', 'rationale'))]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

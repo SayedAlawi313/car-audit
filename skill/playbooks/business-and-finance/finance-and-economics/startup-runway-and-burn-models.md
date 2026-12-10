@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/startup-runway-and-burn-models
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [runway, burn-rate, cashflow, scenario-planning, hiring-plan]
+file_types: ["*.csv", "*.xlsx", "*runway*", "*burn*", "*cashflow*", "*financial*"]
 ---
 # Domain Playbook: Startup Runway & Burn Models
 
@@ -44,6 +45,34 @@ tags: [runway, burn-rate, cashflow, scenario-planning, hiring-plan]
 - **Optimistic CEO**: Assumes every planned enterprise deal closes on time and pays upfront Day 1.
 - **Board Audit Chair**: Demands `50%-miss` downside case and asks what costs get cut within 30 days if missed.
 - **Accounts Payable Lead**: Flags annual SaaS commits, state taxes, and accrued PTO liabilities missing from the spreadsheet.
+
+## Line-Level & Implementation Checks
+- **Ending Cash Continuity Formula**: Verify every month `t` computes `Ending_Cash[t] = Beginning_Cash[t] + Cash_Collections[t] - Cash_Outflows[t]` and `Beginning_Cash[t] == Ending_Cash[t-1]` with zero hardcoded jumps or broken link references.
+- **Starting Cash Excludes Restricted Funds**: Check Cell `Beginning_Cash[0]` reconciles to unrestricted bank balance minus security deposits, escrow, and debt-covenant minimum cash floor.
+- **Cash Collection Lag vs. Accrual Bookings**: Verify enterprise/Net-30/60/90 revenue rows shift cash inflow by `+1` to `+3` months relative to booking date rather than assuming `Cash_In[t] == GAAP_Revenue[t]`.
+- **Fully-Loaded Payroll & Ramp Timing**: Check every hire row applies `1.18x–1.28x` employer tax/benefits load in `Start_Month` while AE quota attainment lags by `Ramp_Months + Sales_Cycle_Months`.
+- **Annual Lump-Sum & Tax Outflows**: Confirm annual cloud commits, D&O/cyber insurance, Delaware franchise/corporate taxes, and annual bonuses appear in their exact cash-outflow month, not smoothed `1/12` if paid upfront.
+- **Red-Line Floor & Scenario Parity**: Verify `Base`, `50%-Miss`, and `Flat-Revenue` tabs share identical formula structure (differing only in driver inputs) and flag the first month where `Ending_Cash < Red_Line_Reserve`.
+
+## Verification Commands
+```bash
+# Audit runway/burn XLSX models for Excel formula errors (#REF!, #DIV/0!, #VALUE!, #NAME?)
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+
+# Scan CSV cashflow exports for formula errors, NaNs, or TBD placeholders
+rg -n "TBD|TODO|#REF!|#DIV/0!|#VALUE!|NaN" *.csv 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

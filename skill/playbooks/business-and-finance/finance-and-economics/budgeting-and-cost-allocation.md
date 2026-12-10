@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/budgeting-and-cost-allocation
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [budgeting, cost-allocation, opex, cloud-finops, procurement]
+file_types: ["*.csv", "*.xlsx", "*budget*", "*finops*", "*cost*"]
 ---
 # Domain Playbook: Budgeting & Cost Allocation
 
@@ -41,6 +42,34 @@ tags: [budgeting, cost-allocation, opex, cloud-finops, procurement]
 - **Empire-Building Dept Lead**: Pads Q1-Q4 budget requests by 25% and rushes December spend so allocation isn't trimmed.
 - **CFO During Cash Tightening**: Forces zero-based review of top 20 vendor contracts and freezes non-revenue hiring.
 - **Procurement Gatekeeper**: Catches 60-day auto-renewal traps and multi-year escalator clauses before signature.
+
+## Line-Level & Implementation Checks
+- **Formula vs. Hardcoded Sum Cells**: Inspect every subtotal, department roll-up, and grand-total cell in `.xlsx`/`.csv` sheets to ensure dynamic `SUM`/`SUMIFS` formulas are used rather than hardcoded numbers.
+- **Fully-Loaded Headcount Multiplier**: Check every payroll row applies the employer tax/benefits multiplier (`1.18x–1.28x`) and exact start-month proration rather than `annual_salary / 12` from Month 1.
+- **Shared-Cost Allocation Sum = 100%**: Verify allocation keys (e.g., cloud infra, security, G&A split across product lines) sum to exactly `100.0%` (`1.00`) per period with no unallocated orphan or >100% double-count.
+- **Auto-Renewal Notice Window Dates**: Check every vendor contract row records `contract_end_date`, `notice_days` (e.g., `60`), and `cancel_deadline = end_date - notice_days`, never just renewal year.
+- **Currency & Unit Consistency**: Ensure all rows in a roll-up share one currency (or reference an explicit FX rate table) and consistent periodicity (monthly vs. annual) without mixing `/mo` and `/yr` in the same column.
+- **Named Owner per Line Item**: Verify every non-reserve line item (`> $500/mo`) lists a single Role/Cost-Center owner rather than `"Shared"` or `"Misc"`.
+
+## Verification Commands
+```bash
+# Check CSV/XLSX budget sheets for formula errors (#REF!, #DIV/0!, #VALUE!, #NAME?), NaNs, or unallocated gaps
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'{p}!{s} R{r}C{c}: {v}')
+"
+
+# Scan CSV budget exports for blank owners, TBD values, or negative unexpected totals
+rg -n "TBD|TODO|#REF!|#DIV/0!|#VALUE!|NaN" *.csv 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

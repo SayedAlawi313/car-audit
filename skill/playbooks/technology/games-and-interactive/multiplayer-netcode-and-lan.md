@@ -3,6 +3,7 @@ id: technology/games-and-interactive/multiplayer-netcode-and-lan
 pillar: technology
 subdomain: games-and-interactive
 tags: [multiplayer, netcode, rollback, determinism, lan]
+file_types: ["*.cs", "*.cpp", "*.h", "*.rs", "*.go", "*.ts"]
 ---
 # Domain Playbook: Multiplayer Netcode and LAN
 
@@ -43,6 +44,16 @@ tags: [multiplayer, netcode, rollback, determinism, lan]
 - **Rage-Quitting Host**: Pulls Ethernet cable 10 seconds before losing to break listen-server migration and stat persistence.
 - **Cross-Platform Desync Tester**: Joins lockstep match from ARM64 Mac vs x64 Windows to break float/math determinism.
 - **Air-Gapped LAN Organizer**: Runs 16-player local tournament with zero WAN access and strict firewall rules.
+
+## Line-Level & Implementation Checks
+- **Fixed-timestep simulation isolation**: Verify physics/gameplay loops step with constant `FIXED_DT` inside an accumulator rather than variable `frame_dt`, and never mutate simulation state inside render callbacks.
+- **Sequence wraparound arithmetic**: Check 16-bit/32-bit packet sequence comparisons use modular wraparound math (`((s1 - s2) & 0xFFFF) < 0x8000`) rather than naive `s1 > s2`.
+- **Lag-compensation rewind cap**: Verify hit-validation rewind clamps `rewind_ms <= MAX_LAG_COMP_MS` (e.g. `200ms`) so high-ping clients cannot shoot players long after taking cover.
+- **Lockstep determinism hygiene**: In deterministic/rollback simulations, check for unsorted map iteration, platform-dependent `sin`/`cos`, or uninitialized frame-state fields.
+
+## Verification Commands
+- `cargo test` / `ctest --output-on-failure` / `go test ./...` — runs fixed-tick determinism, sequence-wraparound, and snapshot-resync tests.
+- `dotnet test` / `npx tsc --noEmit` — verifies netcode serialization and rollback frame-budget tests.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

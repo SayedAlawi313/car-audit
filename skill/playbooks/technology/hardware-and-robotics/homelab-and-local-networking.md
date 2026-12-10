@@ -3,6 +3,7 @@ id: technology/hardware-and-robotics/homelab-and-local-networking
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [homelab, networking, vlans, backups, ups]
+file_types: ["*.yml", "*.yaml", "docker-compose*.yml", "*.conf", "*.nix", "*.tf"]
 ---
 # Domain Playbook: Homelab and Local Networking
 
@@ -43,6 +44,17 @@ tags: [homelab, networking, vlans, backups, ups]
 - **IoT Lateral-Movement Attacker**: Scans internal management ports (`22, 443, 8006, 623`) from guest/smart-TV Wi-Fi.
 - **Drive-Failure Restorer**: Pulls a backup drive and runs an actual scratch restore to prove RPO/RTO targets.
 - **Trunk-Port Fat-Finger Admin**: Tests whether a bad switch VLAN edit has an out-of-band serial/untagged recovery port.
+
+## Line-Level & Implementation Checks
+- **Subnet & bridge CIDR collision check**: Verify Docker/K8s/VPN subnets (`bip`, `172.17.0.0/16`, WireGuard `AllowedIPs`) do not overlap physical LAN/VLAN CIDRs.
+- **Firewall default-deny & management isolation**: Check IoT/guest VLAN rules explicitly `DROP` traffic to RFC1918 management ports (`22`, `443`, `8006`, `623`) before allowing WAN egress.
+- **Compose & service restart/health policies**: Confirm critical infra containers set `restart: unless-stopped`, explicit `healthcheck:`, and non-`latest` pinned image tags.
+- **UPS shutdown threshold ordering**: Verify NUT `upsmon.conf` / `upssched` triggers NAS/VM shutdown well before UPS battery exhaustion (`battery.charge.low >= 30`) and orders storage shutdown *after* compute guests.
+
+## Verification Commands
+- `docker compose config -q` — validates Compose YAML syntax, variable interpolation, and network definitions.
+- `yamllint .` / `terraform validate` — verifies network/infra YAML and IaC configs before applying changes.
+- `zfs status` / `nut-scanner` — verifies pool scrub health and UPS communication status on host.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

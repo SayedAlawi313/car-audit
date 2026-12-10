@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/agent-skills-and-routers
 pillar: technology
 subdomain: ai-and-prompts
 tags: [agents, skills, routing, progressive-disclosure, context-budget]
+file_types: ["SKILL.md", "_index.md", "tree.json", "*.md"]
 ---
 # Domain Playbook: Agent Skills and Routers
 
@@ -44,6 +45,17 @@ tags: [agents, skills, routing, progressive-disclosure, context-budget]
 - **Lazy Loader**: Stops at the pillar `_index.md` and guesses leaf rules instead of fetching the leaf file.
 - **Greedy Context Packer**: Loads every leaf in a subdomain "just in case", blowing the token budget before reading the user artifact.
 - **First-Time Agent**: Operates with zero prior repo memory over raw HTTP; relies solely on `SKILL.md`, `tree.json`, and `_index.md` tables.
+
+## Line-Level & Implementation Checks
+- **Frontmatter key completeness**: Verify every leaf starts at line 1 with `---`, includes `id`, `pillar`, `subdomain`, `tags`, and `file_types` (inline YAML array), and closes cleanly with `---` before the `#` title.
+- **Relative path POSIX normalization**: Check every markdown link and `tree.json` path uses forward slashes `/` (no Windows `\`), has no leading `./` mismatch, and resolves to an existing file on disk.
+- **Line-cap enforcement**: Verify `SKILL.md` <= 95 lines, `_index.md` <= 60 lines, and leaf playbooks <= 180 lines; flag any `## Learned Edge Cases` section exceeding 12 bullets.
+- **Table-to-filesystem parity**: Confirm every `.md` file in a directory (except `_index.md`) has a corresponding row in its parent `_index.md` table and zero orphan/dead links exist.
+
+## Verification Commands
+- `node cli/bin/car-audit.js index` — regenerates `skill/tree.json` and verifies frontmatter parsing across all leaves.
+- `node evals/validate-fixtures.mjs` — validates router schemas, mandatory headings, line caps, and fixture parity.
+- `rg -n "\\\\\\\\" skill/` — checks for accidental Windows path separators in markdown links or generated paths.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

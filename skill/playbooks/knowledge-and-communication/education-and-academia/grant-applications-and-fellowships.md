@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/grant-applications-and-fe
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [grants, fellowships, funding-proposals, specific-aims, research-budget]
+file_types: ["*.tex", "*.docx", "*.pdf", "*.xlsx", "*.csv", "*.md"]
 ---
 # Domain Playbook: Grant Applications and Fellowships
 *Covers: NSF/NIH/ERC-style research grants, graduate/postdoc fellowships, foundation RFPs, specific aims pages, and budget justifications.*
@@ -22,6 +23,26 @@ tags: [grants, fellowships, funding-proposals, specific-aims, research-budget]
    - Verify no unallowable costs (equipment over cap, unapproved food, missing fringe or indirect base exclusions) and verify every budget line appears in the narrative workplan.
 4. **Statistical Power & Sample Realism**: Check `Required_N` against historical recruitment/throughput rates (`Available_Pool * Consent_Rate * Retention_Rate >= Required_N`). Flag 95%-recruitment optimism (`use <= 50-65%`).
 5. **Submission Runway Countdown**: Subtract `-14 days` internal Sponsored Programs/OSP budget freeze, `-7 days` co-I/letter lock, `-3 days` portal validation (`0-error` PDF assembly). Flag drafts finishing on sponsor deadline week.
+
+## Line-Level & Implementation Checks
+- **Budget Arithmetic & Cap Compliance**: Verify `Salary * FTE * Fringe + Supplies + Travel + Indirects` matches annual and total award caps, and excludes unallowable indirect-base items (e.g., equipment/tuition where excluded).
+- **Narrative-to-Budget FTE Parity**: Confirm every named role, person-month, and equipment item in the budget justification matches the personnel and timeline described in the Research Strategy.
+- **Aim Branching & Pitfall Anchors**: Check that Aims 2 and 3 include explicit "Pitfalls & Alternative Strategies" paragraphs and do not require Aim 1's primary hypothesis to succeed.
+- **Formatting & Page-Limit Compliance**: Inspect compiled PDF for exact sponsor page limits, font size (`>= 11pt`), line density, and `>= 0.5in` margins to prevent automated desk rejection.
+- **Compliance & Human-Subjects Triggers**: Verify IRB/IACUC/biosafety status, data-sharing plan, and inclusion/exclusion enrollment tables are present whenever human/clinical/animal data is referenced.
+- **Runway & Letter Freeze Dates**: Confirm internal milestones lock OSP budget (`-14d`), collaborator letters (`-7d`), and final portal PDF validation (`-3d`).
+
+## Verification Commands
+```bash
+# 1. Verify budget CSV line-item totals against annual and award caps
+python3 -c "import csv; rows=list(csv.DictReader(open('budget.csv'))); total=sum(float(r['direct'])+float(r['indirect']) for r in rows); print('Total:', total); assert total<=250000"
+
+# 2. Check compiled PDF page count and embedded fonts
+pdfinfo proposal.pdf | rg "Pages:" && pdffonts proposal.pdf
+
+# 3. Scan narrative and justification for placeholders or unlinked figures
+rg -n -i "TBD|TODO|INSERT|\[ref\]|\[letter\]|\?\?" *.tex *.md
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

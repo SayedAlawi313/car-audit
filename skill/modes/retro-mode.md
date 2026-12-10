@@ -17,9 +17,9 @@ Before drafting any PR, branch commit, or shareable URL, run this gate verbatim:
 
 ## 3. Topic-Gap Scaffolding (`S-A`)
 
-When an audit hits a Topic Gap (missing leaf playbook):
+When an audit hits a Topic Gap (missing leaf playbook for a file/artifact type), use the `S-A` New-Leaf Proposal (`id`, `file_types`, starter checks) from `### S`:
 1. Choose the matching pillar and subdomain (`playbooks/<pillar>/<subdomain>/<new-leaf>.md`).
-2. Scaffold a leaf (`<= 180` lines) with YAML frontmatter (`id`, `pillar`, `subdomain`, `tags` [5 lowercase tags]), `# Domain Playbook: <Title>`, `*Covers: ...*`, and all 6 H2 headings: `## Map`, `## Simulate`, `## Typical Failures` (`| Anti-Pattern | Symptom / Trigger | Failure Mode |`), `## Edge Cases`, `## Personas`, `## Learned Edge Cases`.
+2. Scaffold a leaf (`<= 180` lines) with YAML frontmatter (`id`, `pillar`, `subdomain`, `tags` [5 lowercase tags], `file_types` [glob/extension patterns or `[]`]), `# Domain Playbook: <Title>`, `*Covers: ...*`, the 6 core H2 headings (`## Map`, `## Simulate`, `## Typical Failures`, `## Edge Cases`, `## Personas`, `## Learned Edge Cases`), plus `## Line-Level & Implementation Checks` (always) and `## Verification Commands` (required when `file_types` is non-empty).
 3. Register the new leaf in its folder's `_index.md` (`<= 60` lines, zero orphans).
 4. Remind the contributor (or CI) to run `car-audit index` to refresh `skill/tree.json` and `llms.txt`, plus `car-audit lint`.
 

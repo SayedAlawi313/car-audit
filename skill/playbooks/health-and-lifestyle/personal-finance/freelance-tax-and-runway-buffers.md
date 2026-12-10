@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-finance/freelance-tax-and-runway-buffers
 pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [freelance, taxes, runway, cashflow, self-employed]
+file_types: ["*.csv", "*.xlsx", "*tax*", "*runway*", "*cashflow*"]
 ---
 # Domain Playbook: Freelance Tax & Runway Buffers
 
@@ -23,6 +24,19 @@ Run quantitative tax-withholding, cash-conversion, and drought-runway checks:
 - **AR Collection-Lag Stress Test**: Take current pipeline and add +30 days to every expected client payment; verify personal+business buffers survive 60–90 days of zero client deposits.
 - **Owner-Salary Smoothing Math**: Calculate trailing 12-month average net owner draw (or 25th-percentile conservative monthly floor); pay a fixed biweekly "salary" from business checking to personal checking while leaving surplus peaks in a business buffer account.
 - **Benefit Replacement Audit**: Add out-of-pocket health insurance, unpaid PTO/sick days (assume 2–4 weeks/year zero-billing), and retirement contributions into baseline hourly/project rate floors.
+
+## Line-Level & Implementation Checks
+- **Tax-Bucket Allocation Per Deposit**: Verify every revenue/invoice row routes `25–35%` of net profit into a ring-fenced Tax Vault before owner draw is computed; flag models drawing `>70%` of gross receipts.
+- **Quarterly Deadline & April Twin-Hit Check**: Inspect cashflow month rows for April (prior-year final settlement + Q1 estimate), June, September, and January outflows; flag negative post-tax checking balances.
+- **AR Payment-Lag Offset**: Verify projected invoice cash-in dates use `Invoice_Date + Payment_Terms + 15d_Buffer` rather than invoice issue date.
+- **Client Concentration & Rate Floor**: Flag any single client row representing `>50%` of projected revenue without an expanded `6–9 month` runway reserve, and verify hourly/project rates include SE tax + PTO + health overhead.
+
+## Verification Commands
+```bash
+# Check freelance tax/cashflow CSVs for formula errors, negative balances, or missing tax reserve rows
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *tax* *runway* *cashflow* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*tax*.csv')+glob.glob('*cashflow*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

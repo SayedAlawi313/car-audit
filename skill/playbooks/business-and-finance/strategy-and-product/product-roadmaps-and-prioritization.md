@@ -3,6 +3,7 @@ id: business-and-finance/strategy-and-product/product-roadmaps-and-prioritizatio
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [roadmap, prioritization, critical-path, capacity, scope-creep]
+file_types: ["*.csv", "*.xlsx", "*.md", "*roadmap*", "*prioritization*"]
 ---
 # Domain Playbook: Product Roadmaps & Prioritization
 
@@ -45,6 +46,33 @@ tags: [roadmap, prioritization, critical-path, capacity, scope-creep]
 - **Skeptical Staff Engineer**: Flags unbudgeted schema migration, backwards compatibility, and test-matrix explosion.
 - **Enterprise Account Exec**: Demands immediate roadmap slot for a single `$80k` prospect's niche integration.
 - **Support & CS Lead**: Absorbs undocumented edge cases and missing admin tools after "MVP" ships.
+
+## Line-Level & Implementation Checks
+- **Capacity Sum <= 80% Net Weeks**: Verify `Sum(Committed_Item_Weeks) <= 0.80 * (Headcount * 13 * 0.70 - Committed_Bugs)` so quarters are not booked at 100% gross weeks.
+- **Per-Item Owner, Metric & Cut Line**: Check every roadmap row has a single DRIs/owner role, one target metric (`NRR`, `activation`, `latency`, `COGS`), and an explicit "Stop-Doing / Deferred" list.
+- **Effort Includes QA, Migration & Telemetry**: Confirm effort estimates include schema migration, backwards compatibility, analytics instrumentation, and rollback flags — not just feature coding days.
+- **Critical-Path Dependency Dates**: Verify cross-team blockers (mobile app review `2–7d`, partner API, SOC2/legal sign-off) have explicit lead-time buffers before external launch dates.
+- **Contractual SOW Segregation**: Confirm SOW-committed items are tagged separately from discretionary bets with hard penalty/refund dates highlighted.
+
+## Verification Commands
+```bash
+# Check roadmap CSV/MD files for unestimated items, TBD owners, or missing target metrics
+rg -n "TBD|TODO|FIXME|unassigned|#REF!|#DIV/0!" *.csv *.md 2>/dev/null || true
+
+# Check XLSX roadmap/capacity sheets for formula errors
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

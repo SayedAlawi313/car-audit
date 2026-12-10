@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/slas-and-vendor-agreements
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [sla, vendor-agreements, uptime, exit-rights, liability]
+file_types: ["*.pdf", "*.docx", "*.md", "*sla*", "*vendor*", "*msa*"]
 ---
 # Domain Playbook: SLAs & Vendor Agreements
 
@@ -43,6 +44,23 @@ tags: [sla, vendor-agreements, uptime, exit-rights, liability]
 - **Overpromising Sales Rep**: Agrees to `99.99%` uptime and 1-hour resolution SLA to win a `$40k` deal without engineering sign-off.
 - **Lock-In Vendor Renewal Rep**: Uses a 90-day auto-renewal window and 30% uplift clause once migration off the tool takes 6 months.
 - **Legal Counsel Reviewer**: Reviews indemnification, consequential damages exclusions, and exclusive-remedy wording.
+
+## Line-Level & Implementation Checks
+- **Uptime Formula & Downtime Budget**: Verify the SLA uptime percentage matches infrastructure capability (`99.9%` = `43.8m/mo`, `99.95%` = `21.9m/mo`, `99.99%` = `4.38m/mo`) and explicitly defines scheduled maintenance notice and caps.
+- **Upstream-Downstream SLA Inversion**: Compare your customer SLA uptime promise against critical synchronous upstream vendor SLAs (AWS, LLM API, Auth) to flag any unhedged gap.
+- **Response vs. Resolution Ambiguity**: Check severity tables to confirm `Response Time` (acknowledgment) is distinct from `Resolution Time` (fix) and specifies `24x7` vs. `business hours`.
+- **Credit Cap & Exclusive Remedy**: Verify SLA credits are capped (e.g., `<= 25-30%` of monthly fee), state a clear claim window (`15-30 days`), and specify whether credits are the sole and exclusive remedy.
+- **Auto-Renew Notice & Price-Cap Clause**: Check vendor contracts for opt-out notice windows (`30-90 days` before renewal) and annual uplift caps (`<= 3-7%`) vs. uncapped renewal pricing.
+- **Post-Termination Data Export Window**: Verify exit clauses grant `>= 30 days` post-termination to export customer data in a standard machine-readable format (`CSV`/`JSON`).
+
+## Verification Commands
+```bash
+# Scan SLA/MSA markdown or extracted contract text for ambiguous day/hour units, TBD markers, or uncapped remedies
+rg -ni "99\.9|business days|calendar days|sole and exclusive|unlimited|auto-renew|TBD|TODO" --glob "*.{md,txt}" .
+
+# Extract text from PDF/DOCX vendor agreements and search for notice periods and uplift caps
+python3 -c "import subprocess, sys; txt=subprocess.check_output(['pdftotext', sys.argv[1], '-']).decode(); import re; print(re.findall(r'.{0,60}(?:notice|uplift|99\.\d+|credit|terminat).{0,60}', txt, re.I)[:15])" agreement.pdf
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

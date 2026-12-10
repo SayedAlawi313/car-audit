@@ -3,6 +3,7 @@ id: creative-and-media/audio-and-video/podcasts-and-interview-shows
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [podcasts, interviews, audio, rss, production]
+file_types: ["*.md", "*.wav", "*.mp3", "*.xml", "*.rss"]
 ---
 # Domain Playbook: Podcasts and Interview Shows
 
@@ -42,6 +43,25 @@ tags: [podcasts, interviews, audio, rss, production]
 - **Busy First-Time Guest**: Needs 3 bullet prep notes, mic/headphone check 10 min early, and clear calendar invite.
 - **Audio Editor**: Demands isolated WAV tracks, clap sync, and timestamped cut notes.
 - **Podcast Directory Browser**: Decides in 5 seconds from 100px cover art and episode title alone.
+
+## Line-Level & Implementation Checks
+- **Double-Ender Track Format Lock**: Verify raw/edit WAV tracks are `48 kHz / 24-bit` (consistent sample rate across host/guest stems) with clap sync aligned within `<= 5 ms`.
+- **Loudness & True-Peak Compliance**: Confirm exported stereo master measures `-16 LUFS` (`+/- 1 LU`) or `-19 LUFS` mono, with true peak `<= -1.5 dBTP` and zero `0.0 dBFS` clipping.
+- **Cold-Open & Banter Timing**: Check episode outline/chapter markers so the cold-open hook lands in `20-45s` and pre-topic banter never exceeds `3:00` without a topic preview.
+- **Show Notes & Chapter Timestamp Syntax**: Verify show notes include ascending `HH:MM:SS` or `MM:SS` chapter markers starting at `00:00`, guest bio/links, and zero `TBD`/`TODO` placeholders.
+- **RSS Enclosure & Tag Completeness**: Validate RSS/XML feed items have valid `<enclosure url="..." length="..." type="audio/mpeg"/>`, `<itunes:duration>`, non-empty `<description>`, and `<guid>`.
+- **Cover Art & Cross-Talk Check**: Confirm episode/show artwork is `3000x3000px` RGB PNG/JPEG and edit notes flag any unedited cross-talk or off-the-record cuts.
+
+## Verification Commands
+```bash
+# Check sample rate, bit depth, and channels on WAV/MP3 masters and stems
+for f in *.wav *.mp3; do [ -f "$f" ] && ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate,bits_per_sample,channels -of csv=p=0 "$f"; done
+# Measure integrated loudness (-16 LUFS stereo / -19 LUFS mono) and true peak (<= -1.5 dBTP)
+for f in *.wav *.mp3; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done
+# Validate RSS XML enclosure and duration tags + scan show notes for placeholders
+python3 -c "import glob, xml.etree.ElementTree as ET; [print(f, i.findtext('title'), i.find('enclosure') is not None) for f in glob.glob('*.xml')+glob.glob('*.rss') for i in ET.parse(f).findall('.//item')]"
+rg -n "(TBD|TODO|PLACEHOLDER)" *.md
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

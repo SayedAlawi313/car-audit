@@ -3,6 +3,7 @@ id: business-and-finance/org-and-governance/org-reorgs-and-team-topologies
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [org-design, reorgs, team-topologies, ownership, communication]
+file_types: ["*.md", "*.csv", "*.yaml", "*.yml", "*org*", "*topology*", "*ownership*"]
 ---
 # Domain Playbook: Org Reorgs & Team Topologies
 
@@ -42,6 +43,23 @@ tags: [org-design, reorgs, team-topologies, ownership, communication]
 - **Overstretched Engineering Manager**: Has 15 direct reports and spends 38 hours/week in 1-on-1s and status syncs.
 - **Orphaned On-Call Engineer**: Still getting paged at 3 AM for a service transferred away on the org chart 4 months ago.
 - **Skeptical Senior IC**: Watches the third reorg in 14 months without a clear problem statement or ownership map.
+
+## Line-Level & Implementation Checks
+- **Span-of-Control Bounds**: Check every manager node in the proposed org chart: flag `span < 3` (bloated middle layer) or `span > 12` (coaching starvation), targeting `5–9` for IC managers.
+- **Single-Threaded Service & Metric Ownership**: Verify every production service, repo, customer journey, and on-call rotation maps to exactly ONE owning team (`0` orphans, `0` shared "everyone" owners).
+- **Cross-Team Handoff Hop Count**: Trace a representative feature/incident through the proposed topology and verify handoff hops do not increase vs. current state.
+- **Interface & SLA Contract Completeness**: For every `platform` or `complicated-subsystem` boundary, confirm a documented API/SLA contract and escalation path exists.
+- **Day-1 Transition & Inflight Ownership**: Check the cutover plan for explicit owners of legacy services, inflight Q-commitments, active PIP/promo packets, and PagerDuty/Slack channel transfers.
+- **Timezone Overlap Within Pods**: Verify members of any single stream-aligned squad share `>= 4` overlapping core work hours per day.
+
+## Verification Commands
+```bash
+# Audit org-chart CSVs for manager span-of-control outliers (<3 or >12 direct reports)
+python3 -c "import glob, csv, collections; [print(f, {m: c for m, c in collections.Counter(r.get('manager_id') for r in csv.DictReader(open(f)) if r.get('manager_id')).items() if c < 3 or c > 12}) for f in glob.glob('*org*.csv')]"
+
+# Check ownership/topology files for TBD owners, orphaned services, or shared team ambiguity
+rg -ni "TBD|TODO|everyone|shared|unassigned|orphan" *org* *topology* *ownership* *.md *.yaml *.yml *.csv 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/inventory-and-fulfillment-ops
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [inventory, fulfillment, warehouse, 3pl, sku]
+file_types: ["*.csv", "*.xlsx", "*.json", "*inventory*", "*sku*", "*wms*", "*fulfillment*"]
 ---
 # Domain Playbook: Inventory and Fulfillment Ops
 
@@ -46,6 +47,23 @@ tags: [inventory, fulfillment, warehouse, 3pl, sku]
 - **3PL Account Coordinator:** Investigates lost pallets and SLA breaches; tests receiving ASN accuracy, cycle-count variance logs, and claims windows.
 - **Impatient Expedited Buyer:** Pays $25 for Next-Day Air at 15:50; tests cutoff timestamps, backorder transparency, and split-ship alerts.
 - **Returns QA Clerk:** Opens 50 mixed-condition return boxes daily; tests quarantine statuses, restock criteria, and refurbishment routing.
+
+## Line-Level & Implementation Checks
+- **Canonical SKU & Explicit UoM:** Verify every SKU row has a unique `sku_id`, matching barcode, and explicit `uom` (`each` vs. `inner_pack` vs. `master_carton`) at ASN receiving.
+- **ROP & Safety Stock Math:** Check `ROP = (Avg_Daily_Units * Supplier_Lead_Days) + Safety_Stock`—flag any active SKU where `On_Hand + On_Order` reaches `0` before next PO arrival.
+- **Dynamic Bundle ATP Cap:** Confirm bundle SKU `Available_To_Promise` equals `min(component_atp // qty_per_bundle)` synced in real time (not nightly batch).
+- **>= 90-Min Carrier Cutoff Buffer:** Verify storefront same-day shipping cutoff sits `>= 90 minutes` prior to actual carrier trailer pull.
+- **RMA Quarantine Exclusion:** Confirm returned items land in `quarantine` bin (`ATP = 0`) until QA disposition—never auto-restocked on carrier scan.
+- **FEFO, Hazmat & Customs Fields:** Check perishable/battery SKUs for `FEFO` picking + `UN3481` hazmat flags, and international orders for `HS_code` + recipient phone.
+
+## Verification Commands
+```bash
+# Flag ambiguous UoM, missing HS codes, or TBD entries in SKU/WMS docs
+rg -n "TBD|TODO" *inventory* *sku* *wms* *fulfillment* *.md *.csv
+
+# Validate SKU master CSV for missing UoM, zero/negative ROP, or quarantine stock leaking into ATP
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["sku_id"] for x in r if x.get("uom") not in ("each","inner_pack","master_carton") or float(x.get("rop",0))<=0]; print("Invalid SKU rows:", bad)' sku_master.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

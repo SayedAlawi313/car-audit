@@ -3,6 +3,7 @@ id: knowledge-and-communication/learning-and-habits/pkm-and-second-brains
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [pkm, note-taking, second-brain, knowledge-management, synthesis]
+file_types: ["*.md", "*.canvas"]
 ---
 # Domain Playbook: PKM and Second Brains
 *Covers: Obsidian/Notion/Logseq vaults, Zettelkasten workflows, PARA/Johnny.Decimal taxonomies, capture-to-output pipelines.*
@@ -20,6 +21,26 @@ tags: [pkm, note-taking, second-brain, knowledge-management, synthesis]
 3. **10x Scale & 2-Year Cold-Read Stress**: Simulate `3,000+` notes and returning to a project note 18 months later. Flag ambiguous filenames (`Meeting Notes.md`, `Ideas.md`), unlinked orphans, and overly clever custom metadata schemas requiring manual upkeep on every note.
 4. **Tool-Migration / Lock-In Check**: Test what happens if the primary app shuts down or changes pricing tomorrow: are notes plain Markdown/portable files with standard links, or trapped in proprietary database blocks?
 5. **Maintenance Overhead Cap**: Sum weekly gardening time (tagging, plugin tweaking, folder reorganizing). Flag systems demanding `> 45 min/week` of meta-work before producing real output.
+
+## Line-Level & Implementation Checks
+- **Filename & Path Clarity**: Flag generic or colliding note filenames (`Meeting Notes.md`, `Ideas.md`, `Untitled.md`) and folder depths exceeding `3` levels.
+- **Broken Wikilink & Orphan Audit**: Check `[[wikilinks]]` and Markdown `[links](...)` resolve to existing files, and verify durable topic notes are linked from at least one MOC/index.
+- **Own-Words Distillation Presence**: Confirm clipped/source notes contain a 3-5 bullet own-words summary rather than raw 2,000-word verbatim highlight dumps.
+- **Tag & Frontmatter Hygiene**: Check YAML frontmatter parses cleanly and tag count stays bounded (flag near-duplicate tags like `#ai` vs `#AI` vs `#artificial-intel`).
+- **Inbox Triage & Maintenance Cap**: Verify inbox untriaged count stays below SLA (`<= 50` items) and weekly meta-gardening stays `< 45 min/week` (`< 10%` of output time).
+- **Confidentiality Boundary Check**: Scan personal/cloud-synced vaults for employer/client PII, proprietary metrics, or API secrets.
+
+## Verification Commands
+```bash
+# 1. Find generic/untitled filenames and deep folder nesting (> 3 levels)
+find . -name "*.md" | rg -n "Untitled|Meeting Notes\.md|Ideas\.md|/[^/]+/[^/]+/[^/]+/[^/]+/"
+
+# 2. Detect broken [[wikilinks]] across a Markdown vault
+python3 -c "import re,pathlib; files={p.stem for p in pathlib.Path('.').rglob('*.md')}; broken=[(str(p),l) for p in pathlib.Path('.').rglob('*.md') for l in re.findall(r'\[\[([^\]|#]+)',p.read_text(errors='ignore')) if l not in files]; print('Broken wikilinks:', broken[:20])"
+
+# 3. Validate YAML frontmatter blocks across vault Markdown files
+python3 -c "import yaml,pathlib,re; errs=[str(p) for p in pathlib.Path('.').rglob('*.md') if (m:=re.match(r'^---\n(.*?)\n---',p.read_text(errors='ignore'),re.S)) and not isinstance(yaml.safe_load(m.group(1)),dict)]; print('Bad frontmatter:', errs)"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

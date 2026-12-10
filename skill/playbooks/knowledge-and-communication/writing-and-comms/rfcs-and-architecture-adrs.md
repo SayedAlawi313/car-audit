@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/rfcs-and-architecture-adrs
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [rfc, adr, architecture, tradeoffs, technical-writing]
+file_types: ["*.md", "*.mdx", "*.mmd"]
 ---
 # Domain Playbook: RFCs and Architecture ADRs
 *Covers: Engineering RFCs, Architecture Decision Records (ADRs), design docs, migration proposals, and cross-team technical sign-off.*
@@ -42,6 +43,18 @@ tags: [rfc, adr, architecture, tradeoffs, technical-writing]
 - **On-Call SRE**: Checks observability, failure recovery, runbook readiness, and blast radius during partial outages.
 - **New Hire 12 Months Later**: Reads the ADR with zero Slack context to understand *why* this constraint exists before touching the code.
 - **Product / Finance Partner**: Audits engineering-week cost, opportunity cost, and customer-visible delay.
+
+## Line-Level & Implementation Checks
+- **Metadata Header Completeness**: Check the top block of every RFC/ADR for explicit `Status` (`Draft / Proposed / Accepted / Superseded`), `Owner / Decider`, `Review Deadline`, and `Reversibility` (`Type-1 / Type-2`).
+- **Superseded ADR Cross-Link Integrity**: Verify that if a new ADR replaces an older decision, the older ADR's status and relative link (`Superseded by ADR-NNN`) are updated bidirectionally without broken paths.
+- **Quantified Baseline Comparisons**: Inspect every comparative claim (`"faster"`, `"simpler"`, `"cheaper"`) for concrete before/after numbers (`p99 180ms -> 45ms`, `$4.2k/mo -> $1.1k/mo`).
+- **Migration & Rollback Command Specificity**: Check cutover/backfill sections for explicit row-count/rate math, feature-flag names, and concrete rollback triggers (`error_rate > 1%`) rather than `"we will backfill"`.
+- **Mermaid & Diagram Syntax Validity**: Validate `*.mmd` and fenced ```` ```mermaid ```` blocks for valid node IDs, closed subgraphs, and matching component names against prose.
+
+## Verification Commands
+- `lychee --no-progress *.md *.mdx` — verifies cross-links between ADRs, RFCs, and referenced code/docs resolve cleanly.
+- `npx @mermaid-js/mermaid-cli -i diagram.mmd -o /tmp/diagram.svg` — validates standalone Mermaid architecture diagrams render without syntax errors.
+- `rg -n "TBD|TODO|post-launch|Status:|Owner:" *.md *.mdx` — checks RFC/ADR metadata completeness and flags deferred security/migration placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

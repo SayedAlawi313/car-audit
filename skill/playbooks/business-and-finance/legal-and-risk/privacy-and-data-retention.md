@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/privacy-and-data-retention
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [privacy, data-retention, pii, deletion, sub-processors]
+file_types: ["*.md", "*.html", "*.pdf", "*.json", "*.yaml", "*privacy*", "*retention*"]
 ---
 # Domain Playbook: Privacy & Data Retention
 
@@ -42,6 +43,23 @@ tags: [privacy, data-retention, pii, deletion, sub-processors]
 - **Data-Deletion Requester**: Verifies 30 days post-deletion that marketing emails, CRM records, and analytics profiles are actually gone.
 - **Debug-Happy Engineer**: Logs full JSON payloads in production exceptions, leaking user emails into third-party log aggregators.
 - **Privacy Counsel Escalation Gate**: Flags cross-border transfer, biometric/health data, or regulatory notification questions for qualified legal sign-off.
+
+## Line-Level & Implementation Checks
+- **Pre-Consent Tracker Firing**: Inspect HTML/tag-manager configs to verify `Meta`, `LinkedIn`, `TikTok`, and analytics pixels do NOT fire before explicit cookie consent in EU/UK regions.
+- **Soft-Delete vs. Hard-Purge TTL**: Check DB schemas and retention jobs for `deleted_at` columns lacking a scheduled hard-delete/anonymization cron within the stated SLA (`30-90 days`).
+- **Log & Error-Tracker PII Scrubbing**: Inspect logger middleware and `Sentry`/`Datadog` configs for PII scrubbing rules (`email`, `password`, `token`, `ssn`, `authorization` headers).
+- **Session Replay Input Masking**: Verify session recording snippets (`FullStory`, `Hotjar`, `PostHog`) enforce `maskAllInputs: true` or explicit CSS masking on sensitive fields.
+- **Sub-Processor List Parity**: Cross-check all third-party API keys/SDKs in `.env`/configs against the published privacy policy sub-processor table and notice window (`15-30 days`).
+- **Tax/Billing Statutory Hold Carve-Out**: Confirm user-deletion scripts anonymize workspace PII while preserving legally required invoice/tax records (`5-7 years`).
+
+## Verification Commands
+```bash
+# Scan configs and templates for tracking pixels, session replay masking, or unredacted log fields
+rg -n "fbq\(|gtag\(|posthog|hotjar|fullstory|maskAllInputs|deleted_at|TBD|TODO" --glob "*.{html,tsx,js,ts,json,yaml,md}" .
+
+# Check retention policy JSON/YAML for missing TTL values or open-ended 'indefinite' retention
+rg -ni "retention|ttl_days|purge|indefinite|forever" --glob "*.{json,yaml,md}" .
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

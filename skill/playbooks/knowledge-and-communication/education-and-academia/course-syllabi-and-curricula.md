@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/course-syllabi-and-curric
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [syllabus, curriculum, instructional-design, learning-outcomes, pacing]
+file_types: ["*.md", "*.pdf", "*.csv", "*.ics"]
 ---
 # Domain Playbook: Course Syllabi and Curricula
 *Covers: University courses, online cohort curricula, modular training tracks, prerequisite graphs, and student workload plans.*
@@ -23,6 +24,26 @@ tags: [syllabus, curriculum, instructional-design, learning-outcomes, pacing]
 3. **2-Week Mid-Semester Slip Simulation**: Simulate instructor illness, snow day, or a topic taking `1.5x` longer. Verify `>= 1` built-in synthesis/buffer session or modular optional topic so core final-exam prerequisites aren't truncated.
 4. **Early Signal Timing Check**: Verify first graded feedback returns before the institutional drop/withdraw date (`<= Week 4` on a 14-week term) so students have objective signal (`>= 15%` of grade or explicit diagnostic).
 5. **Bloom Verb Escalation Check**: Confirm introductory weeks scaffold lower-level recall/comprehension before Week 6+ synthesis/evaluation capstones; flag Week 2 assignments demanding un-taught synthesis.
+
+## Line-Level & Implementation Checks
+- **Grade-Weight Sum Integrity**: Confirm all syllabus grading components (quizzes, problem sets, midterms, final, participation) sum to exactly `100%` with explicit late-day and drop-lowest rules.
+- **Learning Outcome (`LO`) Coverage**: Verify every `LO-1..N` in the header appears in at least two graded assessments and zero major assignments lack an explicit `LO` tag.
+- **Weekly Workload Cap**: Check each week's `Lecture_h + Reading_h + Video_h + Assignment_h` against the credit-hour target (`~9h/wk` for 3 credits), flagging spikes `> 11.5h` or midterm-week project collisions.
+- **Early Drop-Date Signal**: Confirm at least one graded checkpoint (`>= 15%` or explicit diagnostic) returns feedback on or before `Week 4` (prior to institutional withdrawal deadlines).
+- **Calendar & Holiday Alignment**: Cross-check every session and due date in the schedule table / `.ics` against institutional holidays, reading days, and religious/campus breaks.
+- **Policy Clause Completeness**: Verify explicit lines for prerequisite diagnostic, AI/collaboration boundaries, accessibility accommodations, and group-project individual accountability.
+
+## Verification Commands
+```bash
+# 1. Verify grade weights in syllabus CSV sum to 100%
+python3 -c "import csv; total=sum(float(r['weight_pct']) for r in csv.DictReader(open('grading_weights.csv'))); assert abs(total-100.0)<1e-6, f'Sum={total}'"
+
+# 2. Check for TBD/TODO dates or unmapped Learning Outcomes
+rg -n -i "TBD|TODO|FIXME|\[date\]" syllabus.md schedule.csv
+
+# 3. Audit weekly workload hours from schedule.csv (flag > 11.5h for 3-credit course)
+python3 -c "import csv; [print(r['week'], r['total_hours']) for r in csv.DictReader(open('schedule.csv')) if float(r['total_hours'])>11.5]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

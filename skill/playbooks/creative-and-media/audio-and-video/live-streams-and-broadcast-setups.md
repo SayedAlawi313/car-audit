@@ -3,6 +3,7 @@ id: creative-and-media/audio-and-video/live-streams-and-broadcast-setups
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [livestream, broadcast, obs, redundancy, run-of-show]
+file_types: ["*.md", "*.csv", "*.json", "*.yaml", "*run-of-show*"]
 ---
 # Domain Playbook: Live Streams and Broadcast Setups
 
@@ -42,6 +43,23 @@ tags: [livestream, broadcast, obs, redundancy, run-of-show]
 - **Live Viewer on Mobile**: Joins late, watches muted/caption-assisted, drops if audio clips or sync lags.
 - **Remote Guest Speaker**: Needs clean browser link, wired earphones, and clear 5-minute countdown cue.
 - **Chat Moderator**: Guards Q&A queue, slow-mode toggles, and spam/link bans.
+
+## Line-Level & Implementation Checks
+- **Run-of-Show Timecode Continuity**: Verify every segment row specifies `start_time`, `duration`, `end_time`, `scene_name`, `speaker`, and `owner` with zero time gaps, overlaps, or `TBD` cells.
+- **Accordion / Delay-Compression Markers**: Confirm at least 20-30% of non-keynote segments are explicitly tagged `[FLEX]` or `[CUTTABLE]` with min/max durations for late-guest compression.
+- **OBS/vMix Scene Audio Matrix**: Check exported scene collection JSON for every scene (`Main Cam`, `Screen+PIP`, `Guest Split`, `BRB`) to verify host mic is active on live scenes, muted on `BRB`, and copyrighted music is excluded from the VOD track.
+- **Bitrate vs. Upload Headroom Math**: Verify configured video+audio bitrate (`kbps`) is `<= 50%` of measured wired upload bandwidth (`kbps`) and keyframe interval is locked to `2s`.
+- **Emergency Hotkey & Mix-Minus Check**: Confirm `BRB/Privacy`, `Panic Mute`, and `Local ISO Record` hotkeys are bound without collisions, and remote guest audio routes through a `mix-minus` bus.
+- **Pre-Stream Privacy & DND Checklist**: Verify OS Do-Not-Disturb, clean browser profile, and lower-third spelling/pronoun checks are marked complete before `T-30m`.
+
+## Verification Commands
+```bash
+# Inspect OBS scene collection JSON for scenes, audio sources, and hotkey bindings
+for f in *.json; do [ -f "$f" ] && jq -r '.scenes[]?.name // empty' "$f"; done
+# Check CSV run-of-show files for empty cells or TBD/TODO entries
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*run-of-show*.csv')+glob.glob('*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *run-of-show*.md *.md *.yaml
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/offices-and-coworking-layouts
 pillar: physical-world
 subdomain: public-and-transit
 tags: [office-layout, coworking, acoustics, conference-rooms, hybrid-work]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*office*", "*floorplan*"]
 ---
 
 # Domain Playbook: Offices & Coworking Layouts
@@ -26,6 +27,18 @@ tags: [office-layout, coworking, acoustics, conference-rooms, hybrid-work]
    - Measure back-to-back desk spacing: `< 135 cm` causes chairs to bump when two people push back; target `>= 150 cm` (`60 in`) clear desk-edge to desk-edge. Check monitor angles relative to main circulation corridor so HR/financial/code screens aren't broadcast to every passerby.
 4. **Peak Tuesday-Thursday Surge vs Monday/Friday Empty**:
    - Model `85%` midweek occupancy vs `30%` Friday: check locker/coat rack capacity, microwave/fridge/coffee queue at 12:15, and HVAC zone setback when wings sit empty.
+
+## Line-Level & Implementation Checks
+- **Phone-Booth Ratio & Acoustic Separation**: Verify `Open_Desks / Enclosed_Booths <= 6` and confirm confidential/focus room partitions extend slab-to-slab above suspended ceiling tiles (`ACT` plenum bleed check).
+- **Clearance & Chair-Clash Dimensions**: Check primary aisles (`>= 120–150 cm`) and back-to-back desk-edge spacing (`>= 150 cm`); flag `<135 cm` chair-bump rows.
+- **VC Room Ventilation & NRC Spec**: Confirm enclosed conference rooms specify fresh-air supply (`<1,000 ppm` CO2 target) and `>= 25%` NRC `0.80` acoustic absorption.
+- **Power/Wi-Fi & Sun-Glare Zoning**: Verify `<= 3 m` cord reach to floor/table power (zero aisle cords), `1 AP / 25 users`, and separate thermostat zones for perimeter glass vs. core rooms.
+
+## Verification Commands
+```bash
+# Check office floorplan/layout specs for unresolved placeholders or missing acoustic/clearance notes
+rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *office* *floorplan* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

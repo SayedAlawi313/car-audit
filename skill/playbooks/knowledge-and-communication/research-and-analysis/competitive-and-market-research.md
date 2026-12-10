@@ -3,6 +3,7 @@ id: knowledge-and-communication/research-and-analysis/competitive-and-market-res
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [market-research, competitive-analysis, tam-sam-som, positioning, intel]
+file_types: ["*.md", "*.csv", "*.xlsx", "*.yaml", "*.json"]
 ---
 # Domain Playbook: Competitive and Market Research
 *Covers: TAM/SAM/SOM sizing, competitor feature/pricing teardowns, win/loss analyses, buyer-landscape maps, and battlecards.*
@@ -44,6 +45,18 @@ tags: [market-research, competitive-analysis, tam-sam-som, positioning, intel]
 - **Enterprise Sales Rep (Battlecard User)**: Needs 3 honest trap-setting questions and honest places where Rival X actually wins.
 - **Procurement / Finance Buyer**: Compares 3-year Total Cost of Ownership including implementation and seat-growth penalties.
 - **Hands-On Product Analyst**: Creates trial accounts and inspects actual workflows/docs rather than trusting landing-page hype.
+
+## Line-Level & Implementation Checks
+- **Pricing & Feature Provenance Dates**: Every competitor pricing tier, seat limit, and feature cell in comparison tables must carry an explicit `as-of YYYY-MM` date and source URL; flag any cell older than `6 months` in fast-moving SaaS/AI categories.
+- **Bottom-Up TAM/SAM/SOM Formula Audit**: Verify market-sizing tables express `SOM = accounts * win_rate * net_acv` with explicit unit definitions (per-seat vs. per-org, monthly vs. annual) and never mix `MRR` with `ARR`.
+- **Scenario Parity in TCO Grids**: Confirm every competitor column is priced at the identical user/usage tier (e.g., `25 seats + SSO + 500k events/mo`) rather than comparing Vendor A's Starter tier against Vendor B's Enterprise tier.
+- **Broken or Paywalled Source Links**: Check all cited competitor pricing pages, G2/Gartner links, and SEC filings for HTTP `404`, redirect-to-homepage, or login-wall dead ends.
+- **"Do Nothing" & Switching-Cost Row Presence**: Confirm competitor matrices include a `Status Quo / Manual` column and explicit migration/lock-in cost rows rather than feature-checkmark-only rows.
+
+## Verification Commands
+- `lychee --no-progress *.md` — verifies competitor pricing, docs, and filing URLs resolve without `404` or dead redirects.
+- `python3 -c "import csv, glob; [print(f, list(csv.DictReader(open(f)))) for f in glob.glob('*.csv')]"` — inspects market-sizing and competitor CSV exports for missing values or unit mismatches.
+- `rg -n "202[0-3]|TBD|TODO|Contact Sales" *.md *.csv` — flags stale pricing dates, unresolved placeholders, and hidden enterprise pricing gates.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

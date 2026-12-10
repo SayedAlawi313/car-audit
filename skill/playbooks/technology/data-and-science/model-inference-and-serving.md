@@ -3,6 +3,7 @@ id: technology/data-and-science/model-inference-and-serving
 pillar: technology
 subdomain: data-and-science
 tags: [inference, serving, latency, quantization, gpu-ops]
+file_types: ["*.py", "*.yaml", "*.yml", "Dockerfile", "*.onnx", "*.safetensors"]
 ---
 # Domain Playbook: Model Inference and Serving
 
@@ -43,6 +44,17 @@ tags: [inference, serving, latency, quantization, gpu-ops]
 - **Precision Skeptic**: Compares quantized vs baseline outputs on edge cases (numbers, non-English, structured JSON).
 - **Scale-from-Zero Operator**: Deploys a fresh pod under load to measure true cold-start readiness time.
 - **Timeout Propagator**: Drops client TCP connections mid-stream to verify GPU compute aborts cleanly.
+
+## Line-Level & Implementation Checks
+- **Bounded batch & token limits**: Verify serving configs enforce both `max_batch_size` and `max_num_batched_tokens` / `max_input_len` so a single oversized prompt cannot OOM the batch.
+- **Disconnect & cancellation propagation**: Check async inference handlers listen for `request.is_disconnected()` / `asyncio.CancelledError` and abort GPU generation rather than running zombie work.
+- **Tensor/stream resource cleanup**: Confirm inference workers wrap `torch.no_grad()` / `torch.inference_mode()` and close CUDA/HTTP client pools cleanly on shutdown.
+- **Pinned artifact & tokenizer digests**: Verify `Dockerfile` and model loader configs pin exact model revision SHA, tokenizer version, and CUDA/runtime image digest.
+
+## Verification Commands
+- `pytest -q tests/serving/` — runs batching-limit, cancellation, and fallback-path tests.
+- `yamllint config/` — validates serving deployment and autoscaler YAML manifests.
+- `hadolint Dockerfile` — checks inference container image best practices and pinned base tags.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

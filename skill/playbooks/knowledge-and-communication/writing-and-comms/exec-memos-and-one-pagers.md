@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/exec-memos-and-one-pagers
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [exec-memo, one-pager, bluf, decision-making, leadership]
+file_types: ["*.md", "*.txt", "*.docx"]
 ---
 # Domain Playbook: Exec Memos and One-Pagers
 *Covers: Executive decision memos, narrative six-pagers/one-pagers, board updates, quarterly business reviews, and strategic asks.*
@@ -42,6 +43,18 @@ tags: [exec-memo, one-pager, bluf, decision-making, leadership]
 - **Skeptical CFO**: Immediately tests payback period, headcount fully-loaded cost, cannibalization, and sensitivity to a 30% miss.
 - **Peer VP Protecting Roadmap**: Checks hidden dependencies on their team and whether their scope is being redefined silently.
 - **Cold Board Observer**: Needs clear acronyms, industry benchmark context, and variance explanations vs. prior plan.
+
+## Line-Level & Implementation Checks
+- **BLUF Ask & Deadline in Top 5 Lines**: Verify lines `1–5` of the body explicitly state the requested decision (`Approve / Fund / Choose`), exact dollar/headcount ask, and decision deadline.
+- **Word-Count & Backstory Budget**: Measure word count before `## Appendix` (`<= 550` words for one-pagers, `<= 1,500` words for exec memos) and flag backstory exceeding `15%` of total length.
+- **Acronym & Pronoun Self-Containment**: Scan for undefined internal acronyms (first-use expansion required) and vague pronouns (`"this initiative"`, `"they"`) that fail a cold forward to a board member.
+- **Metric Baseline & Window Pairing**: Check every quantified claim (`"saved 400 hours"`, `"+18% conversion"`) for an explicit baseline, denominator, time window, and source.
+- **Risk & Kill-Trigger Specificity**: Confirm the Risks table pairs each top risk with a concrete numeric pivot/kill threshold rather than generic `"execute well"` platitudes.
+
+## Verification Commands
+- `python3 -c "import sys; txt=open('memo.md').read().split('## Appendix')[0]; print('Core words:', len(txt.split()))"` — verifies one-pager (`<= 550`) or exec-memo (`<= 1500`) length budget before appendix.
+- `markdownlint *.md` — checks heading structure and table formatting.
+- `rg -n "\b(TBD|TODO|for discussion|execute well|significantly)\b" *.md *.txt` — flags vague qualifiers, missing decisions, and unresolved placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: business-and-finance/legal-and-risk/open-source-licensing-and-governance
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [open-source, licensing, copyleft, sbom, governance]
+file_types: ["LICENSE*", "NOTICE*", "package.json", "Cargo.toml", "go.mod", "requirements*.txt", "Dockerfile*", "*.spdx.json"]
 ---
 # Domain Playbook: Open Source Licensing & Governance
 
@@ -42,6 +43,26 @@ tags: [open-source, licensing, copyleft, sbom, governance]
 - **Move-Fast Developer**: Runs `npm install` or copies a helper function from an unlicensed personal GitHub gist straight into core product.
 - **Open-Core Maintainer**: Discovers 40 external contributors merged patches without CLA before launching commercial cloud tier.
 - **IP Licensing Counsel**: Evaluates linking boundaries (`LGPL` dynamic vs. static), `AGPL` network boundaries, and patent clauses.
+
+## Line-Level & Implementation Checks
+- **Transitive Copyleft & Unlicensed Scan**: Inspect lockfiles (`package-lock.json`, `Cargo.lock`, `go.sum`) and SBOMs for `GPL`, `AGPL`, `SSPL`, `BSL`, or `UNLICENSED` / `NOASSERTION` dependencies in distributed binaries or SaaS appliances.
+- **Root `LICENSE` & `NOTICE` Hygiene**: Verify every published repo has a standard root `LICENSE` file matching `package.json`/`Cargo.toml` metadata and a `THIRD-PARTY-NOTICES` file for distributed `Apache-2.0`/`MIT`/`BSD` code.
+- **Major-Version Relicensing Diff**: Check recent dependency bumps for upstream license switches (e.g., `MIT`/`Apache-2.0` -> `BSL`/`SSPL`).
+- **Docker Base Image Package Audit**: Inspect `Dockerfile` `FROM` base images and `apt`/`apk` installs for copyleft userland binaries shipped in on-prem containers.
+- **CLA/DCO Enforcement on External PRs**: Verify `.github/` workflows or `DCO` check configs require `Signed-off-by:` or CLA signature before merging external contributions.
+- **Copyright Header & Provenance Check**: Scan core modules for pasted third-party copyright headers or missing attribution comments.
+
+## Verification Commands
+```bash
+# Check package.json / Cargo.toml / go.mod for missing or copyleft/non-standard license declarations
+rg -n "\"license\"|license\s*=" --glob "{package.json,Cargo.toml,pyproject.toml}" .
+
+# Scan source files for embedded third-party copyright headers, GPL/AGPL references, or UNLICENSED markers
+rg -ni "SPDX-License-Identifier|GPL|AGPL|SSPL|UNLICENSED|All rights reserved" --glob "*.{ts,tsx,js,py,go,rs,md}" .
+
+# Generate a quick license summary of installed npm dependencies (if node_modules exists)
+npx --yes license-checker --summary 2>/dev/null || python3 -c "import json, glob; [print(f, json.load(open(f)).get('license')) for f in glob.glob('**/package.json', recursive=True) if 'node_modules' not in f]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

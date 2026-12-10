@@ -3,6 +3,7 @@ id: creative-and-media/publishing/newsletters-and-editorial-calendars
 pillar: creative-and-media
 subdomain: publishing
 tags: [newsletters, editorial-calendar, email, deliverability, retention]
+file_types: ["*.md", "*.html", "*.csv", "*calendar*"]
 ---
 # Domain Playbook: Newsletters and Editorial Calendars
 
@@ -42,6 +43,24 @@ tags: [newsletters, editorial-calendar, email, deliverability, retention]
 - **Spam-Filter Algorithm**: Penalizes unauthenticated domains, URL shorteners, high bounce rates, and hidden text.
 - **New Subscriber (Day 1)**: Needs immediate best-of proof to whitelist sender and stay subscribed.
 - **Solo Writer Under Crunch**: Relies on modular templates and 3 pre-written evergreen backup issues.
+
+## Line-Level & Implementation Checks
+- **Subject & Preheader Character Limits**: Verify subject line is `<= 42-50 chars` and preheader is `<= 55-90 chars` so mobile inbox previews don't truncate the hook mid-word.
+- **HTML Payload Weight (< 102 KB)**: Check compiled email HTML size is strictly `< 102 KB` (`104,448 bytes`) to prevent Gmail clipping that hides the footer and unsubscribe link.
+- **UTM & Link Hygiene**: Verify outbound CTA/sponsor URLs include `utm_source`, `utm_medium`, `utm_campaign`, zero URL shorteners (`bit.ly`, `tinyurl.com`), and zero staging/`localhost` links.
+- **Unsubscribe & Physical Address Footer**: Confirm the template includes an explicit unsubscribe tag/link (`{{unsubscribe_url}}` or equivalent) and sender physical mailing address for CAN-SPAM/GDPR compliance.
+- **Dark-Mode Image & Alt-Text Check**: Ensure all `<img>` tags specify `alt="..."`, explicit width/height attributes, and avoid black-on-transparent PNG logos without dark-mode contrast fallback.
+- **Editorial Calendar Slot Completeness**: In editorial calendar CSVs/tables, verify every scheduled issue has `send_date`, `topic`, `status`, `owner`, and `backup_reserve` populated with no `TBD` gaps.
+
+## Verification Commands
+```bash
+# Enforce <102 KB Gmail clipping limit on compiled HTML newsletters
+for f in *.html; do [ -f "$f" ] && wc -c "$f" | awk '$1 >= 104448 {print "CLIP RISK:", $0}'; done
+# Scan for URL shorteners, localhost/staging links, or unfinished placeholders
+rg -n "(bit\.ly|tinyurl\.com|localhost|127\.0\.0\.1|TODO|TBD)" *.md *.html
+# Check editorial calendar CSVs for missing cells or TBD entries
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*calendar*.csv')+glob.glob('*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

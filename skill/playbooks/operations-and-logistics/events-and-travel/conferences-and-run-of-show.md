@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/conferences-and-run-of-show
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [conferences, run-of-show, venue, av, logistics]
+file_types: ["*.csv", "*.xlsx", "*.ics", "*.md", "*ros*", "*run-of-show*", "*schedule*"]
 ---
 # Domain Playbook: Conferences and Run of Show
 
@@ -46,6 +47,23 @@ tags: [conferences, run-of-show, venue, av, logistics]
 - **Wheelchair / Low-Vision Attendee:** Tests step-free routes, reserved sightlines, captioning/ASL visibility, and accessible restroom proximity.
 - **Catering & Venue Lead:** Manages load-in windows, power drops, and union/venue cutoffs; exposes hidden overtime fees and freight bottlenecks.
 - **Backup Stage Manager:** Takes over Track 2 mid-afternoon; tests clarity of the ROS sheet, mic-assignment labels, and emergency contacts.
+
+## Line-Level & Implementation Checks
+- **Complete ROS Cue Fields:** Verify every row in the Run of Show has `start_time`, `end_time`, `room`, `owner`, `speaker_phone`, and `local_deck_file` (zero blank owners).
+- **Session Turnover Buffer >= 15 min:** Check consecutive sessions in the same room for `>= 15 min` gap (`>= 20–30 min` for mainstage transitions).
+- **Registration & Restroom Math:** Confirm `Checkin_Stations >= Peak_Arrivals_Per_Min / Desk_Rate` and `Restrooms >= 1 stall / 35–40 guests` for intermissions.
+- **Schedule vs. `.ics` Timezone Parity:** Verify conference web/app schedule timestamps and `.ics` `TZID`/`VTIMEZONE` offsets match venue local time identically.
+- **Independent Crew Comms:** Confirm ROS assigns dedicated radio/walkie channels per team (stage, registration, catering, medical) independent of venue Wi-Fi.
+- **Circuit & Accessibility Check:** Verify AV/catering power drops sit on separate circuits (`<= 80%` load) and every stage/room lists step-free access and allergen labeling.
+
+## Verification Commands
+```bash
+# Flag missing owners, rooms, or TBD items in Run of Show files
+rg -n "TBD|TODO" *ros* *run-of-show* *schedule* *.md *.csv
+
+# Verify ROS CSV has no blank owners and >= 15-minute gaps between same-room sessions
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[i+2 for i,x in enumerate(r) if not x.get("owner") or not x.get("room")]; print("ROS rows missing owner/room:", bad)' run_of_show.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

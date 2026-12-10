@@ -3,6 +3,7 @@ id: business-and-finance/growth-and-sales/sales-playbooks-and-pipelines
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [sales-pipeline, qualification, forecasting, discovery, deal-desk]
+file_types: []
 ---
 # Domain Playbook: Sales Playbooks & Pipelines
 
@@ -42,6 +43,14 @@ tags: [sales-pipeline, qualification, forecasting, discovery, deal-desk]
 - **Silent Economic Buyer**: Never joins a call until redlines hit legal, then cuts scope or kills the deal.
 - **Overburdened SE**: Pulled into unqualified early demos because discovery gatekeeping is missing.
 - **Strict CRO / RevOps Lead**: Audits stage aging, multi-threading count, and historical conversion math.
+
+## Line-Level & Implementation Checks
+- **Buyer-Action Stage Exit Criteria**: Verify every pipeline stage transition requires an observable buyer commitment (e.g., mutual NDA executed, technical validation criteria signed, procurement ticket opened), not seller activity ("sent deck").
+- **MEDDPICC / SPICED Field Completeness**: Check Commit-forecasted deals for non-empty Economic Buyer identity, quantified pain/ROI, decision process steps, and paper-process timeline.
+- **Stage Aging & Ghost-Deal Threshold**: Flag any opportunity sitting `> 2x` median stage duration with zero scheduled next-step calendar event.
+- **Multi-Threading Minimum**: Verify Stage 3+ enterprise deals (`>= $25k` ACV) have `>= 2` engaged buyer contacts across business and InfoSec/procurement.
+- **POC Success Criteria & End Date**: Confirm every pilot/POC Mutual Action Plan specifies written pass/fail metrics, a hard end date (`<= 30 days`), and pre-agreed commercial pricing upon pass.
+- **Deal-Desk Approval Mapping**: Verify non-standard terms (Net-60/90, custom SLA, termination for convenience, roadmap commitments) map to explicit Finance/Legal/PM approvers.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

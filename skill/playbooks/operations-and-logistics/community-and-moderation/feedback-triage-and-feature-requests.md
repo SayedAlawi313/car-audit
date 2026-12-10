@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/feedback-triage-and-featur
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [feedback, triage, feature-requests, roadmap, product-ops]
+file_types: ["*.csv", "*.json", "*.md", "*triage*", "*roadmap*", "*template*"]
 ---
 # Domain Playbook: Feedback Triage and Feature Requests
 
@@ -46,6 +47,23 @@ tags: [feedback, triage, feature-requests, roadmap, product-ops]
 - **Time-Starved Product Manager:** Has 60 minutes/week for triage; tests duplicate-merge tooling, problem-first forms, and clear status definitions.
 - **First-Time Requester:** Searches quickly before posting; tests auto-suggest deduplication and clear feedback-vs-bug routing.
 - **Customer Success / Support Rep:** Needs to log customer pain on a call in 20 seconds; tests lightweight internal proxy-vote tagging.
+
+## Line-Level & Implementation Checks
+- **Problem-First Intake Fields:** Verify feature request template requires `Current Workflow`, `Pain / Workaround`, and `Impact` fields—not a bare title/solution box.
+- **Strict Status Enum & Window:** Confirm roadmap/triage schema uses explicit states (`Under Review`, `Planned`, `In Progress`, `Shipped`, `Not Planned`) and every `Planned` item has a target quarter/release window.
+- **Weighted Priority Score:** Check scoring formula weights `support_ticket_count`, `customer_segment`/`ARR_impact`, and `strategic_fit` rather than sorting purely by raw `upvotes`.
+- **Duplicate-Merge Preservation:** Verify triage workflow merges duplicate threads into one canonical ID while preserving combined `vote_count` and `subscriber_list`.
+- **Triage Capacity & Staleness SLA:** Check backlog CSV/export for any item in `Under Review` / `Needs Triage` older than `30 days` without an assigned `triage_owner`.
+- **Rationale on `Not Planned`:** Confirm closure macros for `Not Planned` require a non-empty `rationale` field (never silent stale-bot auto-close).
+
+## Verification Commands
+```bash
+# Flag Planned roadmap items missing a target release window or TBD entries
+rg -n "TBD|TODO|Planned.*(unscheduled|no eta)" *roadmap* *triage* *.md
+
+# Find untriaged feedback rows older than 30 days or missing an owner
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["id"] for x in r if x.get("status") in ("New","Needs Review") and not x.get("owner")]; print("Unowned triage items:", bad)' feedback_backlog.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

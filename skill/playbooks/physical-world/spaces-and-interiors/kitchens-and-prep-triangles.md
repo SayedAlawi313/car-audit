@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/kitchens-and-prep-triangles
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [kitchen-layout, work-triangle, ventilation, appliance-circuits, food-prep]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*kitchen*", "*layout*", "*floorplan*"]
 ---
 
 # Domain Playbook: Kitchens & Prep Triangles
@@ -26,6 +27,18 @@ tags: [kitchen-layout, work-triangle, ventilation, appliance-circuits, food-prep
    - Size hood at `100 CFM per 10,000 BTU` of gas burners (or `~300–400 CFM` for induction/electric); subtract `25–50 CFM` per 90° duct elbow. If hood exceeds `400 CFM`, check local code for conditioned makeup air so negative pressure does not backdraft water heaters/fireplaces.
 4. **Hot-Zone & Hands-Full Door Check**:
    - Never place main traffic corridor through the sink-to-stove carry path (boiling water carry risk). Verify oven/dishwasher doors do not trap a cook in a dead-end galley (`>= 90 cm` bypass around open door).
+
+## Line-Level & Implementation Checks
+- **Work-Triangle & Landing Dimensions**: Verify triangle legs (`120–270 cm` each, sum `4.0–7.9 m`), fridge landing (`>= 38 cm`), sink (`>= 60/45 cm`), range (`>= 38/30 cm`), and `>= 5 cm` wall filler beside fridge hinge.
+- **Aisle & Door-Swing Clearances**: Confirm `>= 105 cm` single-cook / `>= 120 cm` two-cook aisles and verify open dishwasher (`65 cm`) does not lock trash pull-out or corner drawers.
+- **Circuit & Makeup-Air Specs**: Verify `>= 2` separate `20A` GFCI countertop circuits, `40–50A / 240V` feed + `>= 5 cm` under-counter cooling for induction, and makeup air if ducted hood `>400 CFM`.
+- **Fire & Microwave Height**: Confirm Class ABC/K extinguisher reach and microwave mounted `<= 145 cm` (eye-level max).
+
+## Verification Commands
+```bash
+# Check kitchen layout/plan files for unresolved placeholders or missing GFCI/CFM specs
+rg -n "(TBD|TODO|PLACEHOLDER|recirculating)" *kitchen* *layout* *floorplan* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

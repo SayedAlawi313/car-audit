@@ -3,6 +3,7 @@ id: technology/hardware-and-robotics/pcb-power-and-thermal
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [pcb, power-integrity, thermal, esd, emc]
+file_types: ["*.kicad_pcb", "*.kicad_sch", "*.sch", "*.brd", "*.csv"]
 ---
 # Domain Playbook: PCB Power and Thermal
 
@@ -43,6 +44,16 @@ tags: [pcb, power-integrity, thermal, esd, emc]
 - **Static-Zap Field User**: Touches exposed metal housing and plugs USB cables on dry carpet before checking ESD diode placement.
 - **Footprint & Pin-1 Skeptic**: Verifies every non-standard SOT/QFN pin numbering and connector orientation against physical 3D step + datasheet.
 - **Transient & Inrush Prober**: Hot-plugs long inductive power leads and trips shorts to test TVS clamping and fuse clearing.
+
+## Line-Level & Implementation Checks
+- **Absolute-maximum & derating margin**: Verify every regulator, MOSFET, and capacitor voltage/current/power rating in the schematic/BOM has >= 20% voltage derating (and accounts for MLCC DC-bias loss at `V_op`).
+- **ESD & reverse-polarity placement**: Check every external connector net (USB, UART, CAN, power input) passes through a TVS/ESD diode or reverse-polarity FET before reaching MCU/IC pins.
+- **Continuous ground return & crystal isolation**: Inspect PCB layers so no high-speed differential/SPI trace crosses a ground-plane split and crystal traces stay short with a guard ring.
+- **LDO thermal dissipation guard**: Flag any linear regulator with `(Vin_max - Vout) * I_load > 0.5W` lacking dedicated thermal vias or a buck converter replacement.
+
+## Verification Commands
+- `kicad-cli sch erc --exit-code-violations schematic.kicad_sch` — runs Electrical Rules Check for floating pins, power-flag errors, and pin-direction conflicts.
+- `kicad-cli pcb drc --exit-code-violations board.kicad_pcb` — verifies trace-width/clearance, copper-to-edge, and creepage rules.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

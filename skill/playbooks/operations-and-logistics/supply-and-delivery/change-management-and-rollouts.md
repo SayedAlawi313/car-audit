@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/change-management-and-rollouts
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [change-management, rollouts, adoption, training, governance]
+file_types: ["*.md", "*.csv", "*.xlsx", "*rollout*", "*enablement*", "*comms*"]
 ---
 # Domain Playbook: Change Management and Rollouts
 
@@ -46,6 +47,23 @@ tags: [change-management, rollouts, adoption, training, governance]
 - **Shift / Field Worker:** Has 5 minutes between dispatches on a phone; tests mobile job aids, concise visual guides, and paid training time.
 - **Post-Launch New Hire (Week 6):** Missed all live townhalls and launch Slack threads; tests self-serve documentation and default onboarding templates.
 - **Rollout Champion / Floor-Walker:** Answers real-time questions in Week 1; tests escalation paths for unexpected workflow bugs.
+
+## Line-Level & Implementation Checks
+- **Representative Wave-1 Pilot:** Verify Wave-1 pilot roster (`5–15%`) explicitly includes skeptical high-volume frontline users and regional edge teams—not just HQ volunteers.
+- **Hard Legacy Sunset Date:** Confirm rollout plan specifies an exact `read_only_sunset_date` for old spreadsheets/tools before Wave 2 begins.
+- **Week-1 Support Surge Staffing:** Verify `Allocated_Floor_Walker_Hours >= Affected_Users * 0.30 * Avg_Ticket_Min / 60` for launch week.
+- **Task-Completion & Dummy-Input Telemetry:** Confirm success metrics track end-to-end task time and garbage-input rate (`"N/A"`, `"test"`) rather than email opens or webinar attendance.
+- **Middle-Manager KPI Alignment:** Check manager scorecards for legacy speed/volume KPIs that directly conflict with the new compliant workflow.
+- **Post-Launch & Shift-Worker Access:** Verify 2-minute visual/mobile job aids, multilingual translations where needed, and self-serve onboarding for Week-6+ new hires.
+
+## Verification Commands
+```bash
+# Flag missing sunset dates, TBD milestones, or unowned rollout waves
+rg -n "TBD|TODO|voluntary sunset" *rollout* *enablement* *comms* *.md
+
+# Verify pilot roster CSV includes skeptic/frontline segments and rollout plan has sunset dates
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); segs={x.get("segment") for x in r}; assert "skeptic" in segs or "frontline" in segs, f"Pilot missing skeptics: {segs}"' pilot_roster.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/prds-and-technical-specs
 pillar: technology
 subdomain: ai-and-prompts
 tags: [prd, specs, requirements, traceability, acceptance-criteria]
+file_types: ["*.md", "*prd*", "*spec*", "*rfc*"]
 ---
 # Domain Playbook: PRDs and Technical Specs
 
@@ -45,6 +46,16 @@ tags: [prd, specs, requirements, traceability, acceptance-criteria]
 - **Lazy Contractor**: Implements happy path only if negative/error scenarios lack explicit test cases.
 - **Creative Exploiter**: Finds unthrottled endpoints, negative-quantity discounts, or race windows in multi-step flows.
 - **On-Call SRE (6 Months Later)**: Reads only the spec's failure/rollback section during an outage; fails if degraded modes are undocumented.
+
+## Line-Level & Implementation Checks
+- **Explicit units & bounds on every threshold**: Scan every numeric requirement for explicit units (`ms` vs `s`, `KiB` vs `KB`, `UTC` vs local), inclusive/exclusive operators (`>=` vs `>`), and rounding rules.
+- **Nullable & default value completeness**: Check every field table or JSON payload example specifies behavior when optional fields are omitted, `null`, or empty string `""`.
+- **Example-vs-prose parity**: Compare every inline JSON/SQL/UI example line-by-line against the prose rules (field names, types, requiredness, status codes) to catch drift.
+- **Weasel-word scan**: Flag vague adjectives (`fast`, `scalable`, `user-friendly`, `gracefully`, `etc.`) lacking a measurable numeric SLA or concrete fallback state.
+
+## Verification Commands
+- `npx markdownlint-cli2 "**/*.md"` — checks spec markdown formatting, heading hierarchy, and broken table syntax.
+- `rg -n -i "\\b(fast|scalable|gracefully|user-friendly|appropriate|reasonable|etc\\.)\\b" docs/` — flags subjective/untestable spec phrasing for refinement.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

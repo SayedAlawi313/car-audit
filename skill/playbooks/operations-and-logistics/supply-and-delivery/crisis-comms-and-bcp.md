@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/crisis-comms-and-bcp
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [bcp, crisis-comms, continuity, disaster-recovery, tabletop]
+file_types: ["*.md", "*.pdf", "*.csv", "*bcp*", "*runbook*", "*crisis*"]
 ---
 # Domain Playbook: Crisis Comms and BCP
 
@@ -46,6 +47,23 @@ tags: [bcp, crisis-comms, continuity, disaster-recovery, tabletop]
 - **Frontline Branch / Warehouse Lead:** Runs manual fallback operations for 12 hours; tests offline forms, reconciliation IDs, and customer reassurance scripts.
 - **Absent Primary Owner:** Unreachable on an international flight during the crisis; tests named deputy delegation and credential escrow.
 - **External Auditor / Enterprise Buyer:** Reviews tabletop drill logs and RTO test timestamps; exposes untested paper plans.
+
+## Line-Level & Implementation Checks
+- **Summed Step RTO/RPO Realism:** Verify every Tier 0–2 function's stated `RTO` is `>= Detect + Assemble + Failover_Restore + Data_Verify` (flag 30-min RTO claims backed by manual restores).
+- **Out-of-Band Access Independence:** Confirm BCP runbook, encrypted PDF, conference bridge, and emergency phone tree live *outside* primary corporate SSO/Okta/Slack.
+- **Distinct Command Roles + Deputies:** Verify Incident Commander, Tech/Ops Lead, and Comms Lead are separate named people, each with at least one named backup.
+- **Holding Statement Fact Discipline:** Check pre-drafted customer/press templates for zero premature `"no data compromised"` claims and an explicit next-update cadence (`T+2h`).
+- **72-Hour Breach Clock Path:** Confirm Friday-evening / weekend escalation path reaches Legal & Security within statutory notification windows (e.g., 72h GDPR).
+- **Manual Fallback Reconciliation IDs:** Verify offline paper/spreadsheet intake templates include unique transaction/reconciliation IDs to prevent double-billing on restore.
+
+## Verification Commands
+```bash
+# Flag risky premature safety claims, SSO-locked links, or TBD items in BCP/crisis docs
+rg -ni "TBD|TODO|no data (affected|compromised)|zero impact|notion\.so|okta" *bcp* *crisis* *runbook* *.md
+
+# Verify emergency contact CSV has zero blank phone numbers or single-owner roles
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["role"] for x in r if not x.get("phone") or not x.get("backup_name")]; print("Incomplete BCP contacts:", bad)' bcp_contacts.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

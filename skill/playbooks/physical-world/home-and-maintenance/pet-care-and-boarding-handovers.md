@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/pet-care-and-boarding-handovers
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [pet-care, boarding, handover, veterinary, safety]
+file_types: ["*.md", "*.csv", "*pet*", "*boarding*", "*handover*"]
 ---
 
 # Domain Playbook: Pet Care & Boarding Handovers
@@ -26,6 +27,18 @@ tags: [pet-care, boarding, handover, veterinary, safety]
    - Owner is on a 12-hour flight with zero Wi-Fi when the dog swallows a sock or bloats. Does the sitter have (a) a pre-authorized vet card/credit limit (`e.g., up to $2,500 stabilize without waiting for voice call`), (b) physical transport carrier/car harness, and (c) backup local family contact?
 4. **Multi-Day Separation Stress & Destructive Reset Check**:
    - High-drive pets under sudden routine shifts chew drywall, shred trash, or refuse food for 24–48 hr. Verify sitter knows normal baseline appetite, stool red flags (blood/repeated vomiting = ER), and hiding-spot checks for timid cats (`never assume cat escaped without checking inside sofa/closets`).
+
+## Line-Level & Implementation Checks
+- **Medication & Feeding Measure Precision**: Every meal/med line must state exact unit (`grams`, `mL`, `level tbsp`, `mg`), time window, and food-pairing rule; flag vague `"1 scoop"` or `"as needed"` instructions.
+- **Emergency Vet & Spending Cap Line**: Confirm 24-hour ER clinic address/phone, signed stabilization spending limit (`$`), and local backup keyholder appear at the top of the sheet.
+- **Vaccine Lead-Time & Escape-Barrier Check**: Verify Bordetella/rabies expiry dates (`>= 14 days` pre-boarding) and explicit double-door airlock / gate-latch verification steps.
+- **Toxin & Species-Specific Red Flags**: Confirm `"no lilies/xylitol/grapes"` and urgent flags (e.g., male cat litter straining `<24 h`, bloat, insulin meal refusal) are listed.
+
+## Verification Commands
+```bash
+# Check pet handover sheets for vague scoop units or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|1 scoop|\[ \])" *pet* *boarding* *handover* 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

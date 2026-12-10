@@ -3,6 +3,7 @@ id: creative-and-media/publishing/technical-blogs-and-devrel
 pillar: creative-and-media
 subdomain: publishing
 tags: [devrel, technical-blog, engineering, tutorials, code-samples]
+file_types: ["*.md", "*.mdx", "*.html"]
 ---
 # Domain Playbook: Technical Blogs and DevRel
 
@@ -42,6 +43,23 @@ tags: [devrel, technical-blog, engineering, tutorials, code-samples]
 - **Time-Crunched Implementer**: Copies code block #2 straight into terminal; leaves if it errors.
 - **Security / Compliance Reviewer**: Flags leaked internal URLs, insecure `chmod 777` / `curl | sh` habits, or raw secrets.
 - **DevRel Editor**: Guards narrative clarity, version pinning, and authentic developer-first tone.
+
+## Line-Level & Implementation Checks
+- **Fenced Code Block Language & Closure**: Verify every fenced code block has an explicit language tag (`bash`, `python`, `ts`, `json`, `yaml`) and matching closing fence.
+- **Dependency Version Pinning**: Scan install commands (`npm install`, `pip install`, `cargo add`, `docker pull`) for unpinned `@latest` or bare package names where a pinned version is needed for reproducibility.
+- **Secret & Internal Hostname Hygiene**: Flag any realistic API key prefixes (`sk-`, `ghp_`, `AKIA`, `xoxb-`), `.env` secrets, or internal staging domains (`*.internal`, `10.*`, `192.168.*`) instead of `<API_TOKEN>` / `example.com` placeholders.
+- **Unsafe Command & Placeholder Markers**: Check shell snippets for unguarded `chmod 777` or `curl ... | sh` patterns, and ensure user-supplied arguments use explicit `<placeholder>` angle-bracket syntax.
+- **Expected Output & Frontmatter Completeness**: Verify non-trivial CLI/API code blocks are followed by expected output/response blocks and frontmatter contains `title`, `description`, `date`, and `tags`.
+- **Link & Image Alt-Text Integrity**: Confirm all markdown links and image embeds have non-empty alt text, zero broken relative paths, and HTTPS URLs (except `localhost`).
+
+## Verification Commands
+```bash
+# Scan for leaked token prefixes, internal IPs, unsafe commands, or TODO/TBD markers
+rg -n "(sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{16}|chmod 777|TODO|TBD)" *.md *.mdx
+# Check fenced code blocks for balanced fences and missing language tags + empty image alt text
+python3 -c "import glob, re; [print(f, 'unbalanced fences') for f in glob.glob('*.md')+glob.glob('*.mdx') if open(f).read().count('\`\`\`') % 2 != 0]"
+rg -n '!\[\]\(' *.md *.mdx
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: technology/ai-and-prompts/rag-and-context-engineering
 pillar: technology
 subdomain: ai-and-prompts
 tags: [rag, retrieval, chunking, embeddings, context-engineering]
+file_types: ["*.py", "*.ts", "*.js", "*.sql", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: RAG and Context Engineering
 
@@ -43,6 +44,17 @@ tags: [rag, retrieval, chunking, embeddings, context-engineering]
 - **Cross-Tenant Prober**: Attempts to surface restricted HR/financial chunks via broad summarization queries.
 - **Version-Blind User**: Asks "what is our refund policy?" when 2023, 2024, and 2026 drafts all sit in the index.
 - **Unanswerable Questioner**: Asks out-of-corpus question expecting explicit `"Not found in indexed sources"` instead of pretraining guesswork.
+
+## Line-Level & Implementation Checks
+- **Pre-retrieval ACL filter pushdown**: Verify vector/BM25 query builders pass `tenant_id` / `acl` inside the search `filter` clause before `top_k` ranking, never filtering results in Python/JS *after* retrieval.
+- **Embedding dimension & model-version lock**: Check index metadata stores `embedding_model` and `dim` and asserts equality at query time so mismatched vectors never silently return garbage similarity scores.
+- **Chunker boundary preservation**: Inspect text splitters for markdown/table/code-block awareness (`separators` respecting headings/fences) and non-zero `chunk_overlap` without infinite loops when a single line exceeds `chunk_size`.
+- **Abstention & score threshold**: Verify low-confidence retrieval (`max_score < threshold` or empty `chunks`) short-circuits or injects an explicit `"no relevant sources"` marker instead of calling the generator with noise.
+- **Stream/file cleanup during ingestion**: Confirm document parsers close PDF/file handles (`with fitz.open(...) as doc:`) and delete deleted/superseded source IDs from the vector store.
+
+## Verification Commands
+- `pytest -q tests/rag/` — runs ACL isolation, chunk-boundary, and hybrid-retrieval tests.
+- `ruff check .` / `npx tsc --noEmit` — validates ingestion and retrieval pipeline code quality and types.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

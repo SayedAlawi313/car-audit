@@ -3,6 +3,7 @@ id: technology/hardware-and-robotics/embedded-firmware-and-rtos
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [embedded, rtos, firmware, interrupts, watchdogs]
+file_types: ["*.c", "*.h", "*.cpp", "*.hpp", "*.rs", "*.S", "CMakeLists.txt", "Makefile"]
 ---
 # Domain Playbook: Embedded Firmware and RTOS
 
@@ -43,6 +44,17 @@ tags: [embedded, rtos, firmware, interrupts, watchdogs]
 - **DMA Tear Hunter**: Fires concurrent high-rate ADC DMA and SPI interrupts to expose missing memory barriers and cache invalidations.
 - **Cold-Boot Power Glitcher**: Bounces supply voltage rapidly around BOR threshold to catch corrupted EEPROM/flash state and floating pins.
 - **Stack-Overflow Fuzzer**: Triggers deepest call chain + worst-case nested interrupts simultaneously.
+
+## Line-Level & Implementation Checks
+- **Rollover-safe tick subtraction**: Check every timeout comparison uses unsigned modular difference (`(uint32_t)(now - start) >= timeout_ms`), never `now >= deadline`.
+- **ISR-safe & non-blocking primitives**: Verify interrupt handlers (`*_IRQHandler`) never call `malloc`/`free`, `printf`, or blocking mutex locks (`xSemaphoreTake` instead of `xSemaphoreTakeFromISR`).
+- **Volatile & memory-barrier discipline**: Confirm variables shared between ISRs and tasks are `volatile` or `_Atomic` (with `__DMB()` / `dma_sync` around DMA buffers) and `sizeof <= bus_width` or guarded by critical sections.
+- **Watchdog feed placement**: Verify `IWDG_ReloadCounter()` / `wdt_feed()` runs only in the main health-checked supervision loop, never inside a periodic timer ISR.
+
+## Verification Commands
+- `cppcheck --enable=warning,portability,performance src/` — catches uninitialized structs, signed overflow, and ISR/deadlock anti-patterns in C/C++.
+- `cargo clippy --all-targets -- -D warnings` / `arm-none-eabi-size build/firmware.elf` — checks Rust embedded lints and `.bss`/`.data`/flash section budgets.
+- `ctest --output-on-failure` — runs host-side unit tests for ring-buffer, rollover-math, and state-machine logic.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

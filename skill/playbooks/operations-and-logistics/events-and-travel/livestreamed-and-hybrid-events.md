@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/livestreamed-and-hybrid-events
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [livestream, hybrid, broadcast, moderation, av]
+file_types: ["*.json", "*.yaml", "*.ics", "*.md", "*runbook*", "*av*", "*stream*"]
 ---
 # Domain Playbook: Livestreamed and Hybrid Events
 
@@ -46,6 +47,23 @@ tags: [livestream, hybrid, broadcast, moderation, av]
 - **Live Chat Moderator:** Handles 200 messages/min + Q&A curation; tests slow-mode controls, spam purge, and clean Slack/cue handoff to the stage MC.
 - **Deaf / Hard-of-Hearing Viewer:** Relies on real-time captions and unobstructed ASL box; tests overlay positioning and audio transcript accuracy.
 - **Solo Broadcast Tech (During Drop):** Must recover encoder outage in < 60s; tests pre-configured backup slate, dual recording, and Stream Monitor alert loop.
+
+## Line-Level & Implementation Checks
+- **Dedicated Upload Bandwidth Math:** Verify wired encoder Ethernet provides `>= 2.5x` stream bitrate (`>= 20 Mbps` symmetric for 1080p + remote return feeds) isolated from attendee Wi-Fi.
+- **Direct Slide Capture & Mix-Minus:** Confirm slides route directly via capture card/clean share into switcher (never camera-on-screen) and remote callers sit on a mix-minus bus.
+- **Dual Local + Cloud Recording:** Verify local ISO recording on encoder/camera is enabled alongside cloud CDN recording so network drops don't lose the replay.
+- **Failover Slate & Recovery SLA:** Confirm backup RTMP/cellular stream and holding slate are pre-configured and tested for `< 30 sec` cutover.
+- **Calendar & Join-Link Hygiene:** Check `.ics` invites and join URLs for matching IANA timezone/DST rules and zero unexpected SSO/account-creation walls.
+- **Overlay & DMCA Compliance:** Verify live caption/ASL box coordinates do not overlap slide lower-thirds, and hold music uses exclusively royalty-free/cleared tracks.
+
+## Verification Commands
+```bash
+# Flag risky broadcast configs (guest Wi-Fi, uncleared music, TBD)
+rg -ni "TBD|TODO|guest wifi|spotify|apple music" *runbook* *av* *stream* *.md *.json *.yaml
+
+# Check .ics calendar invites for explicit TZID or UTC timestamps
+rg -n "DTSTART.*(TZID=|Z$)" *.ics
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

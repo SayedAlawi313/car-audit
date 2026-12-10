@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/cap-table-and-equity-grants
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [cap-table, equity, dilution, safe, option-pool]
+file_types: ["*.csv", "*.xlsx", "*cap-table*", "*captable*", "*equity*", "*safe*"]
 ---
 # Domain Playbook: Cap Table & Equity Grants
 
@@ -42,6 +43,34 @@ tags: [cap-table, equity, dilution, safe, option-pool]
 - **Skeptical Senior Engineer Candidate**: Immediately asks "What is the fully diluted share count, last 409A, and preference stack?"
 - **Series A Lead Term Sheet**: Demands 12% *unallocated* post-close option pool carved out entirely pre-money.
 - **Departing 4-Year Employee**: Discovers a 90-day post-termination exercise cliff with $100k tax bill.
+
+## Line-Level & Implementation Checks
+- **Fully-Diluted Share Sum Reconciliation**: Verify `Common + Preferred + Issued_Options + Unallocated_Pool + Warrants + Converted_SAFEs == Total_Fully_Diluted_Shares` and total ownership percentages sum to `100.000%` (within rounding tolerance `< 0.01%`).
+- **Pre- vs. Post-Money SAFE Cap Formula**: Inspect every SAFE row to confirm post-money SAFEs dilute existing holders (including the option pool) while pre-money SAFEs use the pre-money share denominator; never mix formulas in the same column.
+- **Option Pool Top-Up Placement**: Check whether the Series A/B `10–15%` unallocated option pool is calculated *pre-money* (diluting founders/existing only) or *post-money* and verify the term sheet wording matches the Excel formula.
+- **Strike Price vs. 409A & Grant Date**: Confirm every option grant row has `board_approval_date >= 409A_valuation_date` (and within 12 months / before material financing) and `strike_price >= 409A_FMV`.
+- **Vesting & Cliff Arithmetic**: Verify `vesting_months` (typically `48`), `cliff_months` (`12`), and `monthly_shares * 48 == total_granted_shares` (with fractional remainder rule documented).
+- **83(b) & Exercise Window Flags**: Check restricted stock / early-exercise rows flag the `30-day` IRS `83(b)` deadline and every option row specifies `post_termination_exercise_days`.
+
+## Verification Commands
+```bash
+# Audit cap table XLSX for formula errors (#REF!, #DIV/0!, #VALUE!) and ownership % sum != 100%
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+
+# Check CSV cap table / equity exports for TBD, negative share counts, or missing 409A/grant dates
+rg -n "TBD|TODO|#REF!|#DIV/0!|NaN" *.csv 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

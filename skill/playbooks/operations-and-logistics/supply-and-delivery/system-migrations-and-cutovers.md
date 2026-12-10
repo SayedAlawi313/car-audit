@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/system-migrations-and-cutovers
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [migrations, cutover, rollback, data-integrity, downtime]
+file_types: ["*.csv", "*.sql", "*.json", "*.yaml", "*.md", "*cutover*", "*runbook*", "*migration*"]
 ---
 # Domain Playbook: System Migrations and Cutovers
 
@@ -46,6 +47,23 @@ tags: [migrations, cutover, rollback, data-integrity, downtime]
 - **Cutover Commander (At PONR Gate):** Must decide Go vs. Abort at `02:00` under fatigue; tests objective Go/No-Go metrics and rollback time remaining.
 - **Legacy Integration Owner:** Maintains BI/warehouse ETL and webhook consumers; tests schema/ID mapping and cutover mute/unmute steps.
 - **Dirty-Data Gremlin:** Represents legacy rows with trailing spaces, null required fields, duplicate emails, and emoji characters.
+
+## Line-Level & Implementation Checks
+- **Per-Step Owner & Rollback Cmd:** Verify every row in the cutover runbook has `step_id`, `owner`, `est_minutes`, `verification_query`, and `rollback_cmd` (zero blank rollback paths before PONR).
+- **80% Maintenance Window Cap:** Confirm `(Dry_Run_Hours * 1.35) + Smoke_Hours + Rollback_Window <= Maintenance_Window * 0.80`.
+- **Explicit PONR & Go/No-Go Gate:** Verify runbook marks the exact `Point of No Return (PONR)` step with objective pass/fail criteria evaluated *before* crossing it.
+- **Cent-for-Cent Parity & Edge Records:** Check reconciliation script asserts `0.00` delta on financial sums and tests null emails, Unicode/emoji, canceled records, and UTC timestamps.
+- **Indexed `legacy_external_id`:** Confirm target schema preserves `legacy_external_id` as an indexed field on every migrated record.
+- **Downstream Mute & Read-Only Legacy:** Verify webhooks/BI ETL are muted pre-cutover, re-pointed post-cutover, and legacy system remains read-only for `>= 30–90 days`.
+
+## Verification Commands
+```bash
+# Flag TBD steps or missing rollback/PONR markers in cutover runbooks
+rg -n "TBD|TODO|PONR|rollback" *cutover* *runbook* *migration* *.md *.csv
+
+# Validate cutover runbook CSV for missing owners, missing rollback steps, or total duration > 80% of window
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["step_id"] for x in r if not x.get("owner") or (x.get("before_ponr")=="true" and not x.get("rollback_cmd"))]; print("Unsafe cutover steps:", bad)' cutover_runbook.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

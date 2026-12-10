@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/marketplace-liquidity-and-take-ra
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [marketplace, liquidity, take-rate, gmv, disintermediation]
+file_types: ["*.csv", "*.xlsx", "*.md", "*marketplace*", "*take-rate*", "*liquidity*"]
 ---
 # Domain Playbook: Marketplace Liquidity & Take Rates
 
@@ -43,6 +44,32 @@ tags: [marketplace, liquidity, take-rate, gmv, disintermediation]
 - **Fraudulent Chargeback Ring**: Targets high-AOV marketplace categories where platform only pockets 8% yet absorbs 100% dispute risk.
 - **Under-Utilized Supply Partner**: Leaves platform after 3 weeks of zero bookings because marketing launched wrong city cell.
 - **Unit-Economics Investor**: Strips GMV and promo contra-revenue to check true repeat contribution margin without subsidies.
+
+## Line-Level & Implementation Checks
+- **GMV vs. Net Revenue Separation**: Verify every table, formula, and chart labels `GMV` separately from `Net Revenue = GMV * Take_Rate% - Contra_Revenue_Promos`, never summing GMV into top-line SaaS/platform revenue.
+- **Atomic Cell Granularity**: Check liquidity metrics (`supply_count`, `demand_requests`, `fill_rate`, `time_to_match`) are computed per atomic market cell (`city x category x time_window`), never only as blended national averages.
+- **Unit Contribution Margin Arithmetic**: Verify `Contribution_Per_Order = (AOV * Take_Rate%) - Payment_Processing_Fee - Escrow_Payout_Fee - Fraud_Chargeback_Reserve - Promo_Subsidy - Variable_Support_Cost` uses actual AOV and includes 100%-of-GMV chargeback exposure.
+- **Take-Rate Tier & Rounding Rules**: Check fee tiers (e.g., `15%` up to `$1k`, `10%` above `$1k`) specify marginal vs. cliff calculation and exact cent rounding so seller payouts reconcile to the penny.
+- **Subsidy Graduation & Clawback Rules**: Verify promo/subsidy budget rows specify exact expiration order/date (`Order #1–2` only) and refund/cancellation clawback logic so cancelled orders don't leave negative take-rate payouts.
+
+## Verification Commands
+```bash
+# Check marketplace CSV/XLSX models for formula errors, NaN values, or TBD cells
+rg -n "TBD|TODO|#REF!|#DIV/0!|#VALUE!|NaN" *.csv *.md 2>/dev/null || true
+
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

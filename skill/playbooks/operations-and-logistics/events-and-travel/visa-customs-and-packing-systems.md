@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/visa-customs-and-packing-systems
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [visas, customs, packing, compliance, border]
+file_types: ["*.csv", "*.xlsx", "*.md", "*checklist*", "*packing*", "*customs*", "*carnet*"]
 ---
 # Domain Playbook: Visa, Customs, and Packing Systems
 
@@ -46,6 +47,23 @@ tags: [visas, customs, packing, compliance, border]
 - **Daily Prescription Traveler:** Carries refrigerated or controlled medications; tests original pharmacy labels, doctor letters, import permits, and carry-on-only rule.
 - **Budget Multi-Carrier Hopper:** Connects from long-haul business to a strict 7 kg regional carrier; tests weight/size compliance and gate-check safety.
 - **Border / Customs Inspector:** Checks intent, hotel proof, return ticket, commercial goods, and prohibited agricultural/med items under zero-discretion rules.
+
+## Line-Level & Implementation Checks
+- **Passport Return-Date + 6 Months:** Verify every traveler's `passport_expiry >= return_date + 180 days` (not departure date!) and `>= 2` contiguous blank visa pages.
+- **Destination + Transit Visa Matrix:** Check entry AND airside/landside transit visa/eTA rules for *every* traveler's passport nationality across all layover countries (`>= 45 business days` lead time).
+- **Carry-On-Only Criticals:** Confirm 100% of prescription meds (original pharmacy labels + destination legality check), travel docs, 48h clothes, and spare lithium batteries (`<= 100 Wh`) are assigned to carry-on—zero in checked bags.
+- **Strictest-Leg Weight & Gauge:** Check carry-on weight against the strictest regional/LCC leg on the ticket (e.g., `7 kg / 15 lb`), not just the long-haul mainline leg.
+- **Commercial Gear & Re-Import Proof:** Verify trade-show/AV hardware manifests list serial numbers, `ATA Carnet` or `CBP Form 4457`, and RF/drone import permits where applicable.
+- **Voltage & Plug Compatibility:** Confirm heat/power tools match destination `230V/120V` rating (not just physical pin adapter).
+
+## Verification Commands
+```bash
+# Flag dangerous packing assignments (meds/batteries in checked luggage) or TBD items
+rg -ni "TBD|TODO|checked.*(lithium|battery|insulin|passport)" *packing* *checklist* *.md *.csv
+
+# Validate traveler passport expiry >= return_date + 180 days in traveler CSV
+python3 -c 'import csv,datetime as dt,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["name"] for x in r if (dt.date.fromisoformat(x["passport_expiry"])-dt.date.fromisoformat(x["return_date"])).days < 180]; print("Passport <6mo past return:", bad)' travelers.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

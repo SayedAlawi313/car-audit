@@ -3,6 +3,7 @@ id: technology/software/infra-and-sre/observability-and-alerting
 pillar: technology
 subdomain: software
 tags: [observability, slo, prometheus, tracing, alerting]
+file_types: ["*.yml", "*.yaml", "*.json", "*.promql", "*.tf", "*.py", "*.ts", "*.go"]
 ---
 # Domain Playbook: Observability & Alerting
 
@@ -45,6 +46,17 @@ tags: [observability, slo, prometheus, tracing, alerting]
 - **3 AM Sleep-Deprived On-Call**: Receives an alert with zero dashboard link, zero runbook, and no distinction between a 1-user glitch and full outage.
 - **PII Compliance Auditor**: Greps centralized logs for `password`, `token`, `Bearer`, and credit-card patterns.
 - **Async Queue Mystery**: Investigates a missing order that passed API `202 Accepted` and failed inside a worker 4 minutes later.
+
+## Line-Level & Implementation Checks
+- **Bounded metric label cardinality**: Inspect every `counter.inc({...})` / `histogram.observe({...})` call to ensure labels use normalized route templates (`/users/:id`), status classes, and never raw `user_id`, `email`, or full URLs.
+- **PII & secret redaction in loggers**: Verify structured logger configs (`pino`, `winston`, `structlog`, OTel collector) define `redact` paths for `authorization`, `cookie`, `password`, `token`, and `ssn`.
+- **Exception & `trace_id` propagation**: Check `catch` blocks never silently swallow errors without incrementing an error counter and logging `trace_id`/`request_id`, and async queue producers inject `traceparent`.
+- **Alert runbook & min-volume gates**: Verify Prometheus/alert rules include `annotations.runbook_url` and guard rate divisions with `> min_rps` so low-traffic endpoints don't false-page.
+
+## Verification Commands
+- `promtool check rules alerts/*.yml` — validates PromQL syntax, label names, and alert rule schemas.
+- `yamllint observability/` — checks OTel collector, Prometheus, and Alertmanager YAML configs.
+- `pytest -q tests/telemetry/` / `npm test` — verifies log redaction filters and `trace_id` propagation across async boundaries.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

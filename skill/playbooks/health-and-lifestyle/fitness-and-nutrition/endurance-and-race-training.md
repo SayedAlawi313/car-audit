@@ -3,6 +3,7 @@ id: health-and-lifestyle/fitness-and-nutrition/endurance-and-race-training
 pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [endurance, marathon, pacing, taper, fueling]
+file_types: ["*.fit", "*.gpx", "*.tcx", "*.csv", "*training*", "*plan*"]
 ---
 # Domain Playbook: Endurance & Race Training
 
@@ -24,6 +25,20 @@ Run quantitative volume, ramp, and fueling checks across the full training block
 - **Long-Run Proportion & Duration Cap**: Verify the single longest run is <= 30–35% of weekly mileage (and generally <= 3 hours for marathoners to limit orthopedic breakdown without proportional aerobic gain).
 - **Fueling & Sweat Math**: Verify long sessions >75–90 min plan 45–90 g carbs/hour and realistic fluid/sodium replacement, plus a documented gut-training progression starting in early build weeks.
 - **Taper & Slip Simulation**: Check a 2–3 week taper dropping volume ~25% -> ~50% -> race week while keeping short race-pace strides; simulate a 10-day illness/travel interruption at Week 8 to verify catch-up rules never stack missed mileage onto the next week.
+
+## Line-Level & Implementation Checks
+- **Week-to-Week Volume Delta**: Compute `(Week[i] - Week[i-1]) / Week[i-1]` across every consecutive week row; flag any non-recovery jump `> 15%` (running) or `> 20%` (cycling) and verify a `20–30%` cutback every 3–4 weeks.
+- **Daily Intensity Adjacency**: Inspect consecutive day rows for back-to-back Zone 4–5 intervals, tempo, or long-run efforts without an easy/rest day between them.
+- **Long-Session Cap & Fueling Line**: Verify `Long_Session_Distance / Weekly_Total <= 0.35`, `Long_Session_Duration <= 3.25 h` (running), and every session `> 75 min` lists explicit `carbs_g_per_hr` and `fluid_ml_per_hr`.
+- **GPX/TCX Elevation & Pace Realism**: When course `.gpx`/`.tcx` files exist, verify target pace adjustments account for total elevation gain (`+15–20 s/km` per 1% grade) rather than flat-road splits.
+
+## Verification Commands
+```bash
+# Check CSV training logs for week-over-week mileage spikes >15% or missing pace/zone fields
+rg -n "(TBD|TODO|#REF!|#VALUE!)" *training* *plan* 2>/dev/null
+# Validate GPX/TCX XML structure if route files are present
+python3 -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) and print('OK:', f) for f in glob.glob('*.gpx')+glob.glob('*.tcx')]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

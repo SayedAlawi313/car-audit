@@ -3,6 +3,7 @@ id: health-and-lifestyle/sleep-and-recovery/stress-and-nervous-system-routines
 pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [stress, nervous-system, breathwork, vagal, regulation]
+file_types: []
 ---
 # Domain Playbook: Stress & Nervous System Routines
 
@@ -23,6 +24,12 @@ Run quantitative dosing, timing, and real-world friction checks:
 - **Compliance Under Stress-Level 8/10**: Simulate a peak panic/anger moment—if the plan requires 20 minutes of quiet meditation or complex journaling when triggered, mark as non-executable under load.
 - **Caffeine & Stimulant Confounder Check**: Audit daily caffeine/pre-workout intake alongside "unexplained afternoon anxiety"; flag >300–400 mg/day or fasted morning espresso spikes.
 - **Baseline Weekly Dose Check**: Verify 10–15 min/day of low-stimulus regulation (nature walk without podcasts, NSDR, gentle mobility) rather than expecting a single Sunday bath to offset 60 hours of tension.
+
+## Line-Level & Implementation Checks
+- **Acute-Tool Time & Friction Cap**: Verify the acute rescue step executes in `<= 180 seconds`, seated/standing in normal clothes, with zero app or mat dependency.
+- **Exhale-to-Inhale Ratio & Timing**: For evening/calming breathwork, verify `Exhale >= 1.5 * Inhale` and flag rapid cyclic hyperventilation or long breath-holds within `2 hours` of sleep or in asthma/panic-prone users.
+- **Eyes-Open / Movement Fallback**: Confirm every stillness protocol includes an eyes-open grounding or rhythmic-walk alternative for agitated or trauma-sensitive states.
+- **Stimulant & Upstream-Load Check**: Cross-check daily caffeine (`<= 300 mg`) and sleep floor (`>= 7 h`) alongside stress-symptom targets.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

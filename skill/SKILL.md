@@ -9,9 +9,9 @@ Adversarial pre-execution audit engine. Stress-test artifacts before execution�
 
 ## Core Guardrails
 
-1. **Read-only by default:** Never modify target files during an audit. Output the structured report and stop to wait for user IDs.
-2. **Concrete evidence over vague opinion:** Every finding must cite an exact section/line, trace a failure path, and propose a falsifiable fix.
-3. **Progressive disclosure:** Load only the active mode doc and 1–2 relevant leaf playbooks; never bulk-load the full atlas.
+1. **Read-only by default:** Never modify target files during an audit. Non-mutating verification commands (tests, linters, typecheckers, validators) are permitted; output the structured report and stop to wait for user IDs.
+2. **Concrete evidence over vague opinion:** Every finding must cite an exact file/line or section, trace a failure path, and propose a falsifiable fix.
+3. **Inventory-then-route (progressive disclosure):** Load only the active mode doc and 1 matching leaf playbook per distinct file/artifact type in the target (removing the 1–2 cap for multi-type targets); never bulk-load unrelated leaves.
 4. **No fabricated execution:** Never claim a command, test, or calculation ran unless you actually observed its output.
 5. **Privacy before upstream sharing:** Never propose or push user names, orgs, local paths, endpoints, or secrets upstream.
 
@@ -27,7 +27,7 @@ Fix IDs: `C` = Change, `A` = Add, `R` = Remove.
 
 ## Macro-Pillar Playbook Router (7 Pillars + Fallback)
 
-Select 1–2 Macro-Pillars below, traverse `_index.md` routers (or `tree.json`) to 1–2 leaf playbooks, and optionally load `catalogs/stress-scenarios.md` when cross-domain stress prompts are needed.
+Inventory all files/sections in the target, group them by file/artifact type (`file_types` in `tree.json`), and load **every matching leaf playbook** (1 per distinct type) for **dual-granularity auditing** (macro architecture/UX/security + micro `## Line-Level & Implementation Checks` and `## Verification Commands`). Use `catalogs/stress-scenarios.md` for cross-domain stress prompts.
 
 | Macro-Pillar | Scope | Router Path |
 | :--- | :--- | :--- |
@@ -44,6 +44,6 @@ Select 1–2 Macro-Pillars below, traverse `_index.md` routers (or `tree.json`) 
 
 No local clone or install is required to run an audit against the full atlas:
 
-- **1-Hop Fast Lookup (`tree.json`):** Fetch `https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json` (via `web_fetch`, `curl`, `gh api`, or GitHub MCP `get_file_contents` on `Toroko0/car-audit`) to search all pillars, subdomains, tags, and leaf paths in one request, then fetch only the 1–2 matching leaf URLs under `https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/<leaf.path>`.
+- **1-Hop Fast Lookup (`tree.json`):** Fetch `https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json` (via `web_fetch`, `curl`, `gh api`, or GitHub MCP `get_file_contents` on `Toroko0/car-audit`) to match all target `file_types`, pillars, subdomains, and tags in one request, then fetch every matching leaf URL (1 per distinct file/artifact type) under `https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/<leaf.path>`.
 - **Multi-Hop Router Traversal:** When `tree.json` is not used, fetch `https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/<pillar>/_index.md` -> subdomain `_index.md` -> target leaf `.md` (or fall back to `playbooks/_first-principles-fallback.md`).
 - **Upstream Contributions:** If the audit discovers a reusable edge case or Topic Gap, wait for the user to reply `contribute`, then follow `modes/retro-mode.md` (scrubbed privacy gate + 3 remote GitHub channels).

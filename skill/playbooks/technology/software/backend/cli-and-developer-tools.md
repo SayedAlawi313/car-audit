@@ -3,6 +3,7 @@ id: technology/software/backend/cli-and-developer-tools
 pillar: technology
 subdomain: software
 tags: [cli, dx, exit-codes, tty, packaging]
+file_types: ["*.py", "*.ts", "*.js", "*.go", "*.rs", "*.sh", "Makefile"]
 ---
 # Domain Playbook: CLI & Developer Tools
 
@@ -45,6 +46,16 @@ tags: [cli, dx, exit-codes, tty, packaging]
 - **Windows Developer**: Runs from a directory containing spaces (`My Projects`), CRLF line endings, and PowerShell 5.1.
 - **Impatient Ctrl-C User**: Hits `Ctrl-C` 200ms into a config migration expecting zero corrupted files or orphaned lockfiles.
 - **Scripted Automation Caller**: Relies on stable exit codes (`0` vs `1` vs `2`) and `--json` schema across minor versions.
+
+## Line-Level & Implementation Checks
+- **Stream separation (`stdout` vs `stderr`)**: Verify machine-readable output (`--json`, primary results) writes to `stdout`, while logs, warnings, and spinners write strictly to `stderr` (`console.error` / `sys.stderr`).
+- **Atomic file writes & handle cleanup**: Check config/state writes write to a sibling `.tmp` file, `fsync`/`flush`, and `rename()`/`os.replace()` atomically; wrap file/socket opens in `with` / `try...finally` / `defer`.
+- **Safe subprocess & path handling**: Confirm `subprocess.run([...], check=True)` avoids `shell=True`, handles `SIGINT`/`SIGTERM` child cleanup, and normalizes `\r\n` + `path.sep` across OSes.
+- **Non-interactive CI & exit codes**: Verify prompts check `process.stdout.isTTY && !process.env.CI`, invalid args exit `2`, and caught errors never exit `0`.
+
+## Verification Commands
+- `pytest -q tests/cli/` / `npm test` / `cargo test` — runs piped `--json`, non-TTY CI, CRLF, and exit-code contract tests.
+- `shellcheck *.sh` / `ruff check .` — validates shell/Python wrapper scripts for quoting and error-handling bugs.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

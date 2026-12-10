@@ -5,7 +5,7 @@
 - Fast JSON Index: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json
 - Entry Skill: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md
 - First-Principles Fallback: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/_first-principles-fallback.md
-- Counts: 7 pillars, 30 subdomains, 43 routers, 224 leaf playbooks
+- Counts: 7 pillars, 30 subdomains, 43 routers, 226 leaf playbooks
 
 ## Core Skill Docs
 
@@ -18,7 +18,7 @@
 
 ## Macro-Pillars
 
-- [Technology](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/_index.md): 53 leaf playbooks across ai-and-prompts, data-and-science, games-and-interactive, hardware-and-robotics, software
+- [Technology](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/_index.md): 55 leaf playbooks across ai-and-prompts, data-and-science, games-and-interactive, hardware-and-robotics, software
 - [Business and Finance](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/business-and-finance/_index.md): 35 leaf playbooks across finance-and-economics, growth-and-sales, legal-and-risk, org-and-governance, strategy-and-product
 - [Operations and Logistics](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/operations-and-logistics/_index.md): 28 leaf playbooks across community-and-moderation, events-and-travel, supply-and-delivery, workflows-and-processes
 - [Knowledge and Communication](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/knowledge-and-communication/_index.md): 28 leaf playbooks across education-and-academia, learning-and-habits, research-and-analysis, writing-and-comms
@@ -62,6 +62,7 @@
 - [Auth & Sessions](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/backend/auth-and-sessions.md): Authentication flows (OAuth2, OIDC, SAML, passkeys, API keys), session management, JWT lifecycle, RBAC/ABAC, and multi-tenant isolation.
 - [Bots & Automation](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/backend/bots-and-automation.md): Slack/Discord/GitHub bots, scheduled cron jobs, browser/API automation, webhook responders, and self-triggering workflow guardrails.
 - [CLI & Developer Tools](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/backend/cli-and-developer-tools.md): Command-line interfaces, SDKs, build/lint tools, argument parsing, stdout/stderr separation, interactive vs CI modes, and cross-OS behavior.
+- [Media & Binary Pipelines](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/backend/media-and-binary-pipelines.md): FFmpeg/GStreamer transcoding, image/audio/video processing, binary/subprocess wrappers, streaming chunking, codec/container validation, and temp-disk cleanup.
 - [Microservices & Queues](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/backend/microservices-and-queues.md): Message brokers (Kafka, SQS, RabbitMQ, Redis Streams), async workers, distributed sagas, outbox pattern, retries, and dead-letter queues.
 - [Realtime & WebSockets](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/backend/realtime-and-websockets.md): WebSockets, Server-Sent Events (SSE), pub/sub fanout, presence state, heartbeats, reconnect storms, and slow-consumer backpressure.
 - [Caching & Search](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/data/caching-and-search.md): Redis/Memcached/CDN caching strategies, stampede protection, cache invalidation, and full-text or vector search index synchronization.
@@ -73,6 +74,7 @@
 - [Forms & Checkout Flows](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/frontend/forms-and-checkout-flows.md): Multi-step forms, client/server validation, cart & pricing synchronization, payment intents, 3DS redirects, and double-submit protection.
 - [Performance & Rendering](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/frontend/performance-and-rendering.md): Core Web Vitals (LCP, INP, CLS), bundle budgets, code splitting, SSR/hydration, image/font delivery, virtualization, and memory leaks.
 - [Web UI & State](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/frontend/web-ui-and-state.md): Client-side state architecture, server-cache sync (React Query/SWR), URL routing, optimistic updates, error boundaries, and race conditions.
+- [Build Systems & Packaging](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/build-systems-and-packaging.md): Gradle/Maven, npm/pnpm/yarn, Python `pyproject.toml`, Cargo, Make/CMake configs, dependency resolution, ABI/SDK target matrices, and reproducible build caching.
 - [CI/CD & Deployments](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/ci-cd-and-deployments.md): Build pipelines, artifact immutability, release gates, canary/blue-green rollouts, environment promotion, and fast rollbacks.
 - [Containers & K8s](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/containers-and-k8s.md): Container images, Kubernetes manifests, liveness/readiness/startup probes, resource requests/limits, PDBs, and zero-downtime pod drains.
 - [Incident Response & DR](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/incident-response-and-dr.md): Severity classification, incident command, runbooks, regional/AZ failover, split-brain prevention, status comms, and blameless postmortems.

@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/packaging-and-print-production
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [print, packaging, cmyk, preflight, production]
+file_types: ["*.pdf", "*.ai", "*.indd", "*.svg"]
 ---
 # Domain Playbook: Packaging and Print Production
 
@@ -21,6 +22,25 @@ tags: [print, packaging, cmyk, preflight, production]
 3. **1:1 Paper Dummy Fold Test**: Print the dieline at 100% scale on cardstock, cut, and fold physically. Check whether spine text centers cleanly, tuck flaps clear inserts, and upside-down back panels are caught before plate-making.
 4. **Barcode Scan & Quiet-Zone Audit**: Verify barcode sits at >= 80% magnification in high-contrast dark ink on light flat background (never metallic foil or curved corner) with clean quiet zones; scan physical test print with a mobile scanner.
 5. **30% SKU / Finish Cost Cut**: Simulate cutting specialty finishes (foil stamp, spot UV, soft-touch lamination) by 30% to test whether typography and structure carry shelf impact on standard CMYK stock alone.
+
+## Line-Level & Implementation Checks
+- **Bleed & Trim Box Geometry**: Verify PDF MediaBox/BleedBox extends `>= 3mm` (`0.125 in`) beyond TrimBox on all four sides and critical copy stays `>= 4-5mm` inside TrimBox/fold creases.
+- **Color Space & Ink Coverage Check**: Confirm zero RGB/sRGB objects remain in print-ready PDFs, Total Ink Coverage stays `<= 280-300%` (coated) / `<= 240%` (uncoated), and `<= 10pt` black body text uses `0C 0M 0Y 100K` only.
+- **Embedded/Outlined Font & Image DPI Audit**: Verify 100% of fonts are embedded or outlined and all placed raster images meet `>= 300 DPI` at final 1:1 print dimensions.
+- **Dieline Overprint & Glue-Flap Knockout**: Confirm cut/crease/perf lines sit on a dedicated non-printing spot layer set to overprint, and glue-flap zones have ink/varnish knocked out.
+- **Barcode Contrast & Quiet Zone**: Verify UPC/EAN/QR codes use dark 100K ink on flat light stock with intact quiet zones and `>= 80%` magnification.
+
+## Verification Commands
+```bash
+# Inspect PDF page boxes (TrimBox, BleedBox, MediaBox) and dimensions
+pdfinfo -box print-ready.pdf
+
+# Verify all fonts are embedded in the print PDF
+pdffonts print-ready.pdf
+
+# List placed image DPI and color spaces (Gray/CMYK vs RGB) inside the PDF
+pdfimages -list print-ready.pdf
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

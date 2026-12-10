@@ -3,6 +3,7 @@ id: health-and-lifestyle/decisions-and-relationships/relocation-and-moving-plans
 pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [relocation, moving, cost-of-living, lease, logistics]
+file_types: ["*.csv", "*.xlsx", "*.md", "*move*", "*relocation*", "*checklist*"]
 ---
 # Domain Playbook: Relocation & Moving Plans
 
@@ -23,6 +24,20 @@ Run quantitative move-budget, critical-path slip, and housing-overlap checks:
 - **Day-1 Remote-Work Connectivity Check**: Verify fiber/cable ISP availability at the *exact* new street address before signing the lease, plus a mobile hotspot fallback for Week 1.
 - **Purge-vs-Ship Break-Even Math**: Compare cross-country shipping weight cost ($0.80–$1.50/lb) + risk of damage against replacing bulky low-value furniture (particleboard bookshelves, old sofas) locally after arrival.
 - **12-Month Net Cashflow Check**: Compute post-move monthly savings rate after state/city taxes, parking, heating/AC, and insurance re-quotes (auto premiums can jump 2x across states).
+
+## Line-Level & Implementation Checks
+- **Move Budget Line-Item & Buffer Check**: Verify every move budget includes explicit rows for deposit overlap, `>= 25%` mover contingency, utility connection fees, and Week-1 essentials; flag budgets summing only base mover quote + 1 month rent.
+- **Date-Dependency & Buffer Check**: Compare `Old_Lease_End` vs. `New_Key_Handoff` and `ISP_Install_Date` vs. `Work_Start_Date`; flag zero-day handoffs (`0` overlap days) or ISP installs scheduled after Day 1.
+- **Carrier Credential & Valuation Line**: Confirm mover quote lists a valid USDOT/MC number, binding/not-to-exceed status, and explicit per-pound vs. full-value protection—flag broker quotes lacking carrier IDs.
+- **Carry-With-You Manifest**: Verify passports, meds, laptops, lease copies, and 5-day clothing are tagged `CARRY_ON` / `PERSONAL_VEHICLE` and excluded from freight box counts.
+
+## Verification Commands
+```bash
+# Check move budget/checklist files for unresolved placeholders or missing dates
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!|#VALUE!)" *move* *relocation* *checklist* 2>/dev/null
+# Verify CSV move checklists have no empty owner/date columns
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*move*.csv')+glob.glob('*relocation*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

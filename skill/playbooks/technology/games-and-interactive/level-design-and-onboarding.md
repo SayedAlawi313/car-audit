@@ -3,6 +3,7 @@ id: technology/games-and-interactive/level-design-and-onboarding
 pillar: technology
 subdomain: games-and-interactive
 tags: [level-design, onboarding, accessibility, difficulty-curve, ux]
+file_types: []
 ---
 # Domain Playbook: Level Design and Onboarding
 
@@ -43,6 +44,12 @@ tags: [level-design, onboarding, accessibility, difficulty-curve, ux]
 - **Deuteranopia / Low-Contrast Player**: Sees red and green identically; relies on shapes, silhouettes, and icon labels.
 - **One-Handed / Toggle-Mode Player**: Cannot hold 3 simultaneous keys or mash rapid QTE buttons; needs full remapping and hold-to-toggle.
 - **PvP Spawn-Camper**: Immediately sprints to highest sightline at `t=0` to exploit asymmetric cover and choke points.
+
+## Line-Level & Implementation Checks
+- **Color-independent telemetry**: Check every UI/world indicator spec (ally/enemy, safe/hazard, puzzle wires) pairs hue with a distinct shape, icon, or pattern and meets `>= 4.5:1` contrast.
+- **Input remapping & hold-toggle parity**: Verify control bindings avoid hard-coded key literals, allow remapping every action, and offer toggle alternatives for sustained holds or rapid mashing.
+- **Geometry clearance & spawn sightlines**: Check doorway/corridor widths (`>= 2x` character capsule) and PvP spawn-to-exit sightline distances in level blockout specs.
+- **Time-to-first-action budget**: Count unskippable intro screens/cutscenes before player movement; flag > 90s before first interactive control.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

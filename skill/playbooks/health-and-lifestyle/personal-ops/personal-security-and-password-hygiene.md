@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-ops/personal-security-and-password-hygiene
 pillar: health-and-lifestyle
 subdomain: personal-ops
 tags: [security, passwords, 2fa, privacy, recovery]
+file_types: []
 ---
 # Domain Playbook: Personal Security & Password Hygiene
 
@@ -23,6 +24,12 @@ Run quantitative blast-radius, single-point-of-failure, and lockout drills:
 - **Reuse & Pattern Audit**: Inspect password-manager security score / compromised-password audit; verify 0 reused passwords on financial, email, work, or government logins and replace "BaseWord+Year!" variations.
 - **Hardware Backup Key Redundancy Check**: If using physical security keys (YubiKey/Titan), verify >= 2 registered keys stored in separate physical locations (1 daily carry, 1 fireproof safe/offsite).
 - **Financial & Credit Freeze Verification**: Check whether credit freezes are active across major bureaus (separate from paid credit monitoring) and financial accounts use unique email aliases + transaction alerts.
+
+## Line-Level & Implementation Checks
+- **Root-Account MFA & Reuse Check**: Verify primary email, password manager, cloud OS ID, and financial logins each have `0` reused passwords and non-SMS MFA (authenticator app or `>= 2` hardware keys).
+- **Circular Recovery Loop Check**: Confirm master passphrase, vault secret key, and TOTP recovery codes are NOT stored exclusively inside the vault or on the single phone they protect.
+- **Carrier Port-Freeze Line**: Verify mobile carrier account has a non-default account PIN and port-out lock enabled.
+- **Disk Encryption & Credit Freeze Status**: Confirm FileVault/BitLocker full-disk encryption is active on laptops and credit freezes are placed at all major bureaus.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

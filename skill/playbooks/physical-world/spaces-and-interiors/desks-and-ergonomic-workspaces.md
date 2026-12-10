@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/desks-and-ergonomic-workspaces
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [ergonomics, desk-setup, monitor-height, cable-management, lighting]
+file_types: ["*.svg", "*.dwg", "*.dxf", "*desk*", "*ergonomic*", "*layout*"]
 ---
 
 # Domain Playbook: Desks & Ergonomic Workspaces
@@ -27,6 +28,18 @@ tags: [ergonomics, desk-setup, monitor-height, cable-management, lighting]
    - Sum continuous watts: workstation (`150–450 W`) + monitors (`40–120 W`) + dock/audio (`60 W`) + space heater (`1500 W`!). A standard 15A/120V circuit caps continuous load at `1440 W` (80% of 1800 W); adding a 1500 W heater trips the breaker.
 4. **Diurnal Glare & Night-Mode Simulation**:
    - Trace 09:00, 14:00, and 21:00 light vectors. Screen facing east/west window suffers direct specular glare; screen in front of bright window creates >10:1 luminance contrast (eye strain). Verify bias lighting (`4000K`, `~10%` screen brightness) and blackout/sheer shade spec.
+
+## Line-Level & Implementation Checks
+- **Anthropometric & Monitor Tolerances**: Verify seated elbow-to-desk match (`±2 cm` or tray/footrest offset), monitor viewing distance (`50–75 cm`), top bezel (`0–7 cm` below eye level), and knee/toe depth (`>= 45 cm` / `>= 60 cm`).
+- **Sit-Stand Umbilical & Rear Knuckle Slack**: Check cable slack (`>= max_standing_height - anchor + 20 cm`) and monitor-arm rear clearance (`>= 10–12 cm` from wall/sill).
+- **Branch-Circuit Wattage Sum**: Sum continuous watts (`<= 1,440 W` on 15A/120V); flag 1,500 W space heaters plugged into workstation UPS or shared 15A strip.
+- **Hollow-Core Clamp & Glare Orientation**: Confirm steel spreader plate (`>= 15 x 15 cm`) for particleboard/glass clamp arms and perpendicular window alignment.
+
+## Verification Commands
+```bash
+# Check desk/ergonomic layout files for unresolved placeholders or 15A heater hazards
+rg -n "(TBD|TODO|PLACEHOLDER|space heater)" *desk* *ergonomic* *layout* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

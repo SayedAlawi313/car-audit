@@ -35,7 +35,9 @@ Zero-dependency check (Node 18+):
 node evals/validate-fixtures.mjs
 ```
 
-The validator checks that every fixture has valid YAML metadata, `expected_pillar` exists in `skill/tree.json`, `expected_leaf` resolves to an active leaf playbook in `skill/tree.json` and on disk, and the fixture body meets completeness checks. It runs automatically in `.github/workflows/ci-lint.yml`.
+The validator checks that:
+- Every leaf in `skill/tree.json` includes a valid `file_types` array, exists on disk, has `## Line-Level & Implementation Checks`, and (when `file_types` is non-empty) has `## Verification Commands`.
+- Every fixture has valid YAML metadata, `expected_pillar` exists in `skill/tree.json`, `expected_leaf` resolves to an active leaf playbook in `skill/tree.json` and on disk, optional `expected_file` (when present) matches the leaf's `file_types`, and the fixture body meets completeness checks. It runs automatically in `.github/workflows/ci-lint.yml`.
 
 ## Running Qualitative Agent Audits
 

@@ -3,6 +3,7 @@ id: technology/software/frontend/performance-and-rendering
 pillar: technology
 subdomain: software
 tags: [web-vitals, ssr, bundle-size, rendering, memory-leaks]
+file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.svelte"]
 ---
 # Domain Playbook: Performance & Rendering
 
@@ -45,6 +46,17 @@ tags: [web-vitals, ssr, bundle-size, rendering, memory-leaks]
 - **All-Day Tab Power User**: Keeps the SPA open for 8 hours across 100 route transitions, exposing even tiny observer/listener leaks.
 - **Click-During-Hydration Visitor**: Taps the primary CTA at `t = 1.1s` right as SSR HTML appears before JS listeners attach.
 - **10k-Row Data Analyst**: Opens an unpaginated table with 10,000 records and types in the live search box.
+
+## Line-Level & Implementation Checks
+- **Observer, timer & listener cleanup**: Verify every `useEffect` / component mount creating `ResizeObserver`, `IntersectionObserver`, `setInterval`, or `addEventListener` returns a cleanup function calling `.disconnect()` / `clearInterval()` / `removeEventListener()`.
+- **Image dimensions & LCP priority**: Check `<img>` tags set explicit `width`/`height` (or `aspect-ratio`) to prevent CLS, and above-the-fold LCP hero images do *not* set `loading="lazy"` (use `fetchPriority="high"`).
+- **Dynamic imports & barrel-file avoidance**: Flag top-level imports of heavy libraries (`chart.js`, `pdfjs`, `monaco`, `lodash`) or unshaken barrel files; require `React.lazy` / `next/dynamic` or subpath imports.
+- **List virtualization & no layout thrash**: Confirm lists > 100 items use windowing (`@tanstack/react-virtual`) and scroll/resize handlers never interleave DOM reads (`offsetHeight`) with writes.
+
+## Verification Commands
+- `npm run build` — checks production bundle sizes and route-chunk splitting budgets.
+- `npx eslint .` — catches missing effect cleanups and unoptimized `<img>` usage.
+- `npx lhci autorun` (or `npx playwright test tests/perf/`) — measures LCP, INP, CLS, and memory-leak stability.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

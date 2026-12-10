@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/accessible-and-universal-design
 pillar: physical-world
 subdomain: public-and-transit
 tags: [accessibility, universal-design, ada, ramps, wayfinding]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*accessibility*", "*plan*"]
 ---
 
 # Domain Playbook: Accessible & Universal Design
@@ -27,6 +28,18 @@ tags: [accessibility, universal-design, ada, ramps, wayfinding]
    - Pull-side of a hinged door requires `>= 45 cm` (`18 in`) latch-side wall clearance (`60 cm` for closer-equipped doors) so a wheelchair user can pull the door open without blocking the swing arc with their footrest. Verify interior door opening force `<= 22 N` (`5 lbf`)—heavy fire/exterior doors need power-assisted push-plates (`mounted 86–100 cm` high, outside door swing!).
 4. **Emergency Evacuation & Power-Outage Audit**:
    - Elevators lock out during fire alarms! For multi-story buildings, verify `>= 2` fire-rated Areas of Refuge inside stairwells (`>= 76 × 122 cm` per space, not blocking stair flow) with two-way visual + audio intercoms on battery backup AND trained evacuation-chair staff protocol.
+
+## Line-Level & Implementation Checks
+- **Clearance & Turning-Circle Dimensions**: Verify every accessible route segment (`>= 91.5 cm` min, `>= 150 cm` passing), doorway clear opening (`>= 81.5 cm`), latch-side pull clearance (`>= 45–60 cm`), and restroom turning circle (`>= 150 cm` unobstructed by door swing).
+- **Ramp Slope & Landing Math**: Compute `Rise / Run` on every ramp segment (`<= 1:12` / `8.33%`, cross-slope `<= 2%`), intermediate landing every `<= 76 cm` rise, and `152 x 152 cm` flat landings.
+- **Hardware, Reach & Contrast Specs**: Confirm lever/push-bar force (`<= 22 N`), control mounting height (`38–122 cm`), glass contrast bands (`90–100 cm` & `135–150 cm`), and latch-side Braille (`120–150 cm`).
+- **Egress Area of Refuge**: On multi-story plans, verify `>= 2` stairwell Areas of Refuge (`76 x 122 cm`) with battery-backed two-way intercoms.
+
+## Verification Commands
+```bash
+# Check SVG/DXF/plan files for missing accessibility dimensions or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|knob|1:4|1:6)" *layout* *accessibility* *plan* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

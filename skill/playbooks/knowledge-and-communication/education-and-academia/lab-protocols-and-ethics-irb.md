@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/lab-protocols-and-ethics-
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [irb, ethics, lab-protocols, informed-consent, reproducibility]
+file_types: ["*.md", "*.docx", "*.pdf", "*.csv"]
 ---
 # Domain Playbook: Lab Protocols and Ethics IRB
 *Covers: Human-subjects IRB applications, informed consent forms, experimental SOPs, biosafety/chemical lab protocols, and data governance.*
@@ -20,6 +21,26 @@ tags: [irb, ethics, lab-protocols, informed-consent, reproducibility]
 3. **Re-Identification & Breach Stress Test**: Combine 3 quasi-identifiers in the dataset (e.g., `age + zip + rare job title` or `timestamp + IP + audio`). Verify linkage key is stored separately from payload data with explicit destruction/anonymization date.
 4. **Adverse Event & Early-Stop Trigger Check**: Define exact conditions halting a run/trial (`distress indicator`, `equipment thermal/voltage fault`, `> X% dropout`) and exact escalation SLA (`<= 24h` for serious adverse events / breaches).
 5. **Coercion & Power-Dynamic Audit**: Check whether recruitment targets students/employees of the PI; require independent consent admin, non-punitive opt-out, and equal-effort extra-credit alternatives.
+
+## Line-Level & Implementation Checks
+- **Quantitative Step Specificity**: Flag any protocol line containing vague terms (`briefly`, `room temp`, `standard buffer`, `several drops`, `as needed`) without exact units, durations, temperatures, or tolerances.
+- **Consent Readability & Completeness**: Check consent text against `<= 8th-grade` reading level and verify explicit lines for study duration, hourly compensation, penalty-free withdrawal, and PI/IRB contact info.
+- **PII & Linkage-Key Separation**: Inspect data schemas/CSVs to confirm direct identifiers (`name`, `email`, `IP`, `DOB`) are never stored in the same table as experimental/survey payloads and have a dated destruction/anonymization rule.
+- **Adverse Event & Early-Stop Triggers**: Verify concrete numeric or behavioral stopping rules (`distress`, `thermal/voltage fault`, `> X% dropout`) and a `<= 24h` escalation SLA.
+- **Control, Blinding & Coercion Guards**: Confirm positive/negative controls are named per assay and student/employee recruitment includes independent consent administration and equal-effort alternatives.
+- **Third-Party Cloud / LLM Disclosure**: Check whether transcripts, audio, or clinical notes touch external APIs and require zero-retention DPA + explicit IRB/consent disclosure.
+
+## Verification Commands
+```bash
+# 1. Flag ambiguous, non-reproducible phrasing in lab protocols
+rg -n -i "\b(briefly|room temp|standard buffer|as needed|several|TBD|TODO)\b" protocol.* sop.* *.md
+
+# 2. Check data CSV headers for co-located PII columns
+python3 -c "import csv,re; cols=next(csv.reader(open('dataset_schema.csv'))); leaks=[c for c in cols if re.search(r'name|email|phone|ssn|dob|ip_addr',c,re.I)]; assert not leaks, f'PII columns found: {leaks}'"
+
+# 3. Estimate Flesch-Kincaid grade level of informed consent text (target <= 8.0)
+python3 -c "import re; t=open('consent.md').read(); s=max(1,len(re.findall(r'[.!?]+',t))); w=re.findall(r'[A-Za-z]+',t); syl=sum(max(1,len(re.findall(r'[aeiouy]+',x.lower()))) for x in w); fk=0.39*(len(w)/s)+11.8*(syl/max(1,len(w)))-15.59; print(f'FK Grade: {fk:.2f}')"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

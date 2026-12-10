@@ -3,6 +3,7 @@ id: knowledge-and-communication/education-and-academia/assessments-and-grading-r
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [assessments, rubrics, grading, psychometrics, academic-integrity]
+file_types: ["*.md", "*.csv", "*.xlsx", "*.tex", "*.pdf"]
 ---
 # Domain Playbook: Assessments and Grading Rubrics
 *Covers: Exams, problem sets, open-ended project rubrics, calibration guides, and grading fairness/reliability audits.*
@@ -20,6 +21,26 @@ tags: [assessments, rubrics, grading, psychometrics, academic-integrity]
 3. **Inter-Rater Drift Stress Test**: Take 3 sample submissions (weak, borderline, strong) and score them strictly using only the written rubric text without author intent. Flag criteria where two raters can reasonably diverge by `> 15%` of criterion weight.
 4. **Minimum Passing Threshold Check**: Simulate a student who passes all formatting/effort criteria ("included 5 references", "neat layout") while failing core conceptual accuracy. Verify the rubric prevents passing (`>= 60%` or `C`) on mechanics alone (`Concept_Weight >= 65%` or minimum-gate rule).
 5. **Question Discrimination & Ambiguity Scan**: Check multiple-choice stems for negative double-negatives ("Which is NOT unassociated..."), longest-option giveaway bias, and clues leaked by later questions.
+
+## Line-Level & Implementation Checks
+- **Rubric Weight & Point-Sum Integrity**: Verify all criterion weights sum to `100%` (or declared total points) and each sub-criterion's level points match its maximum weight without off-by-one spreadsheet errors.
+- **Observable Anchor Precision**: Flag rubric cells relying on subjective adjectives (`good`, `clear`, `thorough`, `adequate`) without concrete counts, thresholds, or observable artifacts.
+- **Double-Jeopardy Independence**: Check multi-part problems (`Part (a)`, `Part (b)`) to ensure `Part (b)` either uses independent inputs or states an explicit carry-forward grading rule.
+- **MCQ Stem & Distractor Hygiene**: Scan multiple-choice items for double-negatives (`NOT un-...`), longest-option answer giveaways, "all/none of the above" crutches, and clues leaked by later items.
+- **Minimum-Mastery Gate Enforcement**: Confirm mechanics/formatting criteria (`citations`, `layout`, `word count`) cannot exceed `35%` or allow passing (`>= 60%`) when core conceptual accuracy fails.
+- **Accommodation & Accessibility Anchors**: Verify extended-time (`1.5x / 2x`) notes, boundary rounding rules (`89.4%` vs `89.5%`), and alt-text / colorblind-safe labels on all exam figures.
+
+## Verification Commands
+```bash
+# 1. Verify CSV rubric criterion weights sum to 100
+python3 -c "import csv; rows=list(csv.DictReader(open('rubric.csv'))); total=sum(float(r['weight']) for r in rows); assert abs(total-100.0)<1e-6, f'Weight sum={total}'"
+
+# 2. Flag vague adjective-only rubric descriptors and unfinished placeholders
+rg -n -i "\b(good|clear|thorough|adequate|nice|TBD|TODO)\b" rubric.* assessment.* *.md
+
+# 3. Scan MCQ banks for double-negative stems
+rg -n -i "\bNOT\b.*\b(un|in|dis|non-)\w+" exam.* quiz.* *.md
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

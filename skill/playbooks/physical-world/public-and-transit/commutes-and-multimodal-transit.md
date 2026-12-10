@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/commutes-and-multimodal-transit
 pillar: physical-world
 subdomain: public-and-transit
 tags: [commute, transit, multimodal, cycling, route-planning]
+file_types: ["*.gpx", "*.csv", "*commute*", "*route*"]
 ---
 
 # Domain Playbook: Commutes & Multimodal Transit
@@ -26,6 +27,20 @@ tags: [commute, transit, multimodal, cycling, route-planning]
    - Simulate `5°C` driving rain at `18:30` (dark) carrying a `16-inch` laptop + gym clothes: verify waterproof pannier/pack (`IPX4+` or rain cover), front `>= 400 lumen` + rear `>= 50 lumen` USB-C lights, fenders (no skunk-stripe mud up work slacks), and dry towel/shoe swap at office.
 4. **Vehicle / Bike Theft & Transit Policy Check**:
    - Check transit agency rules for peak-hour full-size bikes (`often banned 07:00–09:30 / 16:30–19:00`), e-bike UL-2849 battery certification rules, and destination lockup (`street rack overnight = high theft` vs `secure card-access bike room` or `folding bike under desk`).
+
+## Line-Level & Implementation Checks
+- **Door-to-Door Segment Sum**: Verify every leg row includes lockup/elevator (`3–4 min`), gate/platform walk (`3–4 min`), and `0.5 * headway` wait time; flag schedules using raw transit-app ride times.
+- **Transfer Slack & Missed-Headway Check**: Check `Transfer_Buffer >= max(6 min, 2 * Platform_Walk)` on bus-to-rail transfers; flag `<4 min` connections onto `>= 20 min` headway trunks.
+- **Bike/E-Bike Policy & Lockup Line**: Verify peak-hour boarding bans, UL-2849 e-bike certification, and indoor/cage destination storage (never overnight street rack).
+- **Weather & Darkness Gear**: Confirm `>= 400 lm` front / `>= 50 lm` rear lights, fenders, waterproof pack, and rain/late-night Plan B route.
+
+## Verification Commands
+```bash
+# Check commute/route CSVs for missing transfer buffers or unresolved leg durations
+rg -n "(TBD|TODO|PLACEHOLDER)" *commute* *route* 2>/dev/null
+# Validate GPX route files if present
+python3 -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) and print('OK:', f) for f in glob.glob('*.gpx')]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

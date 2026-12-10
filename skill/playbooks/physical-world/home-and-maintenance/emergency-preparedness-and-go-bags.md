@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/emergency-preparedness-and-go-bags
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [emergency-prep, go-bag, disaster-planning, water-storage, evacuation]
+file_types: ["*.csv", "*.md", "*gobag*", "*emergency*", "*checklist*"]
 ---
 
 # Domain Playbook: Emergency Preparedness & Go-Bags
@@ -26,6 +27,19 @@ tags: [emergency-prep, go-bag, disaster-planning, water-storage, evacuation]
    - Alkaline AA cells leak potassium hydroxide inside flashlights/radios within 18 months, destroying contacts; lithium-ion power banks drop to 0% or puff in `55°C` car trunks. Verify lithium primary AA/CR123 cells (`10-yr` shelf life, `-40°C to +60°C`) and semi-annual daylight-saving rotation date for food/Rx/power banks.
 4. **Cell-Tower Outage Comms Simulation**:
    - Assume local cell towers fail or congest for 48 hours and family members are separated at work/school. Without pre-agreed physical meeting points (local corner + regional relative's home) and printed phone numbers (nobody memorizes numbers anymore!), family cannot reunite.
+
+## Line-Level & Implementation Checks
+- **Pack Weight & Water-Volume Sum**: Sum item weights (`kg`) in each wearable go-bag row; flag any adult pack `>12 kg` (`>20%` body weight) or child pack `>5 kg`, and verify home cache holds `>= 4 L/person/day`.
+- **Expiration & Battery Chemistry Line**: Every food, Rx, water-tablet, and battery line must list an expiry date and chemistry (`Lithium primary` for long-term lights/radios—flag alkaline cells stored inside devices).
+- **Document & Cash Redundancy**: Verify waterproof physical copies of IDs, insurance, Rx list, out-of-area phone numbers, and small-bill cash (`$1/$5/$20`) are listed in the grab-bag manifest.
+- **Shutoff & PPE Step**: Confirm N95/P100 masks, headlamps, and gas/water shutoff wrench (`gas shutoff ONLY if smell/leak`) are explicitly staged.
+
+## Verification Commands
+```bash
+# Check go-bag/emergency CSVs for missing weights, quantities, or expiry dates
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *gobag* *emergency* *checklist* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*gobag*.csv')+glob.glob('*emergency*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

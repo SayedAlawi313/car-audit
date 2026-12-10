@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/workshops-and-offsite-retreats
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [workshops, offsites, facilitation, retreats, agenda]
+file_types: ["*.csv", "*.xlsx", "*.ics", "*.md", "*agenda*", "*offsite*", "*workshop*"]
 ---
 # Domain Playbook: Workshops and Offsite Retreats
 
@@ -46,6 +47,23 @@ tags: [workshops, offsites, facilitation, retreats, agenda]
 - **Dietary / Mobility-Restricted Attendee:** Tests labeled allergen separation, non-alcoholic parity, step-free dining, and accessible excursion options.
 - **Workshop Facilitator:** Runs 4 concurrent breakouts; tests room acoustics, flipchart supplies, power strips, and strict readout timers.
 - **Ops Lead (Post-Retreat):** Responsible for budget reconciliation, receipts, and converting offsite notes into tracked action items within 48h.
+
+## Line-Level & Implementation Checks
+- **Day-1 Jetlag & Arrival Guard:** Check Day 1 afternoon agenda—flag heavy 4h strategy workshops if `> 30%` of attendees cross `>= 3` time zones or land after `14:00`.
+- **Breakout & Readout Timing Math:** Verify every workshop block satisfies `Intro + Group_Work + Room_Transit + (Num_Groups * Readout_Min) + Synthesis <= Slot_Minutes`.
+- **Indoor Weather Fallback Room:** Confirm every outdoor session or meal lists a reserved indoor fallback room sized for full headcount.
+- **Venue Bandwidth & Power:** Verify workshop room specs confirm `>= 5 Mbps/attendee` sustained Wi-Fi and power strips at every table.
+- **PII-Restricted Dietary & Rooming Sheet:** Confirm medical/allergy notes and room assignments sit in access-restricted sheets (never world-readable links), with non-alcoholic parity and quiet blocks scheduled.
+- **T+48h Action-Synthesis Booking:** Verify a `T+48h` post-offsite synthesis calendar invite exists to convert whiteboard notes into owners and deadlines.
+
+## Verification Commands
+```bash
+# Flag TBD blocks or unbacked outdoor sessions in offsite agendas
+rg -n "TBD|TODO|outdoor" *agenda* *offsite* *workshop* *.md *.csv
+
+# Verify agenda CSV block durations are positive and outdoor sessions specify a fallback_room
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["session"] for x in r if x.get("location_type")=="outdoor" and not x.get("fallback_room")]; print("Outdoor sessions missing fallback:", bad)' agenda.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

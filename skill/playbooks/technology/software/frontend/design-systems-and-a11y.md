@@ -3,6 +3,7 @@ id: technology/software/frontend/design-systems-and-a11y
 pillar: technology
 subdomain: software
 tags: [accessibility, wcag, design-system, aria, rtl]
+file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 ---
 # Domain Playbook: Design Systems & A11y
 
@@ -45,6 +46,17 @@ tags: [accessibility, wcag, design-system, aria, rtl]
 - **Screen-Reader Navigator**: Jumps between headings (`H1-H3`), landmarks, and form controls expecting concise labels and live-region feedback.
 - **200%-Zoom Low-Vision User**: Views the UI at `320px` effective width with high-contrast OS mode and `prefers-reduced-motion` enabled.
 - **RTL Long-String Translator**: Runs the interface in Arabic (`dir="rtl"`) and German (`+40%` button text length).
+
+## Line-Level & Implementation Checks
+- **Interactive semantic elements**: Check JSX/HTML for `<div onClick>` or `<span onClick>` without `role="button"` + `tabIndex={0}` + `onKeyDown`; prefer native `<button type="button">` and `<a href>`.
+- **Accessible names & focus visibility**: Verify icon-only buttons set `aria-label`, form inputs link `<label htmlFor>` + `aria-describedby` for errors, and CSS never sets `outline: none` without `:focus-visible` styling.
+- **Logical CSS & reduced-motion media queries**: Flag physical directional CSS (`margin-left`, `padding-right`, `text-align: left`) in RTL-capable apps; require `margin-inline-start` / `padding-inline-end` and `@media (prefers-reduced-motion: reduce)`.
+- **Focus trap & restoration on modals**: Confirm dialogs/drawers trap `Tab`, close on `Escape`, and restore focus to the triggering element on unmount.
+
+## Verification Commands
+- `npx eslint .` (with `eslint-plugin-jsx-a11y`) — flags missing `alt`, non-interactive `onClick`, and invalid ARIA attributes.
+- `npx stylelint "**/*.{css,scss}"` — checks logical properties, contrast tokens, and CSS syntax.
+- `npx playwright test` (with `@axe-core/playwright`) — runs automated WCAG 2.2 AA and keyboard-navigation checks.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

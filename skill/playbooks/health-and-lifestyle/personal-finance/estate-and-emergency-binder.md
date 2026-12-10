@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-finance/estate-and-emergency-binder
 pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [estate, beneficiaries, power-of-attorney, will, emergency-binder]
+file_types: ["*.md", "*.csv", "*.pdf", "*estate*", "*binder*", "*beneficiar*"]
 ---
 # Domain Playbook: Estate & Emergency Binder
 
@@ -23,6 +24,19 @@ Run quantitative completeness, lock-out, and conflict-override checks:
 - **Beneficiary vs. Will Parity Check**: List every retirement account, HSA, life policy, and bank account side-by-side against the will/trust; flag any outdated ex-spouse, deceased parent, or minor child named directly (which forces court-supervised guardianship).
 - **Original Document Location Test**: Confirm executors know where *wet-ink originals* (not just phone PDFs) are stored—and warn against locking the only will/POA inside a sole-owner bank safe-deposit box that seals on death.
 - **2-Year Staleness Audit**: Check trigger events (marriage, divorce, birth, home purchase, state/country move, executor illness) against last document review date.
+
+## Line-Level & Implementation Checks
+- **Account & Beneficiary Row Completeness**: Every financial/insurance account row must list institution, last-4 account ID, titling (`Individual`, `JTWROS`, `TOD/POD`), primary beneficiary (`%` summing to `100%`), and contingent beneficiary (`%` summing to `100%`).
+- **Incapacity & Legal Document Dates**: Verify Durable Financial POA, Healthcare Proxy, Will/Trust, and Guardian Nomination rows each include execution date, state/jurisdiction, and physical location of wet-ink original.
+- **2FA Recovery Path Per Critical Service**: Check primary email, password manager, phone carrier, and banking rows for a non-biometric executor recovery method (emergency contact, hardware backup key, or sealed recovery sheet).
+- **Minor-Direct-Beneficiary Flag**: Flag any retirement or life-insurance row naming a minor child directly without a trust or UTMA custodian.
+
+## Verification Commands
+```bash
+# Check estate binder files for unresolved placeholders or missing beneficiary fields
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *estate* *binder* *beneficiar* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*estate*.csv')+glob.glob('*beneficiar*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

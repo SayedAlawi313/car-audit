@@ -3,6 +3,7 @@ id: business-and-finance/finance-and-economics/unit-economics-and-saas-metrics
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [unit-economics, saas-metrics, ltv-cac, gross-margin, arr]
+file_types: ["*.csv", "*.xlsx", "*.md", "*kpi*", "*metrics*", "*unit-economics*"]
 ---
 # Domain Playbook: Unit Economics & SaaS Metrics
 
@@ -45,6 +46,33 @@ tags: [unit-economics, saas-metrics, ltv-cac, gross-margin, arr]
 - **Optimistic Founder Dashboard**: Celebrates `118% NRR` while 35% of SMB customers quietly cancel each year.
 - **FP&A Controller**: Catches one-time implementation fees baked into recurring ARR schedules.
 - **AI-Native Product Lead**: Sees LLM token costs double for power users, pushing tier gross margin under `45%`.
+
+## Line-Level & Implementation Checks
+- **LTV Gross-Margin & Time-Unit Parity**: Inspect the LTV formula cell to verify `LTV = (ARPA_monthly * Gross_Margin%) / Monthly_Logo_Churn%` (both numerator and denominator in *monthly* units, or both *annual*), and capped at `36–60` months if observed churn `< 1%/mo`.
+- **CAC Payback Numerator & Denominator**: Check `CAC_Payback = Fully_Loaded_CAC / (ARPA_monthly * Gross_Margin%)` uses gross-margin-adjusted ARPA (not raw ARPA) and lags S&M spend by the average sales cycle.
+- **COGS Line-Item Completeness**: Verify hosting/cloud, LLM/API inference, payment processing (`2.9% + $0.30`), and customer support/onboarding labor are all summed inside `COGS` before computing `Gross Margin %`.
+- **ARR Exclusion of One-Time Fees**: Check ARR roll-forward (`Beginning_ARR + New_ARR + Expansion_ARR - Contraction_ARR - Churned_ARR == Ending_ARR`) excludes setup, implementation, and hardware pass-through fees.
+- **GRR <= 100% and GRR <= NRR Invariant**: Verify `GRR` is strictly `<= 100%` (never includes expansion) and `GRR <= NRR` for every cohort and period.
+
+## Verification Commands
+```bash
+# Audit SaaS KPI / unit-economics XLSX workbooks for formula errors (#REF!, #DIV/0!, #VALUE!)
+python3 -c "
+import glob, openpyxl
+for p in glob.glob('*.xlsx'):
+    wb = openpyxl.load_workbook(p, data_only=True)
+    for s in wb.sheetnames:
+        ws = wb[s]
+        for r in range(1, ws.max_row+1):
+            for c in range(1, ws.max_column+1):
+                v = ws.cell(r, c).value
+                if isinstance(v, str) and v.startswith('#'):
+                    print(f'ERROR {p}!{s} R{r}C{c}: {v}')
+"
+
+# Scan CSV/MD metric tables for TBD values, NaNs, or broken roll-forward indicators
+rg -n "TBD|TODO|#REF!|#DIV/0!|NaN" *.csv *.md 2>/dev/null || true
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

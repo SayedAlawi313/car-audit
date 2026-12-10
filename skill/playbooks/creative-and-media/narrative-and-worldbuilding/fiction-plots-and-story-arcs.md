@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/fiction-plots-and-story-arcs
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [plotting, pacing, structure, causality, editing]
+file_types: []
 ---
 # Domain Playbook: Fiction Plots and Story Arcs
 
@@ -21,6 +22,13 @@ tags: [plotting, pacing, structure, causality, editing]
 3. **Setup-to-Payoff Ratio**: Maintain a ledger (`Seed Beat -> Reminder Beat -> Payoff Beat`). Verify 100% of Act 3 decisive tools/revelations appear on-page prior to the 65% mark; flag unseeded rescues (`deus ex machina`) and orphaned clues.
 4. **30% Runtime / Word-Count Cut Test**: Simulate slashing total length by 30% (e.g., 100k -> 70k words). Identify which scenes survive without breaking causal logic; any scene removable with zero downstream ripple is a cut candidate.
 5. **Act-2 Midpoint Inversion Check**: Confirm the midpoint (45-55%) permanently shifts the protagonist from reactive to proactive (or flips the goal) rather than repeating Act 1 stakes.
+
+## Line-Level & Implementation Checks
+- **Scene-Turn Polarity Check**: Verify every scene entry and exit line/beat shifts value polarity (`+ -> -` or `- -> +`); flag flat scenes where the protagonist ends in the exact same state they started.
+- **Clock & Calendar Arithmetic**: Reconcile explicit day counts, travel durations, moon phases, and deadlines across chapter headers and dialogue ("three days ago" vs. actual elapsed scenes).
+- **Chekhov's Gun Seed-to-Payoff Anchor**: Confirm every climactic object, skill, or clue has an explicit earlier line-level mention (with page/chapter reference) before the 65% mark.
+- **Chapter-Opening Orientation**: Check the first 2 paragraphs of every chapter/POV switch for immediate grounding in who, where, and what immediate goal/tension is active.
+- **Pacing & Word-Budget Balance**: Compare actual scene word counts against outline act targets (`~25%` Act 1, `~50%` Act 2, `~25%` Act 3) to catch bloated exposition or rushed climaxes.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

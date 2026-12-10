@@ -3,6 +3,7 @@ id: knowledge-and-communication/writing-and-comms/high-stakes-emails-and-negotia
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [negotiation, emails, conflict-resolution, compensation, communication]
+file_types: ["*.md", "*.txt", "*.eml"]
 ---
 # Domain Playbook: High-Stakes Emails and Negotiation
 *Covers: Salary/offer negotiations, vendor escalations, difficult feedback, boundary setting, executive apologies, and partnership asks.*
@@ -42,6 +43,18 @@ tags: [negotiation, emails, conflict-resolution, compensation, communication]
 - **Busy Decision-Maker**: Skims on phone in 20 seconds; misses buried asks or nuanced conditions.
 - **HR / General Counsel Reviewer**: Flags absolute promises, protected-class references, or accidental contract modifications.
 - **Good-Faith Partner Looking for Path to Yes**: Wants clear rationale they can take to their finance/approval committee to justify saying yes.
+
+## Line-Level & Implementation Checks
+- **Core Ask Within Lines 1–4 & Word Cap**: Verify the primary ask or decision appears in lines `1–4` of the email body and total length stays `<= 250` words (unless itemized contract redlines are required).
+- **Blame & Passive-Aggressive Phrasing Scan**: Flag second-person accusations (`"you failed to"`, `"you promised"`, `"as I already said"`) and over-apologetic hedges (`"just wondering if maybe"`, `"so sorry to bother"`).
+- **Unanchored Ask & Multi-Variable Bundle Check**: For offer/pricing counters, confirm a concrete numeric anchor is paired with objective rationale and `>= 2` tradable variables (e.g., base + equity + start date) rather than a bare `"can you do better?"`.
+- **Single CTA & Timezone-Explicit Deadline**: Verify the closing paragraph contains exactly one clear call to action with a day, time, and timezone (`e.g., Thursday 5:00 PM EST`).
+- **Recipient & Thread-Leak Hygiene**: Check `To:`, `Cc:`, and `Subject:` lines in `*.eml` / `*.md` drafts to ensure no premature boss CC, no stale `Fwd:` internal notes, and no unverified legal/HR liability admissions.
+
+## Verification Commands
+- `python3 -c "import pathlib; [print(p, len(p.read_text().split()), 'words') for p in pathlib.Path('.').glob('*.md')]"` — checks draft email word counts against the `<= 250`-word conciseness target.
+- `rg -ni "(just wondering|so sorry|you failed|per my last|if you don't)" *.md *.txt *.eml` — flags apologetic dilution, blame triggers, and accidental ultimatums.
+- `rg -n "<.*>|\[.*\]|TBD|EST|PST|UTC" *.md *.txt *.eml` — verifies placeholders are filled and deadlines include explicit timezones.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

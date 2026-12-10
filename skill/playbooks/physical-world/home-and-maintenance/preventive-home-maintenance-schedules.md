@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/preventive-home-maintenance-schedules
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [home-maintenance, preventive, hvac, plumbing, safety-checks]
+file_types: ["*.csv", "*.ics", "*maintenance*", "*schedule*"]
 ---
 
 # Domain Playbook: Preventive Home Maintenance Schedules
@@ -27,6 +28,19 @@ tags: [home-maintenance, preventive, hvac, plumbing, safety-checks]
    - Sacrificial magnesium anode rod in a tank water heater depletes in `3–5 years`; flushing sediment + swapping a `$35` anode rod doubles tank life from `7 yr` to `14+ yr`, preventing `$2,000` basement flood replacements.
 4. **Filter Size & Calendar Friction Audit**:
    - Check whether the schedule lists vague reminders ("check HVAC") vs concrete specs ("replace `20×25×4 MERV 11` filter + vacuum return grille, spare in utility shelf"). Vague checklists fail on Week 6 when user forgets dimensions.
+
+## Line-Level & Implementation Checks
+- **Consumable Spec & Cadence Precision**: Every filter, belt, anode rod, and detector line must state exact dimensions/rating (e.g., `20x25x4 MERV 11`), replacement interval (`days`/`years`), and spare-stock location; flag generic `"check HVAC"` rows.
+- **Shutoff & Life-Safety Expiry Dates**: Verify smoke/CO unit manufacture/expiry dates (`<= 10 yr`), fire extinguisher pressure/date, and main water/gas shutoff valve locations are explicitly logged.
+- **Water-Intrusion & Sump Checkpoints**: Confirm washing-machine braided hose age (`<= 5 yr`), HVAC condensate drain flush, and sump backup battery test appear on semi-annual lines.
+- **PPE & Lockout Step**: Verify electrical panel/blower/roof tasks specify breaker lockout, ladder tie-off/spotter, or pro-service threshold.
+
+## Verification Commands
+```bash
+# Check maintenance schedule CSVs/ICS for missing intervals, dimensions, or placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|check HVAC)" *maintenance* *schedule* *.ics 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*maintenance*.csv')+glob.glob('*schedule*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

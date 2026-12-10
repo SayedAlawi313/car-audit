@@ -3,6 +3,7 @@ id: health-and-lifestyle/decisions-and-relationships/major-life-and-career-decis
 pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [decisions, career, pre-mortem, opportunity-cost, reversibility]
+file_types: []
 ---
 # Domain Playbook: Major Life & Career Decisions
 
@@ -23,6 +24,12 @@ Run quantitative runway, expected-value, and regret-minimization checks:
 - **Cheapest 30-Day Experiment Test**: Before quitting a career or signing a 3-year lease/program, test whether 5 informational interviews, a freelance pilot, or a 2-week stay validates the core assumption at `<5%` of total cost.
 - **10/10/10 & Regret Asymmetry Check**: Evaluate how each option feels in 10 days (short-term anxiety/social awkwardness), 10 months (transition grind), and 10 years (long-term trajectory).
 - **Stakeholder Veto Simulation**: Walk through the decision with partner/family logistics (commute, childcare, savings rate); flag unshared unilateral assumptions.
+
+## Line-Level & Implementation Checks
+- **Baseline & 3rd-Option Verification**: Confirm the option list includes at least 3 distinct paths—never a forced binary without a `"status quo + targeted fix"` or `"low-cost pilot"` row.
+- **Sunk-Cost Isolation**: Audit every pro/con bullet for past-spend language (`"already invested"`, `"5 years into"`); strike sunk costs from forward expected-value scoring.
+- **Exit Tripwire Measurability**: Every irreversible or multi-month commitment must state a calendar date and a quantitative abort threshold (e.g., `"If <$X monthly revenue or <Y interviews by Day 90, revert to fallback"`).
+- **Cliff & Visa Date Check**: Verify exact dates for equity vesting cliffs, annual bonus payouts, health coverage transitions, and visa grace periods before any resignation date is set.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

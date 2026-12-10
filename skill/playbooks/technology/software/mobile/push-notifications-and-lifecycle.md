@@ -3,6 +3,7 @@ id: technology/software/mobile/push-notifications-and-lifecycle
 pillar: technology
 subdomain: software
 tags: [push-notifications, apns, fcm, app-lifecycle, background-tasks]
+file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml", "Info.plist"]
 ---
 # Domain Playbook: Push Notifications & Lifecycle
 
@@ -45,6 +46,16 @@ tags: [push-notifications, apns, fcm, app-lifecycle, background-tasks]
 - **Low-Power Doze Device**: Sits in a pocket at 12% battery with Battery Saver enabled for 6 hours.
 - **Terminated-App Notification Tapper**: Force-swipes the app away, then taps an urgent push 10 minutes later.
 - **Noisy Burst Event**: Receives 40 status updates in 30 seconds on a single tracked delivery.
+
+## Line-Level & Implementation Checks
+- **Token unbind on logout & `410` pruning**: Verify logout calls `unregisterPushToken(deviceId)` before clearing auth, and push senders delete tokens on `410`/`NotRegistered`/`Unregistered` provider responses.
+- **Android 8+ channel & 13+ permission guards**: Check `NotificationCompat.Builder(context, CHANNEL_ID)` passes a registered channel ID, and `POST_NOTIFICATIONS` runtime permission is checked on API 33+ without crashing on denial.
+- **Cold-start intent & deep-link buffering**: Verify `onNewIntent` and `getInitialNotification()` buffer pending notification routes until auth/navigation graph initialization completes.
+- **No PII in push JSON & 4KB cap**: Confirm push payload builders send opaque `entity_id` + `type` (under `4096` bytes) rather than raw message bodies or balances.
+
+## Verification Commands
+- `./gradlew testDebugUnitTest lintDebug` — checks `NotificationChannel`, `POST_NOTIFICATIONS`, and cold-start intent handling.
+- `pytest -q tests/push/` / `npm test` — verifies dead-token pruning (`410`) and payload size/PII assertions.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: operations-and-logistics/events-and-travel/weddings-and-private-events
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [weddings, private-events, vendors, timeline, catering]
+file_types: ["*.csv", "*.xlsx", "*.md", "*timeline*", "*vendor*", "*seating*"]
 ---
 # Domain Playbook: Weddings and Private Events
 
@@ -46,6 +47,23 @@ tags: [weddings, private-events, vendors, timeline, catering]
 - **Lead Caterer / Banquet Captain:** Needs exact allergy table map, toast timing cues, and clear dish-clearing signals before speeches.
 - **Out-of-Town Guest:** Arrives with zero local context; tests hotel shuttle schedule, dress-code clarity (e.g., grass heels warning), and parking directions.
 - **Venue Manager:** Enforces noise curfews, open-flame rules, confetti bans, and strict load-out times; tests deposit-forfeiture risks.
+
+## Line-Level & Implementation Checks
+- **Vendor Sheet Completeness:** Verify every vendor row lists `arrival_window`, `dock_or_parking`, `power_amps`, `final_balance_due`, `crew_meals`, and `day_of_phone` routed to the non-host Coordinator.
+- **Bar & Restroom Capacity Math:** Confirm `Bartenders >= ceil(Guests / 75)` (min 2 per 120 guests) and `Restrooms >= ceil(Guests / 40)` for peak intermission load.
+- **+30% Photo & Shuttle Buffer:** Check ceremony-to-dinner timeline gaps include `+30%` slip margin (e.g., 45m photo block -> 60m; 20m shuttle -> 35m).
+- **Rain-Plan Holding Zone:** If rain backup reuses the ceremony/dinner room, verify an explicit covered holding zone exists for guests during the 45-min room flip.
+- **Curfew, Decibel & Load-Out Alignment:** Confirm band/DJ end time precedes venue noise ordinance/curfew and teardown window (`<= 23:30`) has assigned crew (not hosts).
+- **Allergens, Buffer Seats & Late Transit:** Verify `2–4` un-assigned buffer seats, printed allergen tags on all passed/buffet items, and pre-booked late-night shuttles in rural zones.
+
+## Verification Commands
+```bash
+# Flag unconfirmed vendor details, missing phone numbers, or TBD timeline slots
+rg -n "TBD|TODO" *timeline* *vendor* *seating* *.md *.csv
+
+# Check vendor CSV for missing load_in_time, day_of_phone, or crew_meal_count
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["vendor"] for x in r if not x.get("load_in_time") or not x.get("day_of_phone") or not x.get("crew_meal_count")]; print("Incomplete vendor rows:", bad)' vendors.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: technology/software/data/spreadsheets-and-models
 pillar: technology
 subdomain: software
 tags: [spreadsheets, excel, google-sheets, formulas, financial-modeling]
+file_types: ["*.xlsx", "*.xlsm", "*.csv", "*.tsv", "*.gs"]
 ---
 # Domain Playbook: Spreadsheets & Models
 
@@ -45,6 +46,16 @@ tags: [spreadsheets, excel, google-sheets, formulas, financial-modeling]
 - **Blanket `IFERROR` Concealer**: Introduces a typo in a cost-center lookup key that quietly turns $400k of expenses into `$0`.
 - **EU Locale Opener**: Opens a US-generated CSV export on a German Excel installation, mangling dates and commas.
 - **Ad-Hoc Hardcoder**: Replaces one broken cell formula with a manual constant and forgets to tell anyone.
+
+## Line-Level & Implementation Checks
+- **Dynamic range & exact-match lookups**: Inspect formulas for fixed row bounds (`B2:B100` instead of structured tables/`INDEX`) and `VLOOKUP(..., TRUE)` / omitted 4th argument; require `FALSE` or `XLOOKUP`.
+- **Formula error & hardcode scan**: Check cells for `#REF!`, `#N/A`, `#VALUE!`, `#DIV/0!`, blanket `IFERROR(..., 0)` hiding broken joins, and hardcoded constants embedded inside formula columns.
+- **Explicit reconciliation `CHECK` cells**: Verify summary tabs include `ABS(Total - SUM(Items)) < 0.01` check cells and consistent `ROUND(..., 2)` usage.
+- **CSV formula-injection & leading-zero guard**: In CSV/Apps Script exporters, verify cells starting with `=`, `+`, `-`, `@`, `\t` are escaped/quoted and ID/ZIP columns preserve string types.
+
+## Verification Commands
+- `python3 -c "import openpyxl; wb=openpyxl.load_workbook('model.xlsx', data_only=True); print([(s, r, c.value) for s in wb.sheetnames for r in wb[s].iter_rows() for c in r if str(c.value).startswith('#')])"` — scans cached workbook cells for Excel formula errors.
+- `csvlint data.csv` (or Python `csv.reader` row-width check) — validates consistent column counts and UTF-8 encoding in CSV exports.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

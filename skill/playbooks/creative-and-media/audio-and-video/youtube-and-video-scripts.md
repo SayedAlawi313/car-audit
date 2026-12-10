@@ -3,6 +3,7 @@ id: creative-and-media/audio-and-video/youtube-and-video-scripts
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [youtube, video-script, retention, hooks, storytelling]
+file_types: ["*.md", "*.srt", "*.vtt", "*script*"]
 ---
 # Domain Playbook: YouTube and Video Scripts
 
@@ -42,6 +43,23 @@ tags: [youtube, video-script, retention, hooks, storytelling]
 - **Video Editor / Motion Designer**: Needs explicit `[B-ROLL]`, `[SFX]`, and `[ON-SCREEN TEXT]` tags per beat.
 - **Impatient Searcher**: Wants the exact answer/fix fast without 3 minutes of lore.
 - **Sponsor Brand Rep**: Audits exact talking points, pinned link CTA, and smooth non-jarring integration.
+
+## Line-Level & Implementation Checks
+- **0-15s Click-Confirm & Hook Word Budget**: Verify lines before the first `[HOOK-END]` or intro cut stay `<= 45 words` (~18s at 150 WPM) with zero greeting filler (`"hey guys"`, `"welcome back"`).
+- **Two-Column A/V Cue Coverage**: Check that every spoken beat has at least one paired `[B-ROLL]`, `[SCREEN]`, `[GFX]`, or `[SFX]` cue, and no unbroken talking-head stretch exceeds `110 words` (~45s) without a visual cut.
+- **WPM Pacing & Runtime Math**: Compute `word_count / 155` (conversational) or `word_count / 138` (dense technical) per section and flag scripts whose total spoken minutes diverge from target runtime by `> 15%`.
+- **SRT/VTT Cue Overlap & Reading Speed**: Validate caption cues have strictly ascending timestamps (`start < end`, `prev_end <= next_start`), `<= 2 lines` (`<= 42 chars/line`), and reading speed `<= 20 chars/sec`.
+- **Sponsor & End-Screen Transition Hygiene**: Verify mid-roll sponsor blocks include an explicit bridge phrase and pinned-link placeholder, and the final 45 seconds avoid premature wrap-up phrases (`"in summary"`, `"that's pretty much it"`).
+- **Chapter Timestamp Continuity**: Confirm description timestamps start at `00:00`, ascend strictly in `MM:SS` or `HH:MM:SS` order, and have non-empty chapter titles.
+
+## Verification Commands
+```bash
+# Estimate spoken runtime at 155 WPM and scan for placeholders/throat-clearing
+python3 -c "import glob, re; [print(f, f'{len(re.findall(r\"\\b\\w+\\b\", open(f).read()))} words (~{len(re.findall(r\"\\b\\w+\\b\", open(f).read()))/155:.1f} min)') for f in glob.glob('*script*.md')]"
+rg -in "(welcome back|hey guys|that's pretty much it|TODO|TBD)" *script*.md *.md
+# Check SRT files for overlapping timestamps or >20 chars/sec reading speed
+python3 -c "import glob, re; [print(f, m.group(1), f'{len(m.group(3).strip())/max(0.1,(int(m.group(2)[:2])*3600+int(m.group(2)[3:5])*60+float(m.group(2)[6:].replace(\",\",\".\")))-(int(m.group(1)[:2])*3600+int(m.group(1)[3:5])*60+float(m.group(1)[6:].replace(\",\",\".\")))):.1f} cps') for f in glob.glob('*.srt') for m in re.finditer(r'(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})\n([\s\S]*?)(?:\n\n|\Z)', open(f).read()) if len(m.group(3).strip())/max(0.1,(int(m.group(2)[:2])*3600+int(m.group(2)[3:5])*60+float(m.group(2)[6:].replace(',','.')))-(int(m.group(1)[:2])*3600+int(m.group(1)[3:5])*60+float(m.group(1)[6:].replace(',','.')))) > 20]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

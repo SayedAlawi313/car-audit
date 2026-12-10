@@ -3,6 +3,7 @@ id: creative-and-media/publishing/portfolio-and-case-studies
 pillar: creative-and-media
 subdomain: publishing
 tags: [portfolio, case-studies, hiring, design-review, storytelling]
+file_types: ["*.md", "*.mdx", "*.html", "*.pdf"]
 ---
 # Domain Playbook: Portfolio and Case Studies
 
@@ -42,6 +43,24 @@ tags: [portfolio, case-studies, hiring, design-review, storytelling]
 - **Hiring Design / Eng Director**: Drills into tradeoffs, constraints, failures, and exact individual contribution.
 - **Security-Conscious Client**: Immediately flags leaked NDAs, client logos, or internal dashboards.
 - **Panel Interviewer**: Evaluates live storytelling pacing and ability to defend rejected options.
+
+## Line-Level & Implementation Checks
+- **Case-Study Word-Count Ceiling**: Verify flagship case studies stay concise (`600-1,000 words`, ideally `700-900 words`) and flag multi-thousand-word textbook process walls.
+- **Individual Ownership Clarity**: Scan team case studies for unattributed `"we"` claims; verify an explicit `Role / Ownership` block states exact personal deliverables vs. team contributions.
+- **NDA, PII & Secret Scrubbing**: Check copy, code snippets, and image filenames/alt text for unredacted client names (when under NDA), real customer emails, internal staging URLs, or raw API tokens.
+- **Problem -> Constraint -> Tradeoff -> Result Structure**: Confirm each flagship case study contains explicit `Problem`, `Constraints/Tradeoffs`, `Outcome/Metrics`, and `What I'd Change in v2` sections.
+- **Media Asset Size & Alt-Text Budget**: Verify embedded images/GIFs/videos are compressed (`<= 500 KB` images, MP4/WebP instead of `> 2 MB` GIFs) and every `<img>` has descriptive `alt` text.
+- **Contact & Above-the-Fold Links**: Confirm portfolio index includes target role, 3-5 flagship links, and direct email/resume links without login walls or broken relative paths.
+
+## Verification Commands
+```bash
+# Check case study word counts against the 700-900 word target
+wc -w *.md *.mdx 2>/dev/null
+# Flag oversized unoptimized images/GIFs (>1 MB)
+find . -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.gif" \) -size +1M
+# Scan for missing alt text, internal staging URLs, or unfinished placeholders
+rg -n '!\[\]\(|internal\.|staging\.|TODO|TBD' *.md *.mdx *.html
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

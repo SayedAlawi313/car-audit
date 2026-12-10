@@ -3,6 +3,7 @@ id: physical-world/home-and-maintenance/seasonal-winterization-and-weatherproofi
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [winterization, weatherproofing, freeze-protection, insulation, storm-prep]
+file_types: ["*.md", "*.csv", "*winter*", "*checklist*"]
 ---
 
 # Domain Playbook: Seasonal Winterization & Weatherproofing
@@ -27,6 +28,18 @@ tags: [winterization, weatherproofing, freeze-protection, insulation, storm-prep
    - Ice dams form NOT from cold weather alone, but from warm indoor air leaking into the attic (`around bathroom fans, attic hatches, plumbing chases`), melting roof snow that refreezes over cold unheated eaves. Check attic air sealing + `>= R-49` insulation + clear soffit baffles before adding band-aid roof heat cables.
 4. **Wind-Driven Rain & Gutter Capacity Check**:
    - Pour test / visual check of all gutters after final leaf drop: clogged elbows send sheets of freezing water straight over fascia boards into window headers and down foundation walls.
+
+## Line-Level & Implementation Checks
+- **Freeze-Zone Line-Item Coverage**: Verify every exterior hose bib, irrigation zone (`<= 50 PSI` blowout), crawlspace pipe, and exterior-wall sink is listed with an explicit pre-frost shutoff/insulation action.
+- **Outage Drain-Down Sequence**: Confirm the step-by-step drain-down list orders `Main Shutoff -> Lowest Tap -> Flush Toilets -> Highest Taps -> RV Antifreeze in P-Traps` cleanly.
+- **Heat-Pump & Thermostat Tolerances**: Check outdoor unit snow-leg clearance (`>= 30 cm` above snowpack), thermostat battery swap, and indoor CO alarm verification when backup/wood heat is present.
+- **Concrete & Chemical Safety**: Flag `NaCl` rock salt on `<2-yr` concrete or unvented indoor fuel heaters.
+
+## Verification Commands
+```bash
+# Check winterization checklists for unresolved items or missing PSI/temperature thresholds
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \]|rock salt|unvented)" *winter* *checklist* 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

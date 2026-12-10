@@ -3,6 +3,7 @@ id: physical-world/spaces-and-interiors/studios-acoustics-and-lighting
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [acoustics, lighting, studio-design, soundproofing, color-temperature]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*studio*", "*acoustic*", "*lighting*"]
 ---
 
 # Domain Playbook: Studios, Acoustics & Lighting
@@ -27,6 +28,18 @@ tags: [acoustics, lighting, studio-design, soundproofing, color-temperature]
    - Verify PWM-free DC dimming at target camera shutter speed (`1/50` or `1/60 s`) so rolling bands never appear.
 4. **Sealed-Room Thermal & CO2 Load**:
    - Sum room wattage: person (`100 W`) + workstation (`300 W`) + LED panels (`150 W`) + audio gear (`100 W`) = `650 W`. In an unventilated `12 m²` sealed vocal/edit room, temp rises `+4–6°C` and CO2 exceeds `1500 ppm` in 45 min; verify low-velocity baffled air exchange.
+
+## Line-Level & Implementation Checks
+- **Absorber Thickness & Reflection Coverage**: Verify first-reflection points (left, right, ceiling cloud) specify `>= 10 cm` mineral wool/fiberglass (`not 2.5 cm foam`) and symmetrical L/R speaker/desk placement.
+- **Door-Seal & Mic-Null Alignment**: Confirm solid-core door + perimeter seal + drop sweep for isolation, and orient cardioid mic `180°` null lobe toward PC fan/window.
+- **Kelvin, CRI & Flicker-Free Specs**: Check every light fixture line for matched color temperature (`±200 K`), `CRI >= 95` (`TLCI >= 90`), `30–45°` key offset (no glasses glare), and PWM-free dimming.
+- **Sealed-Room Thermal & Air Exchange**: Sum `Person + Gear + Lights` watts and verify baffled silent ventilation (`<= 25 dBA`) to keep CO2 `<1,000 ppm`.
+
+## Verification Commands
+```bash
+# Check studio/acoustic/lighting plans for unresolved placeholders or thin-foam anti-patterns
+rg -n "(TBD|TODO|PLACEHOLDER|egg-crate|2\.5 cm foam)" *studio* *acoustic* *lighting* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

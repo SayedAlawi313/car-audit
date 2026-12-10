@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/trust-and-safety-abuse-loo
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [trust-and-safety, anti-abuse, raids, phishing, security]
+file_types: ["*.json", "*.yaml", "*.yml", "*.md", "*automod*", "*rules*", "*runbook*"]
 ---
 # Domain Playbook: Trust and Safety Abuse Loops
 
@@ -46,6 +47,24 @@ tags: [trust-and-safety, anti-abuse, raids, phishing, security]
 - **Weaponized Mass-Reporter:** Mobilizes 20 sockpuppets to report a target user's harmless comment; tests human-gate vs. auto-ban separation.
 - **Legitimate Viral Newcomer (False Positive):** Joins during a launch spike and posts a helpful GitHub repo link; tests collateral damage and fast appeal.
 - **Trust & Safety On-Call Lead:** Responds at 01:00 to a compromised mod account or viral raid; tests 1-click lockdown, 2FA enforcement, and audit rollback.
+
+## Line-Level & Implementation Checks
+- **Moderator 2FA Enforcement:** Verify role/security config requires hardware or TOTP `2FA` for every moderator and administrator account.
+- **Day-0 Trust-Tier Gating:** Confirm accounts below minimum age/trust tier cannot post external links, QR-bearing images, PDFs, or unsolicited DMs.
+- **Unicode NFKC Normalization:** Check text/regex filter pipeline normalizes input (`NFKC` + strip zero-width chars `U+200B..U+200D`, `U+FEFF`) before blocklist matching.
+- **No Auto-Permaban on Mass Reports:** Verify automod config routes mass-report spikes to `human_review_queue` or temporary hide—never automatic permanent account ban.
+- **Raid Circuit Breaker & Bulk Purge:** Confirm `join_velocity` trigger auto-pauses public invites and supports bulk purge by `[join_start, join_end]` timestamp window.
+- **Expiring Public Invite Caps:** Check invite link settings for explicit `max_age` or `max_uses` (zero uncapped permanent public invites without raid protection).
+- **Scoped Mod Blast Radius:** Verify standard moderator roles cannot bulk-delete channels, export member lists, or purge > 100 messages without senior/admin confirmation.
+
+## Verification Commands
+```bash
+# Detect dangerous auto-ban-on-report rules or unfinished placeholders in automod configs
+rg -n "auto_ban|autoban|perm_ban|TBD|TODO" *automod* *rules* *runbook* *.json *.yaml
+
+# Verify regex/filter scripts apply Unicode NFKC normalization before matching
+rg -n "NFKC|unicodedata\.normalize" *automod* *rules* *.py *.js *.ts
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

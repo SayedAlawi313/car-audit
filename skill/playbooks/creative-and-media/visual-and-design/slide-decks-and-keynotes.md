@@ -3,6 +3,7 @@ id: creative-and-media/visual-and-design/slide-decks-and-keynotes
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [presentations, keynote, pitch-deck, storytelling, slides]
+file_types: ["*.pptx", "*.key", "*.slides.*", "*.pdf"]
 ---
 # Domain Playbook: Slide Decks and Keynotes
 
@@ -21,6 +22,23 @@ tags: [presentations, keynote, pitch-deck, storytelling, slides]
 3. **1-Minute-Per-Slide Pacing Math**: Multiply slide count by target speaking minutes (`1.0-1.5 min/slide` for keynotes; `1.5-2.0 min/slide` for interactive pitches). Flag a 40-slide deck slated for a 20-minute slot as a pacing failure.
 4. **30% Time-Cut Contingency**: Simulate the organizer cutting a 30-minute slot to 20 minutes backstage. Mark which 30% of slides are skippable without breaking the core ask.
 5. **Back-Row & Colorblind Readability Check**: Downscale slides to 25% viewport size on screen; verify every chart label and key number remains legible from the back row and under grayscale conversion.
+
+## Line-Level & Implementation Checks
+- **Per-Slide Word-Count & Font-Size Audit**: Verify every live stage slide stays `<= 35` words with body font `>= 24pt` (async leave-behind `<= 90` words, `>= 14pt`).
+- **Action-Title Assertion Check**: Inspect every slide title; replace topic labels ("Q3 Metrics") with complete takeaway assertions ("Churn fell 40% after onboarding redesign").
+- **Bottom-15% Safe-Zone Margin**: Check footer/key-takeaway bounding boxes to ensure nothing critical sits in the bottom 15% where Zoom/Meet captions and toolbars overlay.
+- **Embedded Font & Local Asset Check**: Confirm custom fonts are embedded (or a flattened PDF fallback exists) and zero external/unlinked video or image paths remain.
+- **Slide-Count vs. Slot-Time Math**: Verify `slide_count * 1.5 <= speaking_minutes` (or mark 30% skippable slides explicitly in speaker notes).
+
+## Verification Commands
+```bash
+# Audit per-slide word counts and speaker-note presence in a .pptx deck
+python3 -c "from pptx import Presentation; prs=Presentation('deck.pptx'); [print(f'Slide {i+1}: {sum(len(s.text.split()) for s in sl.shapes if s.has_text_frame)} words') for i,sl in enumerate(prs.slides)]"
+
+# Check flattened PDF fallback page count and embedded fonts
+pdfinfo deck-backup.pdf
+pdffonts deck-backup.pdf
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

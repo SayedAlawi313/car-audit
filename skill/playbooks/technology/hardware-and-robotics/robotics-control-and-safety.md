@@ -3,6 +3,7 @@ id: technology/hardware-and-robotics/robotics-control-and-safety
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [robotics, control-loops, safety, e-stop, sensor-fusion]
+file_types: ["*.cpp", "*.hpp", "*.py", "*.urdf", "*.xacro", "*.launch.py", "*.yaml"]
 ---
 # Domain Playbook: Robotics Control and Safety
 
@@ -43,6 +44,17 @@ tags: [robotics, control-loops, safety, e-stop, sensor-fusion]
 - **Slippery-Floor Saboteur**: Lifts drive wheels or spills water to break naive wheel odometry vs IMU fusion.
 - **Coordinate-Frame Auditor**: Checks right-hand rule, radians vs degrees, and URDF joint axes at every TF/CAN-bus boundary.
 - **Downhill Regen Stress-Tester**: Commands max-speed emergency brake with full payload to catch DC bus overvoltage trips.
+
+## Line-Level & Implementation Checks
+- **Command-timeout watchdog on motor drivers**: Verify low-level motor controllers check `(now - last_cmd_ts) > CMD_TIMEOUT_MS` (e.g., `100-200ms`) and command zero velocity/torque on comms loss.
+- **PID anti-windup & derivative-on-measurement**: Check PID implementations clamp the integral accumulator (`i_term = clamp(i_term, -max_i, max_i)`) and differentiate measurement (`-kd * d(measured)/dt`) rather than setpoint step.
+- **Joint limits & NaN/Inf input guards**: Verify kinematic/controller outputs check `std::isfinite(cmd)` and clamp against URDF/firmware `min_pos`/`max_pos`/`max_vel`/`max_torque` before writing to actuators.
+- **Coordinate-frame & unit consistency**: Check URDF/TF transforms and CAN/serial parsers explicitly document radians vs degrees, meters vs mm, and ENU vs NED sign conventions.
+
+## Verification Commands
+- `ctest --output-on-failure` / `pytest -q tests/control/` — runs PID anti-windup, timeout-halt, and NaN-guard unit tests.
+- `check_urdf robot.urdf` — validates URDF XML syntax, joint limits, and kinematic tree connectivity.
+- `clang-tidy src/*.cpp` / `ruff check .` — checks C++/Python control-loop safety and lint rules.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

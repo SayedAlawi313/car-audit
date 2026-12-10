@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/classrooms-and-training-rooms
 pillar: physical-world
 subdomain: public-and-transit
 tags: [classroom, training-room, sightlines, acoustics, av-setup]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*classroom*", "*av*"]
 ---
 
 # Domain Playbook: Classrooms & Training Rooms
@@ -27,6 +28,18 @@ tags: [classroom, training-room, sightlines, acoustics, av-setup]
    - Target `RT60 <= 0.5–0.6 s` and background HVAC/projector noise `<= 35–40 dBA`. In a `10 × 8 m` drywall room with hard tile floor, unamplified instructors drop `12–15 dB` by the back row while HVAC masks consonants (`k, t, s, p`), exhausting both speaker and ESL/hard-of-hearing learners.
 4. **Tech-Bootcamp Power & Wi-Fi Surge Test**:
    - `30` laptops + phones pulling `65 W` each = `~1,950 W` (`16.3 A` at `120V`) + projector/AV (`400 W`). One 15A/20A room circuit trips instantly if all floor boxes share one breaker! Verify `>= 2` separate 20A circuits across seating zones and high-density Wi-Fi (`>= 2` APs or wired podium drop).
+
+## Line-Level & Implementation Checks
+- **Screen Height & Viewing Cone Math**: Verify `Max_Viewer_Distance <= 6 * Screen_Height`, `Screen_Bottom >= 105 cm`, and all seats fall within `±45°` horizontal viewing angle.
+- **Circuit & Outlet Load Sum**: Sum `Seat_Count * 65 W + AV_W` against branch circuit ratings (`15A = 1440 W` continuous, `20A = 1920 W`); flag single-circuit laptop labs or diagonal aisle extension cords.
+- **Acoustic & Lighting Zone Separation**: Confirm `RT60 <= 0.6 s`, HVAC `<= 35–40 dBA`, and independent front-row lighting switch/dimmer separate from learner seating.
+- **Aisle & Egress Clearance**: Verify aisles `>= 90–110 cm` and `>= 2` outward-swinging exits when occupant load `>= 50`.
+
+## Verification Commands
+```bash
+# Check classroom layout/AV specs for unresolved placeholders or single-circuit overload
+rg -n "(TBD|TODO|PLACEHOLDER|15A)" *layout* *classroom* *av* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

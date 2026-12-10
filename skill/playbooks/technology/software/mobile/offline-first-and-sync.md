@@ -3,6 +3,7 @@ id: technology/software/mobile/offline-first-and-sync
 pillar: technology
 subdomain: software
 tags: [offline-first, mobile-sync, crdt, sqlite, idempotency]
+file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 ---
 # Domain Playbook: Offline-First & Sync
 
@@ -45,6 +46,16 @@ tags: [offline-first, mobile-sync, crdt, sqlite, idempotency]
 - **24-Hour Clock-Skewed Tablet**: Has manual system time set 1 day behind real UTC time.
 - **Shared-Device Shift Worker**: Logs out of Employee A and into Employee B on the same iPad 10 times a day.
 - **3-Version-Behind Updater**: Skips 6 monthly releases and jumps from `v1.4` directly to `v2.0` with a full local outbox.
+
+## Line-Level & Implementation Checks
+- **Atomic outbox ack & cursor commit**: Verify local DB updates wrap outbox item deletion/status update and `sync_checkpoint` update in a single `db.transaction { ... }` so OS background kill cannot cause double-push or skipped pulls.
+- **Poison-item isolation in push loops**: Check outbox push loops handle per-item `409`/`422` errors by moving the failing item to a `quarantined`/`conflict` status rather than aborting or blocking subsequent queued mutations.
+- **Logout local-DB wipe**: Confirm logout/account-switch handlers explicitly `DELETE` / close and unlink local SQLite/Realm/IndexedDB stores *before* clearing auth tokens.
+- **Parameterized SQLite & migration gaps**: Verify local SQLite queries use bound parameters (`?`) and migrations handle multi-version jumps (`v1 -> v4`) sequentially without destructive drops.
+
+## Verification Commands
+- `./gradlew testDebugUnitTest` / `flutter test` / `npm test` — runs outbox ordering, partial-batch failure, and logout-wipe tests.
+- `npx tsc --noEmit` — validates sync payload, tombstone, and conflict-resolution types.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

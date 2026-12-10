@@ -3,6 +3,7 @@ id: operations-and-logistics/supply-and-delivery/field-service-and-dispatch
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [field-service, dispatch, routing, technician, sla]
+file_types: ["*.csv", "*.json", "*.md", "*dispatch*", "*route*", "*schedule*"]
 ---
 # Domain Playbook: Field Service and Dispatch
 
@@ -46,6 +47,23 @@ tags: [field-service, dispatch, routing, technician, sla]
 - **Commercial Site Manager:** Requires COI insurance cert, dock reservation, and 48-hour security clearance before granting building access.
 - **Frustrated Homeowner / Resident:** Took half a day off work for a "08:00–12:00" window; tests proactive ETA texts and first-time fix readiness.
 - **Inventory / Fleet Auditor:** Reconciles van-stock shrinkage and truck-roll cost; tests barcode part check-out and cycle counts.
+
+## Line-Level & Implementation Checks
+- **<= 70% Wrench-Time Scheduling:** Verify scheduled on-site job hours per tech `<= 0.70 * Shift_Hours` (e.g., `<= 5.6h` in an 8h shift) after morning load, drive time, and admin/lunch.
+- **Pre-Dispatch Intake Packet:** Confirm every confirmed work order includes `model_serial`, `symptom_photo`, `site_access_notes` (gate/dock/COI), and `ladder_or_ppe`.
+- **Certification & Two-Person Safety Match:** Verify high-voltage, roof, confined-space, or heavy-lift jobs assign only certified techs and `2` techs where OSHA/safety requires.
+- **Van-Stock Kit Alignment:** Check scheduled job types against tech van-stock barcode inventory before morning departure.
+- **Offline Closeout & No-Show Proof:** Confirm mobile field workflow caches work orders/photos offline and requires timestamped photo proof for 15-min no-show backfills.
+- **Automated > 15m ETA Slip Alerts:** Verify dispatch rules trigger automated customer SMS (honoring deaf/accessibility text-only flags) whenever ETA slips `> 15 min`.
+
+## Verification Commands
+```bash
+# Flag work orders or dispatch docs missing serial numbers, access notes, or TBD fields
+rg -n "TBD|TODO" *dispatch* *route* *schedule* *.md *.csv
+
+# Check daily dispatch CSV for overbooked tech shifts (> 5.6h wrench time) or missing site_access
+python3 -c 'import csv,sys; from collections import defaultdict; r=list(csv.DictReader(open(sys.argv[1]))); hrs=defaultdict(float); [hrs.__setitem__(x["tech_id"], hrs[x["tech_id"]]+float(x["est_hours"])) for x in r]; print("Overbooked techs:", {k:v for k,v in hrs.items() if v>5.6})' dispatch_schedule.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-ops/habit-loops-and-behavior-change
 pillar: health-and-lifestyle
 subdomain: personal-ops
 tags: [habits, behavior-change, cues, friction, streaks]
+file_types: []
 ---
 # Domain Playbook: Habit Loops & Behavior Change
 
@@ -23,6 +24,12 @@ Run quantitative friction, step-count, and lapse-recovery checks:
 - **Weak-Anchor Coupling Test**: Trace habit stacks (`After X -> Do Y`); if `X` itself has `<80%` consistency (e.g., "After I finish my new 30-min meditation, I'll study Spanish"), `X` failing kills `Y` too.
 - **Two-Day Lapse Recovery Simulation**: Force a missed day on Day 11 due to travel—verify an automatic *2-minute scaled version* triggers on Day 12 ("put on shoes + walk 5 min", "read 1 page") to re-establish continuity without guilt.
 - **Week-6 Boredom Stress Test**: Confirm the habit still runs when novelty reward is gone and tracking stickers/apps stop feeling exciting.
+
+## Line-Level & Implementation Checks
+- **Concurrent New-Habit Cap**: Count simultaneous unstabilized habits in the plan; flag `>2–3` new daily behaviors introduced in the same 30-day window.
+- **Cue & Anchor Reliability Check**: Every habit line must name an already-automatic anchor (`>= 80%` daily consistency); flag chains stacked onto brand-new habits.
+- **20-Second Start-Step Count**: Trace physical setup steps for both desired habits (`<= 2` steps) and undesired habits (`>= 3` friction barriers).
+- **Two-Minute Lapse Floor**: Verify every habit row defines an explicit 2-minute minimum version for `"never miss twice"` recovery after a skipped day.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

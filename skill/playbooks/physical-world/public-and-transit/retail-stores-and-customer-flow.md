@@ -3,6 +3,7 @@ id: physical-world/public-and-transit/retail-stores-and-customer-flow
 pillar: physical-world
 subdomain: public-and-transit
 tags: [retail, store-layout, customer-flow, pos-queue, merchandising]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*merch*"]
 ---
 
 # Domain Playbook: Retail Stores & Customer Flow
@@ -25,6 +26,18 @@ tags: [retail, store-layout, customer-flow, pos-queue, merchandising]
    - Trace rolling stock U-boats (`60 × 150 cm`) from backroom to furthest shelf and trace trash/cardboard bailer runs. Verify no `>90°` tight turns (`< 110 cm`) jam pallet jacks or rolling racks.
 4. **Diurnal Window Glare & Night Security Lighting**:
    - Check storefront glass reflection at noon (interior looks dark/closed unless interior vertical wall wash exceeds `~1000 lux` near window) and 21:00 exterior vestibule illumination.
+
+## Line-Level & Implementation Checks
+- **Decompression & Aisle Widths**: Verify `>= 3.0 m` unobstructed entry decompression zone, `>= 150 cm` main loop aisle, `>= 110 cm` secondary aisles (`>= 91.5 cm` ADA floor), and `>= 112 cm` fire-exit paths.
+- **Queue-Tail & BOPIS Separation**: Compute peak POS queue length (`0.75 m/person`) and confirm it does not cross entry doors or main loop; check separate BOPIS pickup shelf.
+- **Sightline & Wet-Entry Safety**: Confirm POS faces entry/high-shrink bays without blind corners, and `>= 3.0 m` walk-off mat (`<= 6 mm` beveled edge) sits inside entrance.
+- **U-Boat & Restock Path**: Trace `60 x 150 cm` stock cart turns from receiving door to floor (`>= 110 cm` turns).
+
+## Verification Commands
+```bash
+# Check retail floorplans/merchandising files for unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *floorplan* *merch* *.svg 2>/dev/null
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

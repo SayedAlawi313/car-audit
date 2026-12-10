@@ -3,6 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/serialized-fiction-and-webnov
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [webnovel, serialization, cadence, cliffhangers, retention]
+file_types: ["*.md", "*.txt", "*.docx", "*.epub"]
 ---
 # Domain Playbook: Serialized Fiction and Webnovels
 
@@ -21,6 +22,25 @@ tags: [webnovel, serialization, cadence, cliffhangers, retention]
 3. **10-Chapter New-Reader Retention Test**: Simulate reading Chapters 1-10 back-to-back on mobile. Flag any 2-chapter stretch with pure stat sheets, training montage, or world history without tangible progression or conflict.
 4. **Power / Stakes Creep Check**: Compare protagonist capabilities and threat scale from Arc 1 to Arc 3. Verify cost/scarcity constraints prevent trivializing earlier threats or inflating numbers into meaninglessness.
 5. **30% Cadence Drop Test**: Simulate dropping from 5 chapters/week to 2 chapters/week for 30 days. Verify whether chapter endings still feel complete enough individually to satisfy slower readers.
+
+## Line-Level & Implementation Checks
+- **Per-Chapter Word-Count Floor & Ceiling**: Verify every queued chapter falls within the series target range (e.g., `1,500-3,500` words) without abrupt 600-word filler fragments or 7,000-word unsplit dumps.
+- **Stat-Block & Lore-Table Mobile Check**: Confirm LitRPG/progression stat tables use concise rows (<= 4 columns) and sit at chapter end or collapsible blocks after Chapter 5.
+- **Inventory & Ability Canon Sync**: Cross-check every spell, item, or level cited in the chapter against the Series Lore Bible to catch retconned cooldowns or forgotten gear.
+- **Paragraph Length for Mobile Readability**: Flag narrative paragraphs > 5 lines (~75+ words) that render as dense walls of text on phone screens.
+- **Author's Note & Spoiler Hygiene**: Verify pre/post-chapter Author's Notes do not leak advance-tier spoilers or apologize for minor schedule shifts without a concrete next-drop date.
+
+## Verification Commands
+```bash
+# Check word count per chapter file against 1,500-3,500 word budget
+wc -w chapters/*.md
+
+# Validate EPUB packaging before stubbing/Kindle release
+epubcheck volume-1.epub
+
+# Scan for leftover draft markers, TODOs, or unformatted template tags
+rg -n 'TODO|TBD|\[\[|\]\]|\{\{' chapters/
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

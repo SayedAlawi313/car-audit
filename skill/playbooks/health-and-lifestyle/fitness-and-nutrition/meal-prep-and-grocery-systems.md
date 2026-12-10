@@ -3,6 +3,7 @@ id: health-and-lifestyle/fitness-and-nutrition/meal-prep-and-grocery-systems
 pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [meal-prep, grocery, batch-cooking, food-safety, budget]
+file_types: ["*.csv", "*.md", "*meal*", "*grocery*", "*prep*"]
 ---
 # Domain Playbook: Meal Prep & Grocery Systems
 
@@ -23,6 +24,19 @@ Run quantitative time, spoilage, capacity, and cost checks on a full weekly cycl
 - **Container & Fridge Volume Check**: Count total portions vs. matching leak-proof containers and shelf space (`N_meals * container_footprint`); flag missing freezer-safe labels/dates.
 - **Per-Serving Cost & Waste Ratio**: Divide total cart cost by actual consumed meals; flag recipes leaving >30% leftover perishable herbs/specialty sauces unused.
 - **Exhausted-Wednesday Stress Test**: Simulate arriving home at 8:00 PM with zero willpower—verify a zero-prep protein+carb+veg fallback exists in pantry/freezer to prevent expensive takeout spirals.
+
+## Line-Level & Implementation Checks
+- **Ingredient-to-Grocery Reconciliation**: Cross-check every recipe ingredient and unit (`g`, `oz`, `cup`) against the grocery list; flag missing items, duplicate entries, or unscaled pack sizes.
+- **Shelf-Life & Day-Offset Check**: Every cooked protein/seafood meal row must have `Consume_Day - Prep_Day <= 4` (or be explicitly tagged `FREEZE_DAY_1`); flag Day 5–7 unfrozen poultry/fish.
+- **Oven/Burner Contention Check**: Inspect parallel prep steps for conflicting oven temperatures (e.g., `180 C` vs `230 C` simultaneously) or >4 simultaneous burners.
+- **Allergen & Cooling-Step Presence**: Verify bulk soups/stews include shallow-portion cooling before sealing and allergen-safe prep order when mixed diets share a kitchen.
+
+## Verification Commands
+```bash
+# Check grocery/meal CSVs for missing quantities/units or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!|#VALUE!)" *meal* *grocery* *prep* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*meal*.csv')+glob.glob('*grocery*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

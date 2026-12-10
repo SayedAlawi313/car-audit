@@ -3,6 +3,7 @@ id: health-and-lifestyle/sleep-and-recovery/screen-time-and-digital-detox
 pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [screen-time, digital-detox, focus, attention, dopamine]
+file_types: []
 ---
 # Domain Playbook: Screen Time & Digital Detox
 
@@ -23,6 +24,12 @@ Run quantitative friction, bypass, and time-reclamation checks:
 - **Boredom-Window Replacement Check**: Identify the top 3 scroll triggers (e.g., 7:00 AM in bed, 2:30 PM slump, 10:15 PM sofa); verify an immediate, <10-second physical alternative sits in reach at each spot.
 - **Cold-Turkey vs. Taper Reality Check**: If baseline daily screen time is 7 hours/day and the plan demands 30 minutes/day starting Monday with zero replacement hobbies, flag high relapse probability and recommend phased curfews (bedroom + first/last hour of day first).
 - **Weekly Screen-Budget Audit**: Check total reclaimed hours vs. new offline commitments so freed hours are not instantly filled with laptop work or TV bingeing ("whack-a-mole" screen substitution).
+
+## Line-Level & Implementation Checks
+- **Bedroom Charger & Alarm Separation**: Verify the phone charger sits outside the bedroom (`>= 3 m`) and a standalone alarm clock is specified—never `"phone on nightstand"`.
+- **VIP & 2FA Bypass Whitelist**: Confirm emergency family contacts, on-call pages, and 2FA/transit apps remain reachable during curfew without unlocking browser/social feeds.
+- **Cross-Device Substitution Check**: Verify desktop browsers and tablets have matching feed blockers/logout rules so mobile blocks do not shift scrolling to laptop.
+- **Trigger-to-Replacement Pairing**: Every high-risk scroll window (waking, afternoon slump, bedtime) must pair with a `<10-second` physical alternative within arm's reach.
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

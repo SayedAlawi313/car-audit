@@ -40,6 +40,7 @@ const LINE_CAPS = {
 const MANDATORY_LEAF_HEADINGS = [
   "## Map",
   "## Simulate",
+  "## Line-Level & Implementation Checks",
   "## Typical Failures",
   "## Edge Cases",
   "## Personas",
@@ -157,7 +158,7 @@ function walkFiles(dirAbs, baseAbs = dirAbs, out = []) {
 }
 
 function parseArgs(argv) {
-  const valueFlags = new Set(["--target", "--dir", "--pillars", "--skill-dir", "--pillar"]);
+  const valueFlags = new Set(["--target", "--dir", "--pillars", "--skill-dir", "--pillar", "--file"]);
   const boolFlags = new Set(["--force", "--check", "--json", "--help", "-h", "--version", "-v"]);
   const flags = {};
   const positionals = [];
@@ -230,6 +231,9 @@ function extractLeafMetadata(relPath, content) {
   const subdomain = typeof fm.subdomain === "string" && fm.subdomain ? fm.subdomain : (parts[2] || "");
   const id = typeof fm.id === "string" && fm.id ? fm.id : parts.slice(1).join("/").replace(/\.md$/, "");
   const tags = Array.isArray(fm.tags) ? fm.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean) : [];
+  const fileTypes = Array.isArray(fm.file_types)
+    ? fm.file_types.map((ft) => String(ft).trim()).filter(Boolean)
+    : [];
 
   return {
     id,
@@ -238,8 +242,59 @@ function extractLeafMetadata(relPath, content) {
     subdomain,
     title: titleMatch ? titleMatch[1].trim() : titleCase(slug),
     covers: coversMatch ? coversMatch[1].trim() : "",
-    tags
+    tags,
+    file_types: fileTypes
   };
+}
+
+function globToRegExp(pattern, caseInsensitive = true) {
+  let regex = "";
+  let i = 0;
+  while (i < pattern.length) {
+    const ch = pattern[i];
+    if (ch === "*") {
+      if (pattern[i + 1] === "*") {
+        if (pattern[i + 2] === "/") {
+          regex += "(?:.*/)?";
+          i += 3;
+          continue;
+        }
+        regex += ".*";
+        i += 2;
+        continue;
+      }
+      regex += pattern.includes("/") ? "[^/]*" : ".*";
+      i++;
+    } else if (ch === "?") {
+      regex += "[^/]";
+      i++;
+    } else if ("\\^$.|+()[]{}".includes(ch)) {
+      regex += "\\" + ch;
+      i++;
+    } else {
+      regex += ch;
+      i++;
+    }
+  }
+  return new RegExp(`^${regex}$`, caseInsensitive ? "i" : "");
+}
+
+function matchFilePattern(filePath, pattern) {
+  const normFile = toPosix(String(filePath || "").trim()).replace(/^\.\//, "");
+  const normPat = toPosix(String(pattern || "").trim()).replace(/^\.\//, "");
+  if (!normFile || !normPat) return { matched: false, score: 0 };
+
+  const target = normPat.includes("/") ? normFile : path.posix.basename(normFile);
+  const exactCi = globToRegExp(normPat, true);
+  if (!exactCi.test(target)) {
+    return { matched: false, score: 0 };
+  }
+
+  const exactCase = globToRegExp(normPat, false).test(target);
+  const hasWildcard = normPat.includes("*") || normPat.includes("?");
+  let score = hasWildcard ? (normPat.startsWith("*.") ? 10 : 6) : 15;
+  if (exactCase) score += 2;
+  return { matched: true, score };
 }
 
 function buildIndexData(skillDir) {
@@ -643,6 +698,7 @@ function cmdLint(flags) {
           errors.push(`${file.rel}: ${lines} lines exceeds leaf cap <= 180`);
         }
         const parsed = parseFrontmatter(content);
+        const normalized = content.replace(/\r\n/g, "\n");
         if (!parsed.ok) {
           errors.push(`${file.rel}: ${parsed.error}`);
         } else {
@@ -653,12 +709,18 @@ function cmdLint(flags) {
           if (!Array.isArray(fm.tags) || fm.tags.length === 0) {
             errors.push(`${file.rel}: frontmatter 'tags' must be a non-empty array`);
           }
+          if (!Array.isArray(fm.file_types)) {
+            errors.push(`${file.rel}: frontmatter missing 'file_types' array (use [] if none)`);
+          } else if (fm.file_types.some((ft) => typeof ft !== "string" || !ft.trim())) {
+            errors.push(`${file.rel}: frontmatter 'file_types' must contain only non-empty strings`);
+          } else if (fm.file_types.length > 0 && !/^##\s+Verification Commands\s*$/m.test(normalized)) {
+            errors.push(`${file.rel}: missing mandatory heading '## Verification Commands' (required when file_types is non-empty)`);
+          }
           const pathPillar = file.rel.split("/")[1];
           if (fm.pillar && pathPillar && fm.pillar !== pathPillar) {
             errors.push(`${file.rel}: frontmatter pillar '${fm.pillar}' does not match directory '${pathPillar}'`);
           }
         }
-        const normalized = content.replace(/\r\n/g, "\n");
         for (const h of MANDATORY_LEAF_HEADINGS) {
           const escaped = h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           if (!new RegExp(`^${escaped}\\s*$`, "m").test(normalized)) {
@@ -728,50 +790,163 @@ function loadTreeOrBuild(skillDir) {
   return buildIndexData(skillDir).treeObj;
 }
 
+function scoreLeafQueryTerms(leaf, terms) {
+  let score = 0;
+  const idLower = leaf.id.toLowerCase();
+  const titleLower = leaf.title.toLowerCase();
+  const tagsLower = (leaf.tags || []).map((t) => t.toLowerCase());
+  const fileTypesLower = (leaf.file_types || []).map((ft) => ft.toLowerCase());
+  for (const t of terms) {
+    if (idLower === t || idLower.endsWith("/" + t)) score += 10;
+    else if (idLower.includes(t)) score += 4;
+    if (titleLower.includes(t)) score += 5;
+    if (tagsLower.some((tag) => tag === t || tag.includes(t))) score += 4;
+    if (fileTypesLower.some((ft) => ft === t || ft.includes(t))) score += 4;
+    if ((leaf.covers || "").toLowerCase().includes(t)) score += 2;
+  }
+  return score;
+}
+
+function matchLeafFileTypes(leaf, targetFile) {
+  let bestScore = 0;
+  const matchedPatterns = [];
+  for (const pat of leaf.file_types || []) {
+    const res = matchFilePattern(targetFile, pat);
+    if (res.matched) {
+      matchedPatterns.push(pat);
+      if (res.score > bestScore) bestScore = res.score;
+    }
+  }
+  return { matched: matchedPatterns.length > 0, score: bestScore, matchedPatterns };
+}
+
 function cmdSearch(args, flags) {
   const query = args.join(" ").trim();
-  if (!query) {
-    console.error("Usage: car-audit search <query> [--pillar <name>] [--skill-dir <path>]");
+  const fileFilter = flags.file ? flags.file.trim() : null;
+  if (!query && !fileFilter) {
+    console.error("Usage: car-audit search <query> [--file <path>] [--pillar <name>] [--json] [--skill-dir <path>]");
     process.exit(1);
   }
   const skillDir = resolveSkillDir(flags);
   const tree = loadTreeOrBuild(skillDir);
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = query ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
   const pillarFilter = flags.pillar ? flags.pillar.toLowerCase().trim() : null;
 
   const matches = [];
   for (const leaf of tree.leaves || []) {
     if (pillarFilter && leaf.pillar.toLowerCase() !== pillarFilter) continue;
-    const haystack = [leaf.id, leaf.title, ...(leaf.tags || []), leaf.covers || "", leaf.pillar, leaf.subdomain]
-      .join(" ")
-      .toLowerCase();
-    if (!terms.every((t) => haystack.includes(t))) continue;
 
-    let score = 0;
-    const idLower = leaf.id.toLowerCase();
-    const titleLower = leaf.title.toLowerCase();
-    const tagsLower = (leaf.tags || []).map((t) => t.toLowerCase());
-    for (const t of terms) {
-      if (idLower === t || idLower.endsWith("/" + t)) score += 10;
-      else if (idLower.includes(t)) score += 4;
-      if (titleLower.includes(t)) score += 5;
-      if (tagsLower.some((tag) => tag === t || tag.includes(t))) score += 4;
-      if ((leaf.covers || "").toLowerCase().includes(t)) score += 2;
+    let fileScore = 0;
+    let matchedPatterns = [];
+    if (fileFilter) {
+      const fileMatch = matchLeafFileTypes(leaf, fileFilter);
+      if (!fileMatch.matched) continue;
+      fileScore = fileMatch.score;
+      matchedPatterns = fileMatch.matchedPatterns;
     }
-    matches.push({ score, leaf });
+
+    if (terms.length > 0) {
+      const haystack = [
+        leaf.id,
+        leaf.title,
+        ...(leaf.tags || []),
+        ...(leaf.file_types || []),
+        leaf.covers || "",
+        leaf.pillar,
+        leaf.subdomain
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!terms.every((t) => haystack.includes(t))) continue;
+    }
+
+    const score = fileScore + scoreLeafQueryTerms(leaf, terms);
+    matches.push({ score, leaf, matchedPatterns });
   }
 
   matches.sort((a, b) => b.score - a.score || asciiCompare(a.leaf.path, b.leaf.path));
 
-  if (matches.length === 0) {
-    console.log(`No matching playbooks for "${query}"${pillarFilter ? ` in pillar "${pillarFilter}"` : ""}.`);
+  if (flags.json) {
+    console.log(JSON.stringify(matches.slice(0, 25).map((m) => ({
+      ...m.leaf,
+      score: m.score,
+      matched_file_types: m.matchedPatterns
+    })), null, 2));
     return;
   }
 
-  console.log(`Found ${matches.length} playbook(s) for "${query}":\n`);
-  for (const { leaf } of matches.slice(0, 25)) {
+  if (matches.length === 0) {
+    const desc = [query ? `"${query}"` : null, fileFilter ? `file "${fileFilter}"` : null].filter(Boolean).join(" and ");
+    console.log(`No matching playbooks for ${desc}${pillarFilter ? ` in pillar "${pillarFilter}"` : ""}.`);
+    return;
+  }
+
+  const desc = [query ? `"${query}"` : null, fileFilter ? `file "${fileFilter}"` : null].filter(Boolean).join(" + ");
+  console.log(`Found ${matches.length} playbook(s) for ${desc}:\n`);
+  for (const { leaf, matchedPatterns } of matches.slice(0, 25)) {
     console.log(`- [${leaf.id}] ${leaf.title}`);
-    console.log(`  path: ${leaf.path} | tags: ${(leaf.tags || []).join(", ")}`);
+    const ftInfo = (leaf.file_types || []).length > 0 ? ` | file_types: ${leaf.file_types.join(", ")}` : "";
+    console.log(`  path: ${leaf.path} | tags: ${(leaf.tags || []).join(", ")}${ftInfo}`);
+    if (matchedPatterns.length > 0) console.log(`  matched_file_types: ${matchedPatterns.join(", ")}`);
+    if (leaf.covers) console.log(`  covers: ${leaf.covers}`);
+  }
+}
+
+function cmdRoute(args, flags) {
+  const targetFile = flags.file ? flags.file.trim() : (args[0] || "").trim();
+  const queryTerms = (flags.file ? args : args.slice(1))
+    .join(" ")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (!targetFile) {
+    console.error("Usage: car-audit route <file> [query...] [--pillar <name>] [--json] [--skill-dir <path>]");
+    process.exit(1);
+  }
+
+  const skillDir = resolveSkillDir(flags);
+  const tree = loadTreeOrBuild(skillDir);
+  const pillarFilter = flags.pillar ? flags.pillar.toLowerCase().trim() : null;
+
+  const matches = [];
+  for (const leaf of tree.leaves || []) {
+    if (pillarFilter && leaf.pillar.toLowerCase() !== pillarFilter) continue;
+    const fileMatch = matchLeafFileTypes(leaf, targetFile);
+    if (!fileMatch.matched) continue;
+
+    let score = fileMatch.score;
+    if (queryTerms.length > 0) {
+      score += scoreLeafQueryTerms(leaf, queryTerms);
+    }
+    matches.push({ score, leaf, matchedPatterns: fileMatch.matchedPatterns });
+  }
+
+  matches.sort((a, b) => b.score - a.score || asciiCompare(a.leaf.path, b.leaf.path));
+
+  if (flags.json) {
+    console.log(JSON.stringify({
+      file: targetFile,
+      fallback: tree.fallback || "playbooks/_first-principles-fallback.md",
+      matches: matches.slice(0, 25).map((m) => ({
+        ...m.leaf,
+        score: m.score,
+        matched_file_types: m.matchedPatterns
+      }))
+    }, null, 2));
+    return;
+  }
+
+  if (matches.length === 0) {
+    console.log(`No playbooks matched file "${targetFile}"${pillarFilter ? ` in pillar "${pillarFilter}"` : ""}.`);
+    console.log(`Fallback: ${tree.fallback || "playbooks/_first-principles-fallback.md"}`);
+    return;
+  }
+
+  console.log(`Routed "${targetFile}" to ${matches.length} playbook(s):\n`);
+  for (const { leaf, matchedPatterns } of matches.slice(0, 25)) {
+    console.log(`- [${leaf.id}] ${leaf.title}`);
+    console.log(`  path: ${leaf.path} | matched: ${matchedPatterns.join(", ")}`);
     if (leaf.covers) console.log(`  covers: ${leaf.covers}`);
   }
 }
@@ -934,7 +1109,9 @@ Usage:
   car-audit update --target <antigravity|gemini|claude|codex|cursor> [--dir <workspace>] [--pillars <csv>]
   car-audit index [--skill-dir <path>] [--check]
   car-audit lint [--skill-dir <path>]
-  car-audit search <query> [--pillar <name>] [--skill-dir <path>]
+  car-audit validate [--skill-dir <path>]
+  car-audit route <file> [query...] [--pillar <name>] [--json] [--skill-dir <path>]
+  car-audit search <query> [--file <path>] [--pillar <name>] [--json] [--skill-dir <path>]
   car-audit tree [--pillar <name>] [--skill-dir <path>]
   car-audit status [--skill-dir <path>]`);
 }
@@ -961,7 +1138,11 @@ function main() {
         cmdIndex(flags);
         break;
       case "lint":
+      case "validate":
         cmdLint(flags);
+        break;
+      case "route":
+        cmdRoute(args, flags);
         break;
       case "search":
         cmdSearch(args, flags);

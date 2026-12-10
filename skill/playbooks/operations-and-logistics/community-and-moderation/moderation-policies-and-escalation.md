@@ -3,6 +3,7 @@ id: operations-and-logistics/community-and-moderation/moderation-policies-and-es
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [moderation, policies, escalation, appeals, governance]
+file_types: ["*.md", "*policy*", "*conduct*", "*escalation*", "*runbook*"]
 ---
 # Domain Playbook: Moderation Policies and Escalation
 
@@ -46,6 +47,24 @@ tags: [moderation, policies, escalation, appeals, governance]
 - **Star-Contributor Bully:** High technical output paired with condescending gatekeeping; tests leadership backing for uniform CoC enforcement.
 - **Burned-Out Night-Shift Mod:** Handles 30 toxic tickets alone; tests escalation backup, emotional decompression, and clear shift handoffs.
 - **Appeals Reviewer (Cold Context):** Evaluates a 3-week-old ban; tests completeness of saved message snapshots and prior-warning history.
+
+## Line-Level & Implementation Checks
+- **Concrete Behavior Examples:** Verify Code of Conduct lists specific prohibited behaviors (harassment, doxxing, spam, malware) with concrete examples—not vague "be nice" phrasing.
+- **Graduated Enforcement Ladder:** Confirm policy maps proportional tiers (`Nudge -> Warning -> Temp Mute -> Temp Ban -> Perm Ban`) plus explicit zero-tolerance instant-ban triggers.
+- **Pre-Deletion Snapshot Requirement:** Check mod-log template/runbook requires `target_id`, `rule_id`, `mod_id`, and `verbatim_snapshot` *before* message deletion.
+- **Independent Appeal Reviewer:** Verify appeal workflow enforces `appeal_reviewer_id != issuing_mod_id` and specifies a response SLA (e.g., `<= 72h`).
+- **Conflict-of-Interest Recusal:** Confirm escalation policy mandates recusal when a ticket involves a moderator's friend, direct dispute, or project sponsor.
+- **Shift Coverage >= 2 Mods:** Check mod roster/schedule for any peak or weekend window covered by `< 2` active moderators.
+- **Youth Safety & Legal Escalation:** Verify runbook includes immediate preservation and staff-lead escalation SLA for minor/CSAM, self-harm, or legal-threat reports.
+
+## Verification Commands
+```bash
+# Flag vague policy language or unfinished placeholders in CoC and escalation docs
+rg -ni "TBD|TODO|be nice|common sense|at our discretion" *policy* *conduct* *escalation* *.md
+
+# Verify escalation runbooks define explicit SLA hours/minutes and independent appeal rules
+rg -n "SLA|hours|minutes|recus|appeal" *escalation* *runbook* *.md
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

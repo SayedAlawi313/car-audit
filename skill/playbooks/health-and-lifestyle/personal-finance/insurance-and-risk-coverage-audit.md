@@ -3,6 +3,7 @@ id: health-and-lifestyle/personal-finance/insurance-and-risk-coverage-audit
 pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [insurance, risk, disability, liability, deductibles]
+file_types: ["*.csv", "*.xlsx", "*.pdf", "*insurance*", "*policy*"]
 ---
 # Domain Playbook: Insurance & Risk Coverage Audit
 
@@ -23,6 +24,19 @@ Run quantitative deductible, replacement, and catastrophe-gap checks:
 - **Disability Income Gap Check**: Compare employer group STD/LTD (often capped at 60% of *base* salary, taxable if employer-paid, and switching to "any occupation" after 24 months) against fixed household burn.
 - **Term Life Need Sizing**: For households with dependents, test `10–12x annual income + mortgage/childcare/education obligations - existing liquid assets` over the years until dependents become self-supporting.
 - **Worst-Case Peril Walkthrough**: Simulate a house fire, a multi-car at-fault accident, a 6-month illness unable to work, and a neighborhood basement flood—verify which policy responds and what out-of-pocket gap remains.
+
+## Line-Level & Implementation Checks
+- **Policy Row Completeness**: Every policy line item must list carrier, policy number, coverage limit, deductible/OOP max, renewal date, and named insureds; flag missing underlying liability limits.
+- **Umbrella Underlying-Limit Match**: Compare auto (`BI/PD`) and homeowners liability limits against the umbrella policy's required floor (commonly `250/500/100` auto, `300k` home); flag any uncovered gap between ceilings.
+- **Deductible-to-Liquid-Cash Check**: Verify `Sum(Likely_Concurrent_Deductibles) <= Liquid_Emergency_Fund` so a single event never exceeds available cash.
+- **Exclusion & Valuation Check**: Verify dwelling/contents rows specify `Replacement Cost` (not `ACV`) and explicitly mark `Flood`, `Earthquake`, `Sewer Backup`, and `Own-Occupation Disability` status.
+
+## Verification Commands
+```bash
+# Check insurance schedule CSVs for missing limits, deductibles, or unresolved placeholders
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *insurance* *policy* 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*insurance*.csv')+glob.glob('*policy*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

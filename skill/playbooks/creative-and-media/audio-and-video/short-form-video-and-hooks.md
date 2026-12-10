@@ -3,6 +3,7 @@ id: creative-and-media/audio-and-video/short-form-video-and-hooks
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [short-form, hooks, vertical-video, reels, retention]
+file_types: ["*.md", "*.srt", "*.vtt", "*.mp4", "*.mov"]
 ---
 # Domain Playbook: Short-Form Video and Hooks
 
@@ -42,6 +43,24 @@ tags: [short-form, hooks, vertical-video, reels, retention]
 - **Commuter (Sound-Off)**: Watches muted on train; relies 100% on visual storytelling and punchy captions.
 - **Performance Media Buyer**: Audits 3-second thumbstop ratio, hold rate, and clear CTA clarity.
 - **Motion Caption Editor**: Checks safe zones, contrast stroke/box, and frame-accurate cut sync.
+
+## Line-Level & Implementation Checks
+- **0-3s Hook Text & Word Cap**: Verify the opening hook overlay/line is `<= 8 words` and lands before `00:03.000` in the `.srt`/`.vtt` or script cue sheet.
+- **Total Word-Count & Pacing Ceiling**: Confirm spoken script word count stays within `40-160 words` (`165-190 WPM` for 15-55s runtime) with zero filler greetings (`"hey guys"`, `"quick tip"`).
+- **Caption Chunking & CPS Speed**: Check `.srt`/`.vtt` cues average `3-5 words/cue` (`<= 42 chars/line`) with no cue exceeding `22 chars/sec` or overlapping the next cue timestamp.
+- **9:16 Safe-Zone & Resolution Spec**: Verify rendered video stream is `1080x1920` (9:16 vertical, `>= 30 fps`) and burned-in captions stay clear of the bottom `22%`, right `15%`, and top `12%` platform UI overlays.
+- **Loudness & Breath-Gap Trim**: Confirm integrated audio targets `-14 LUFS` (`<= -1.0 dBTP`) and silence/breath gaps `> 150 ms` are trimmed in the edit.
+- **Watermark & Loop Check**: Verify no rival platform watermark overlay is present and the final line/frame bridges back to Frame 1 without a dead-end `"follow for more"` tail.
+
+## Verification Commands
+```bash
+# Verify 9:16 (1080x1920) geometry and frame rate on rendered short-form clips
+for f in *.mp4 *.mov; do [ -f "$f" ] && ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$f"; done
+# Measure integrated loudness (LUFS) and true peak (dBTP)
+for f in *.mp4 *.mov; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done
+# Flag caption cues exceeding 5 words in SRT/VTT files
+python3 -c "import glob, re; [print(f, blk.splitlines()[0], len(blk.split())) for f in glob.glob('*.srt')+glob.glob('*.vtt') for blk in open(f).read().split('\n\n') if '-->' in blk and len(' '.join(blk.splitlines()[2:]).split()) > 5]"
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

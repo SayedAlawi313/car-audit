@@ -3,6 +3,7 @@ id: android-security-and-runtime-code
 pillar: technology
 subdomain: mobile
 tags: [android, security, dynamic-code, chaquopy, python, dex, sandbox, checksum]
+file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts", "build.gradle"]
 ---
 
 # Domain Playbook: Android Security & Runtime Code Loading
@@ -45,6 +46,17 @@ tags: [android, security, dynamic-code, chaquopy, python, dex, sandbox, checksum
 * **Hostile Network Injector**: Attempts MitM attacks on dynamic script engine updates to execute arbitrary payload in app context.
 * **Novice Developer**: Implements dynamic engine updater without hash checking or atomic file writes, creating crash loops on poor network connections.
 * **Privacy Auditor**: Verifies no sensitive user data or credentials leak to third-party dynamic execution environments.
+
+## Line-Level & Implementation Checks
+- **Zip Slip canonical path boundary**: Verify archive extraction checks `entryFile.canonicalPath.startsWith(targetDir.canonicalPath + File.separator)` (including the trailing separator!) before creating parent dirs or writing bytes.
+- **SHA-256 verification before extraction & atomic flag**: Confirm downloaded wheel/DEX archives verify `MessageDigest.getInstance("SHA-256")` against expected digest *before* unzipping, and `active_version` marker is written last via temp file + `renameTo()`.
+- **Stream cleanup & `NonCancellable` teardown**: Check `ZipInputStream`, `InputStream`, and `HttpURLConnection` use Kotlin `.use { }` blocks, and `catch (e: CancellationException)` cleans up `.tmp` files inside `withContext(NonCancellable)` before rethrowing `e`.
+- **TLS & cleartext enforcement**: Verify `AndroidManifest.xml` sets `android:usesCleartextTraffic="false"` and dynamic download URLs enforce `https://` with exact host equality (`url.host == expectedHost`), never `url.contains(...)`.
+
+## Verification Commands
+- `./gradlew testDebugUnitTest` — runs Zip Slip, SHA-256 mismatch, and atomic-fallback unit tests.
+- `./gradlew lintDebug` — checks `AndroidManifest.xml` security flags, cleartext traffic, and resource leaks.
+- `python3 -m py_compile assets/**/*.py` / `ruff check .` — validates bundled/dynamic Python script syntax.
 
 ## Learned Edge Cases
 

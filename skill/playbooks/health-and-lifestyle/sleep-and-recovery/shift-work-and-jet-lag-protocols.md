@@ -3,6 +3,7 @@ id: health-and-lifestyle/sleep-and-recovery/shift-work-and-jet-lag-protocols
 pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [shift-work, jet-lag, circadian, night-shift, travel]
+file_types: ["*.ics", "*.csv", "*shift*", "*jetlag*"]
 ---
 # Domain Playbook: Shift Work & Jet Lag Protocols
 
@@ -23,6 +24,19 @@ Run quantitative phase-shift, sleep-sum, and commute-safety checks:
 - **Caffeine Cutoff Before Daytime Sleep**: For a 7:00 AM shift end aiming for 8:30 AM sleep, verify last caffeine occurs no later than 1:30–2:30 AM (not 5:00 AM on the final stretch).
 - **Light Exposure Timing Check**: Verify bright light is NOT hit during the circadian "delay" vs. "advance" wrong window—e.g., night-shift workers exposed to bright 7:30 AM sun on the drive home without wraparound dark glasses will suppress melatonin and fragment daytime sleep.
 - **Day-Off Flip Simulation**: Walk through a 3-nights-on / 2-days-off week—verify whether the worker keeps a compromise anchor sleep (e.g., 4:00 AM–11:00 AM) rather than swinging 12 hours twice a week.
+
+## Line-Level & Implementation Checks
+- **Turnaround & Sleep-Opportunity Gap**: Compute `Next_Shift_Start - Prev_Shift_End` across consecutive shift rows; flag any gap `<11 hours` or post-commute sleep window `<7 hours`.
+- **Caffeine Cutoff Timestamp**: Verify `Target_Sleep_Time - Last_Caffeine_Time >= 6 hours` on every shift/flight day row.
+- **Light/Dark Window Alignment**: Check sunrise/bright-light exposure timestamps against biological temperature minimum (`Tmin`); flag unshielded morning commutes post-night-shift or 6 AM red-eye arrival light without sunglasses.
+- **Drowsy-Commute Fallback**: Confirm every `>= 10-hour` night shift row specifies a pre-drive nap, rideshare, or carpool option.
+
+## Verification Commands
+```bash
+# Check shift/jetlag CSVs or .ics schedules for missing timestamps or unresolved placeholders
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *shift* *jetlag* *.ics 2>/dev/null
+python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*shift*.csv')+glob.glob('*jetlag*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+```
 
 ## Typical Failures
 | Anti-Pattern | Symptom / Trigger | Failure Mode |

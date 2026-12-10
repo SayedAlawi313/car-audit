@@ -3,6 +3,7 @@ id: business-and-finance/growth-and-sales/referrals-and-viral-loops
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [referrals, viral-loops, k-factor, growth, fraud-prevention]
+file_types: ["*.md", "*.json", "*.ts", "*.tsx", "*.csv", "*referral*"]
 ---
 # Domain Playbook: Referrals & Viral Loops
 
@@ -42,6 +43,23 @@ tags: [referrals, viral-loops, k-factor, growth, fraud-prevention]
 - **Brand-Conscious Champion**: Refuses to share tools that auto-spam contacts or attach tacky giant watermarks.
 - **Coupon-Code Poacher**: Googles `"[Product] referral code"` right at checkout, capturing credit on organic intent.
 - **Compliance-Bound Enterprise User**: Legally barred from accepting personal cash kickbacks for vendor recommendations.
+
+## Line-Level & Implementation Checks
+- **Reward Trigger Gate**: Inspect referral reward logic to verify payouts trigger on `invoice.paid` / `activated_user` events, never on raw `user.created` or unverified email signup.
+- **K-Factor Formula Bounds**: Check spreadsheet/model cells for `K = invites_per_user * conversion_rate`; flag any forecast where `K >= 1.0` without historical cohort backing.
+- **Self-Referral & Email-Alias Deduplication**: Verify code/rules normalize `+alias` emails (`a+1@domain.com`), block same-domain B2B teammate invites from referral bounties, and cap rewards per referrer.
+- **Pre-Filled Share Copy & Disclosure**: Review exact share copy strings for spammy claims, missing FTC/affiliate disclosure (`"referral link"` / `"credit"`), or embarrassing tone.
+- **Cross-Device Attribution Persistence**: Verify referral codes/cookies persist across OAuth redirects and `localStorage`/server-side session storage (`>= 30 days` TTL).
+- **Unit Economics Ceiling**: Check `reward_referrer + reward_referee + ops_cost < target_CAC * gross_margin` in pricing/promo config.
+
+## Verification Commands
+```bash
+# Audit referral code/config for signup-only triggers, missing caps, or hardcoded promo values
+rg -n "user\.created|onSignup|max_rewards|referral_code|TBD|TODO" --glob "*.{ts,tsx,json,md}" .
+
+# Check referral ledger CSV for self-referrals (matching IP, domain, or +alias email)
+python3 -c "import csv, re, sys; norm=lambda e: re.sub(r'\+[^@]+','',e.lower().strip()); rows=list(csv.DictReader(open(sys.argv[1]))); dupes=[r for r in rows if norm(r.get('referrer_email',''))==norm(r.get('referee_email',''))]; print('Self-referrals:', len(dupes))" referrals.csv
+```
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

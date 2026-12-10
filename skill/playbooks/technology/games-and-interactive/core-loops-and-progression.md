@@ -3,6 +3,7 @@ id: technology/games-and-interactive/core-loops-and-progression
 pillar: technology
 subdomain: games-and-interactive
 tags: [core-loop, progression, pacing, soft-lock, retention]
+file_types: []
 ---
 # Domain Playbook: Core Loops and Progression
 
@@ -43,6 +44,12 @@ tags: [core-loop, progression, pacing, soft-lock, retention]
 - **Impatient Retry Player**: Dies 30 times on a hard encounter and quits if retry takes > 5 seconds or replays unskippable dialog.
 - **Min-Max Grinder**: Finds the fastest 10-second loop to farm XP/loot and bypasses intended content if rewards aren't normalized.
 - **Endgame Completionist**: Reaches max level and tests whether daily/weekly loops still offer meaningful goals.
+
+## Line-Level & Implementation Checks
+- **Unlock DAG acyclicity & key-item protection**: Trace every progression gate in the design doc/state table to verify key items cannot be sold/discarded/consumed before their gate opens and no circular unlock prerequisites exist.
+- **Retry state-reset checklist**: Verify the "Restart Run / Retry Boss" spec explicitly enumerates every transient variable (HP, cooldowns, phase flags, music state, debuffs) that must reset to initial values.
+- **Pacing & XP curve ratio**: Check every level-to-level XP/currency delta (`cost[N+1] / cost[N]`) against session yield/min to flag > 2.5x grind spikes lacking new mechanics.
+- **Auto-save safety predicate**: Confirm auto-save triggers check `!player.inHazard && player.hp > 0 && !player.isFalling` so saves never lock in a lethal frame.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

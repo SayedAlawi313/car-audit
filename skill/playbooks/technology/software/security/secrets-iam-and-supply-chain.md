@@ -3,6 +3,7 @@ id: technology/software/security/secrets-iam-and-supply-chain
 pillar: technology
 subdomain: software
 tags: [secrets, iam, supply-chain, sbom, least-privilege]
+file_types: [".env*", "*.tf", "*.hcl", "*.yaml", "*.yml", "package-lock.json", "pnpm-lock.yaml", "poetry.lock", "Cargo.lock", "go.sum"]
 ---
 # Domain Playbook: Secrets, IAM & Supply Chain
 
@@ -45,6 +46,17 @@ tags: [secrets, iam, supply-chain, sbom, least-privilege]
 - **Malicious `postinstall` Package**: Runs `env` and reads `~/.aws/credentials` during `npm install` in CI.
 - **OIDC Branch-Spoofing PR**: Opens a feature branch attempting to assume the production AWS/GCP deployment role.
 - **Emergency Rotation Responder**: Must revoke and rotate a leaked signing key in `< 10 minutes` without dropping active user sessions.
+
+## Line-Level & Implementation Checks
+- **No wildcard IAM or unscoped OIDC**: Check Terraform/IAM JSON policies for `"Action": "*"` or `"Resource": "*"`, and verify `aws_iam_role` OIDC `sub` conditions restrict to exact `repo:org/repo:ref:refs/heads/main`.
+- **No `ARG`/`ENV` secrets or `NEXT_PUBLIC_` leaks**: Inspect `Dockerfile` for `ARG`/`ENV` containing `KEY`/`SECRET`/`TOKEN`, and check frontend env prefixes (`NEXT_PUBLIC_`, `VITE_`) never reference backend secrets.
+- **Lockfile integrity & scoped registries**: Verify `.npmrc` / `pip.conf` scopes internal `@org/` packages to private registries, and CI installs use `--frozen-lockfile` / `--require-hashes`.
+- **`.gitignore` & secret-pattern hygiene**: Confirm `.env*` (except `.env.example` with dummy values) is gitignored and zero high-entropy tokens (`ghp_`, `AKIA`, `sk-`, `-----BEGIN`) appear in source.
+
+## Verification Commands
+- `gitleaks detect --source . -v` — scans repository and git history for leaked tokens, keys, and credentials.
+- `trivy fs --scanners vuln,secret,misconfig .` — audits lockfiles for CVEs, secrets, and Terraform/IaC misconfigurations.
+- `terraform validate` / `npm audit --audit-level=high` — validates IaC syntax and high/critical dependency vulnerabilities.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
