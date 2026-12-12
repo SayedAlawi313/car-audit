@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Room `Flow<List<T>>` table-wide invalidation storm**: Observing a filtered Room `Flow` without `.distinctUntilChanged()` re-emits on any unrelated write to the same table and triggers redundant Compose recompositions; append `.distinctUntilChanged()` in the repository/ViewModel.

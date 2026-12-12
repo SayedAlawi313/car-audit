@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **`shrinkResources` dynamic identifier crash**: Enabling `shrinkResources = true` strips drawables/strings loaded only via `resources.getIdentifier(...)`, causing release-only `Resources.NotFoundException`; protect dynamic names in `res/raw/keep.xml` via `tools:keep`.
