@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`DownloadManager` `Cursor` memory leak**: Polling `DownloadManager.query()` in a loop without closing the returned SQLite `Cursor` leaks native cursor memory and triggers OOM; wrap every `query()` call in `cursor.use { ... }`.
