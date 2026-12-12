@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `LazyColumn` duplicate key crash**: Passing duplicate `key = { it.id }` values (e.g., from backend duplicates or constant shimmer placeholder IDs) throws `IllegalArgumentException` and crashes UI; deduplicate data or include index/type (`"${it.id}_$index"`).
