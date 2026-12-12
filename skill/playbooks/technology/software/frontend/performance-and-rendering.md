@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `animateScrollToItem` out-of-bounds crash**: Calling `animateScrollToItem(index)` or `scrollToItem(index)` without checking `index in 0 until layoutInfo.totalItemsCount` throws `IndexOutOfBoundsException` when lists are empty or stale; always bounds-check before scrolling.
+- **Compose `animateScrollToItem` job queue thrashing**: Triggering `animateScrollToItem()` repeatedly without cancelling the prior scroll job causes conflicting animations and jerky scrolling; cancel the previous scroll `Job` or conflate commands.

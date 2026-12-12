@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Deprecated `JobIntentService` API 31+ crash**: Enqueueing work to `JobIntentService` from the background on `targetSdk >= 31` throws `ForegroundServiceStartNotAllowedException`/`SecurityException`; migrate to `WorkManager`.

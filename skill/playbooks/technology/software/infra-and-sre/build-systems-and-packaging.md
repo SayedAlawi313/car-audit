@@ -56,4 +56,5 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **WebView `@JavascriptInterface` ProGuard erasure**: R8 strips or obfuscates `@JavascriptInterface` methods in release builds if not referenced by Kotlin/Java callers, breaking JS bridges; add `-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }` to `proguard-rules.pro`.
+- **AGP 8.0 manifest `package` build failure**: Leaving `package="..."` in `AndroidManifest.xml` fails AGP 8+ builds; remove `package` from the manifest and declare `namespace = "..."` in `build.gradle.kts`.
