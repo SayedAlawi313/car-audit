@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`onSaveInstanceState` Binder transaction crash**: Storing large lists, strings, or bitmaps in `Bundle` or `SavedStateHandle` exceeds the 1MB process-wide Binder limit and throws `TransactionTooLargeException` on background/rotation; persist only lightweight IDs and load heavy payloads from Room/disk.
+- **Compose scroll state recomposition thrashing**: Reading `LazyListState.firstVisibleItemIndex` or `firstVisibleItemScrollOffset` directly in composition recomposes on every scroll frame; wrap threshold checks in `remember { derivedStateOf { ... } }`.
