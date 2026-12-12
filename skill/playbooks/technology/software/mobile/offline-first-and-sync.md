@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Coroutine `runInterruptible` Room database deadlock**: Wrapping blocking SQLite/Room transactions in `runInterruptible { ... }` can interrupt the thread while holding a native SQLite WAL lock, permanently deadlocking DB queries; use Room's native `suspend fun` DAOs instead.

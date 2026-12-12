@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `LazyColumn` zero-pixel infinite recomposition**: Placing `0.dp` height items (`Spacer(height(0.dp))` or empty `Box`) inside `LazyColumn` breaks viewport offset math and triggers infinite recomposition ANRs; omit the item conditionally (`if (...)`) or use >= `1.dp`.

@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **App Bundle `resources.arsc` string table explosion**: Merging 3rd-party SDKs bundles dozens of unused locale translations into the base APK; declare `resourceConfigurations += listOf("en", ...)` in `defaultConfig` to strip unused locales.
