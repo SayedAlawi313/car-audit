@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **WorkManager `PeriodicWorkRequest` duplication/reset**: Calling `WorkManager.enqueue()` in `Application.onCreate()` spawns duplicate periodic workers or resets the 15-minute timer on every launch; use `enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.KEEP, request)`.

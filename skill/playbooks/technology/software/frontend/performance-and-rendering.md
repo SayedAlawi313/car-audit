@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `PagerState` `currentPage` side-effect thrashing**: Keying `LaunchedEffect(pagerState.currentPage)` fires analytics or DB loads mid-swipe at the 50% threshold even if the user snaps back; use `LaunchedEffect(pagerState.settledPage)` instead.

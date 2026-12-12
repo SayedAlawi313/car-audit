@@ -60,3 +60,4 @@ file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.rs", "*.yaml",
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`kotlinx.serialization` unknown key production crash**: Using default `Json { }` (`ignoreUnknownKeys = false`) crashes Android/KMP clients with `UnknownFieldException` whenever a backend adds a new JSON field; configure `Json { ignoreUnknownKeys = true; coerceInputValues = true }`.
