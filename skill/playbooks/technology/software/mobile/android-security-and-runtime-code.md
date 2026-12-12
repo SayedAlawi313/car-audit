@@ -62,3 +62,4 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[WebView `Content-Disposition` Path Traversal]**: Passing raw `Content-Disposition` filenames or unsanitized `URLUtil.guessFileName()` output in `WebView` `DownloadListener` allows `../` path traversal -> Strip path separators, take only the basename, and validate `canonicalPath` stays inside the download directory.

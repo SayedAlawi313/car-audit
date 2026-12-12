@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose Autofill semantic blindness**: Implementing custom `BasicTextField` login/password inputs without `Modifier.semantics { contentType = ContentType.Password }` (or `Username`) hides fields from `AutofillManager` and password managers; always annotate credential fields with semantic `contentType`.
+- **Compose `imePadding` + `navigationBars` double padding**: Chaining `navigationBarsPadding()` and `imePadding()` on an edge-to-edge root container stacks both insets when the keyboard opens, leaving a blank gap; use `Modifier.windowInsetsPadding(WindowInsets.safeDrawing)` instead.

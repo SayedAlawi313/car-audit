@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`ViewPager2` `FragmentStateAdapter` memory leak**: Attaching a `FragmentStateAdapter` to `ViewPager2` inside a host `Fragment` without clearing `viewPager.adapter = null` in `onDestroyView()` leaks child fragments and view hierarchies; always clear `adapter = null` in `onDestroyView()`.
