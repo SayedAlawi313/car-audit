@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Local AAR transitive dependency blackhole**: Including a local `.aar` via `implementation(files("libs/sdk.aar"))` omits its `.pom` transitive dependencies and causes runtime `NoClassDefFoundError`; declare all required transitive dependencies explicitly or host in a Maven repo.
