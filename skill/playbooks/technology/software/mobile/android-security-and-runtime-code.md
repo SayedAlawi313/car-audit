@@ -62,3 +62,6 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[IMEI/Hardware Identifier `SecurityException` (API 29+)]**: Calling `TelephonyManager.getDeviceId()`/`getImei()`/`getMeid()` on Android 10+ throws `SecurityException` for non-system apps even with `READ_PHONE_STATE` -> Use a stored `UUID.randomUUID()` or `Settings.Secure.ANDROID_ID`.
+* **[Play Store `READ_SMS` / `READ_CALL_LOG` Rejection]**: Declaring `READ_SMS`, `RECEIVE_SMS`, or `READ_CALL_LOG` without being the default SMS/Phone handler triggers Play Store rejection -> Use `SmsRetriever` / SMS User Consent API for OTPs and `CallScreeningService` for caller ID.
+* **[WebView Mixed Content Active Script Injection]**: Setting `MIXED_CONTENT_ALWAYS_ALLOW` lets MitM attackers inject HTTP scripts into HTTPS pages -> Enforce `WebSettings.MIXED_CONTENT_NEVER_ALLOW`.

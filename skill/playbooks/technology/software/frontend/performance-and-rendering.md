@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `remember { ... }` keyless stale computation**: Calling `remember { compute(userId) }` without passing `userId` as a key returns the stale initial value when `userId` changes; pass all dynamic dependencies as keys (`remember(userId) { ... }`).

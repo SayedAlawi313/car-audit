@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Paging 3 infinite refresh loop trap**: Calling `adapter.refresh()` inside a `LoadState` listener without checking `state.refresh !is LoadState.Loading` re-triggers loading endlessly on errors; gate retries with `state.refresh is LoadState.Error && !isRetrying` or use a user Retry action.
