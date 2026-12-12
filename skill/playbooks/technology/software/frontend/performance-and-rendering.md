@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`NetworkCallback` UID limit exhaustion crash**: Calling `registerNetworkCallback()` without symmetric `unregisterNetworkCallback()` leaks callbacks past Android's 100-per-UID limit and throws `TooManyRequestsException`; pair registration symmetrically or share a single app-wide `callbackFlow`.
+- **Hardware bitmap software `Canvas` crash**: Passing `Bitmap.Config.HARDWARE` (default in Coil/Glide on API 26+) to a software `Canvas` or `getPixels()` throws `IllegalStateException`; configure the loader for `ARGB_8888` or copy with `bitmap.copy(Bitmap.Config.ARGB_8888, false)`.

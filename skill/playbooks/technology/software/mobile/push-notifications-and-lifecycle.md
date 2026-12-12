@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Expedited `WorkManager` quota vanishing trap**: Enqueueing `setExpedited(OutOfQuotaPolicy.DROP_WORK_REQUEST)` in restricted App Standby Buckets silently drops critical work when quota runs out; use `OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST` so tasks fall back cleanly.
