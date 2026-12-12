@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `SwipeToDismissBox` premature action race**: Executing deletion or navigation inside `confirmValueChange` fires before the swipe animation settles and deletes items even if the user drags back; react to `LaunchedEffect(state.currentValue)` once settled.

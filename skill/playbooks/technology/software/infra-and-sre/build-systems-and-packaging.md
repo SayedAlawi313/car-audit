@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Multi-module library resource overwrite collision**: Omitting `resourcePrefix` in library modules lets generic names (`ic_logo`, `title`) silently overwrite or be overwritten by the app module; enforce `android { resourcePrefix = "lib_..." }` in library `build.gradle.kts`.

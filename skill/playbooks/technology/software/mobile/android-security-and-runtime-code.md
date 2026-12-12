@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[AES-CBC / ECB Padding Oracle & Pattern Leak]**: Using `AES/CBC/PKCS5Padding` or `AES/ECB` for local encryption exposes data to padding-oracle or block-pattern attacks -> Use AEAD exclusively via `Cipher.getInstance("AES/GCM/NoPadding")`.
+* **[AES-GCM Static IV Reuse]**: Hardcoding a static or zeroed IV (`ByteArray(12)`) with `GCMParameterSpec` breaks AES-GCM confidentiality and integrity across encryptions -> Let Android Keystore generate a fresh random `cipher.iv` per encryption and store it with the ciphertext.
