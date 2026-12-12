@@ -60,3 +60,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **API 34+ foreground service precondition crash**: Calling `startForeground()` on Android 14+ without exact matching manifest type/runtime permissions or while in restricted battery buckets throws `ForegroundServiceStartNotAllowedException`/`SecurityException`; wrap in `try-catch` and degrade gracefully.
+- **`CoroutineWorker` uninterruptible blocking I/O leak**: Performing legacy blocking Java I/O (e.g., `InputStream.read()`) inside `CoroutineWorker` ignores `CancellationException` on OS constraint loss; wrap blocking I/O in `runInterruptible { ... }` or check `ensureActive()`.
