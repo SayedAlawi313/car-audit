@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Gradle library `consumerProguardFiles` black hole**: Putting keep rules in `proguardFiles` instead of `consumerProguardFiles("consumer-rules.pro")` in library modules causes downstream app R8 builds to strip reflection/JNI classes; use `consumerProguardFiles` in all `.aar` library modules.

@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `pointerInput(Unit)` stale lambda trap**: Passing `Unit` to `Modifier.pointerInput(Unit)` captures the initial `onClick`/`item` references forever and fires stale callbacks after recomposition; pass dynamic dependencies as keys (`Modifier.pointerInput(item, onClick)`).
