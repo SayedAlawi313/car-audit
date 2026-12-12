@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `AndroidView` legacy component leak**: Embedding stateful Views (`MapView`, `PlayerView`, `AdView`) in `AndroidView` without `onRelease` leaves native listeners and hardware decoders alive after leaving composition; implement `onRelease = { it.onDestroy() }` to clean up.

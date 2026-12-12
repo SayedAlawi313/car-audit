@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **WorkManager `REPLACE` in-flight data drop**: Using `ExistingWorkPolicy.REPLACE` on `enqueueUniqueWork()` for rapid user actions aborts an in-flight upload/sync mid-way; use `ExistingWorkPolicy.APPEND_OR_REPLACE` or `KEEP`.
