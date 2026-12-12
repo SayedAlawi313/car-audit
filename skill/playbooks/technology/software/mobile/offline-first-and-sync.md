@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[JobScheduler 100-Job Quota `IllegalStateException`]**: Scheduling dozens of granular `JobScheduler` or distinct `WorkManager` tasks hits the OS 100-job per-UID limit and throws `IllegalStateException` -> Batch granular work into a local Room/SQLite queue processed by one `WorkManager` job via `ExistingWorkPolicy.APPEND`.

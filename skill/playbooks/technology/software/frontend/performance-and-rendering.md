@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `VelocityTracker` NaN Physics Break]**: Passing `0` or generic system clock times instead of `change.uptimeMillis` into `velocityTracker.addPosition()` causes division-by-zero `NaN`/`Infinity` velocities that catapult or freeze `animateDecay` flings -> Pass `change.uptimeMillis` and `change.position` directly from `PointerInputChange`.

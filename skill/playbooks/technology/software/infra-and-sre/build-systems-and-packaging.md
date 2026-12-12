@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[KSP `Isolating` vs `Aggregating` Cache Corruption]**: Registering a multi-file aggregating KSP output with `Dependencies(aggregating = false, ...)` corrupts incremental compilation caches and causes runtime `ClassNotFoundException` or `AbstractMethodError` -> Set `Dependencies(aggregating = true, ...)` whenever a processor combines multiple input files.
