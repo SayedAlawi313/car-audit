@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`SharedPreferences` main-thread I/O ANR**: Calling `getSharedPreferences()` or `editor.commit()` on the main thread during `Application.onCreate()` triggers synchronous XML disk reads and cold-start ANRs; migrate to `DataStore` or pre-fetch asynchronously on `Dispatchers.IO`.

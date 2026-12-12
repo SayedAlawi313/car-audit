@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **SQLite 2MB `CursorWindow` `BlobTooBigException`**: Storing large Base64 images, JSON blobs, or byte arrays in Room/SQLite exceeds the 2MB `CursorWindow` limit and crashes queries; save large payloads as files on disk and store only the file path/URI in the DB.
