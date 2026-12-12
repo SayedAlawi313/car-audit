@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[R8 Enum `@SerializedName` Deserialization Crash]**: Using `@SerializedName` or `@Json` on Kotlin `enum class` constants without R8 keep rules strips `values()`/`valueOf()` or enum fields in release builds, causing `NullPointerException` or `JsonSyntaxException` in Retrofit/Gson -> Add `-keepclassmembers enum * { *; }` (or `@Keep` on serialized enums) in `proguard-rules.pro`.

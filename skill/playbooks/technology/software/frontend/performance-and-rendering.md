@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `PullToRefresh` Overlapping Request Storm]**: Triggering a refresh network call from `PullToRefreshBox` / `SwipeRefresh` without guarding `isRefreshing` or cancelling previous jobs fires overlapping API requests and flickers UI state on rapid pulls -> Guard `onRefresh` with an `isRefreshing` check or cancel-and-replace the active refresh `Job`.
+* **[AudioTrack `THREAD_PRIORITY_AUDIO` Buffer Underflow]**: Running real-time `AudioTrack` synthesis or DSP on a standard `Thread` without `Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)` causes clicks, pops, and buffer underflows during background GC or CPU contention -> Set `Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)` at the start of the audio rendering thread.
