@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Robolectric `isIncludeAndroidResources` Memory Leak]**: Enabling `testOptions { unitTests.isIncludeAndroidResources = true }` in large projects balloons the Gradle test worker heap and causes `OutOfMemoryError` in CI -> Increase `maxHeapSize = "2G"` under `unitTests.all` and use Robolectric 4.10+.

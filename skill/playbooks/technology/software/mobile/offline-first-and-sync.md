@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[DownloadManager Cellular & Storage Exhaustion]**: Enqueueing large `DownloadManager.Request` payloads without `.setAllowedOverMetered(false)` or checking `StatFs` available space drains cellular data and fails late with `ERROR_INSUFFICIENT_SPACE` -> Gate large downloads on unmetered networks and verify `StatFs.availableBytes >= payloadSize * 1.5` before enqueueing.

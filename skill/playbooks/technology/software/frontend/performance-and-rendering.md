@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `onSizeChanged` Layout Recomposition Loop]**: Writing `Modifier.onSizeChanged` results into `MutableState` to size sibling or parent composables triggers an infinite layout-recomposition thrashing loop and ANR -> Use `SubcomposeLayout` or a custom `Layout` modifier to measure dependent sizes in a single pass.
