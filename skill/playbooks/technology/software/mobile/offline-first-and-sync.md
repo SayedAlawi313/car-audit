@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Room `fallbackToDestructiveMigration` production data wipe**: Shipping `fallbackToDestructiveMigration()` in production silently deletes the entire SQLite database on any schema version bump; write explicit `Migration(v1, v2)` paths or `@AutoMigration` specs.

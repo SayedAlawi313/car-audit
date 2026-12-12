@@ -56,4 +56,5 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Play Console native crash symbol blindness**: Building native C/C++ `.so` code without `ndk.debugSymbolLevel = "FULL"` in `buildTypes.release` hides file/line info behind raw hex addresses in Play Console; set `ndk.debugSymbolLevel = "FULL"` to bundle `.sym` files.
+- **Play Store 64-bit `abiFilters` rejection**: Hardcoding `abiFilters "armeabi-v7a"` without `"arm64-v8a"` triggers automated Google Play 64-bit compliance rejection; include `"arm64-v8a"` in `abiFilters` and verify all 3rd-party native SDKs provide 64-bit binaries.
