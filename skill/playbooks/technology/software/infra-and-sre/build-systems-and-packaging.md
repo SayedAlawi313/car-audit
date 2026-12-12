@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Jetifier overhead build penalty**: Leaving `android.enableJetifier=true` in `gradle.properties` forces Gradle to scan and rewrite every `.jar`/`.aar` dependency on every build; set `android.enableJetifier=false` and replace any legacy Support-Library dependency.

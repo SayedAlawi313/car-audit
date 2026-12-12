@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose state-driven animation recomposition thrashing**: Passing animated floats/dps directly to `Modifier.alpha(animated)` or `Modifier.offset(x = animatedDp)` forces full recomposition on every animation frame; defer reads to Layout/Draw via `Modifier.graphicsLayer { alpha = ... }` or `Modifier.offset { IntOffset(...) }`.
