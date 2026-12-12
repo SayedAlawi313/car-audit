@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[WebView Geolocation Permission Hijack]**: Calling `callback.invoke(origin, true, false)` unconditionally in `onGeolocationPermissionsShowPrompt()` leaks GPS coordinates to any domain/iframe -> Validate `origin` against an allowlist and verify native `ACCESS_FINE_LOCATION` grant first.
+* **[WebView Remote Geolocation Missing Native Grant]**: Enabling `setGeolocationEnabled(true)` without requesting `ACCESS_FINE_LOCATION` natively causes `navigator.geolocation` to hang/timeout -> Request `ACCESS_FINE_LOCATION` via `RequestPermission` before invoking `callback.invoke(...)`.

@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `Pager` `beyondViewportPageCount` OOM**: Setting `beyondViewportPageCount` >= 3 on `HorizontalPager`/`VerticalPager` with heavy images, maps, or video players pre-composes off-screen pages and causes OOM/jank; keep it `0` or `1` and prefetch data asynchronously.

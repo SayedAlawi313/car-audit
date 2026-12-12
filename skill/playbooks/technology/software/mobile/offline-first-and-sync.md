@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Paging 3 `LAUNCH_INITIAL_REFRESH` cold-start wipe**: Returning `InitializeAction.LAUNCH_INITIAL_REFRESH` unconditionally in `RemoteMediator.initialize()` discards fresh Room caches on every cold start; check cache staleness and return `SKIP_INITIAL_REFRESH` when valid.

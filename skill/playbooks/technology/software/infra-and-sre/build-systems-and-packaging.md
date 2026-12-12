@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **AGP 8+ R8 Full Mode default constructor crash**: AGP 8+ enables `android.enableR8.fullMode=true` by default, stripping no-arg constructors used by reflection serializers (`NoSuchMethodException: <init>`); add `@Keep` / `-keepclassmembers` rules or migrate to codegen.
