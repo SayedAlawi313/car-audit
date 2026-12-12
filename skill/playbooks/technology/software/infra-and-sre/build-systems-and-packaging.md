@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Third-Party Native Library `.so` Debug Symbol Strip]**: AGP strips debug symbols from all `.so` files in release builds by default, leaving native crashes inside closed-source third-party `.aar` libraries unsymbolicated in Crashlytics/Sentry -> Add `packaging { jniLibs { keepDebugSymbols.add("**/libVendorSDK.so") } }` to preserve vendor symbols.

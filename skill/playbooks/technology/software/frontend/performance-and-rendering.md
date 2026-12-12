@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose Layout-Phase State Read Recomposition Loop]**: Reading a mutable `State<T>` directly inside `measure` or `layout` lambdas of a custom `Layout` without buffering can trigger an infinite measure/layout loop and ANR -> Wrap non-subscribing reads in `Snapshot.withoutReadObservation { ... }` or hoist calculations into `derivedStateOf`.
