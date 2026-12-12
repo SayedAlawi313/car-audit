@@ -59,3 +59,5 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Foreground service `stopForeground` boolean flag deprecation**: Calling deprecated `stopForeground(true/false)` on API 33+ causes inconsistent notification detachment/removal; migrate to `ServiceCompat.stopForeground(service, STOP_FOREGROUND_REMOVE)` or `STOP_FOREGROUND_DETACH`.
+- **API 34+ FGS type omission crash**: Calling `ServiceCompat.startForeground(id, notification, 0)` without passing the exact `ServiceInfo.FOREGROUND_SERVICE_TYPE_*` on `targetSdk >= 34` throws `InvalidForegroundServiceTypeException`; pass the matching type flag explicitly.

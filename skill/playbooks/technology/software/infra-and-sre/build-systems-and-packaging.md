@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Play Console `versionCode` integer overflow**: Encoding `YYYYMMDDHH` or ABI prefixes into `versionCode` can exceed the signed 32-bit `2147483647` limit and fail Play Console uploads; keep `versionCode` under 2.1 billion (e.g., `YYMMDDHH` or CI build number).

@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `testTag` UIAutomator invisibility**: Applying `Modifier.testTag(...)` without `Modifier.semantics { testTagsAsResourceId = true }` on the root `ComposeView`/`Scaffold` hides test tags from UIAutomator, Appium, and Maestro; enable `testTagsAsResourceId = true`.
+- **SQLCipher / SQLite `PRAGMA key` cold-start ANR**: Opening an encrypted SQLCipher database on the main thread during startup runs heavy PBKDF2 key derivation and triggers cold-start ANRs; initialize encrypted DBs asynchronously on `Dispatchers.IO`.
