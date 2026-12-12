@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Transitive dependency exclusion `NoClassDefFoundError`**: Blindly calling `exclude(...)` in `build.gradle.kts` strips transitive classes that 3rd-party SDKs still invoke at runtime; use `platform(...)` BOMs or `constraints { }` for version alignment instead.

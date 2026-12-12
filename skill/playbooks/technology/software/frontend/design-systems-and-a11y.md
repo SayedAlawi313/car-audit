@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `TextField` cursor jump trap**: Filtering or formatting a plain `String` inside `onValueChange` loses cursor position and jumps the cursor to the end on every keystroke; use `TextFieldValue` and preserve `TextRange` selection.
+- **Compose `TextField` asynchronous mutation conflict**: Overwriting active `TextField` state from background Flow/WebSocket emissions while the user is typing reverts keystrokes; keep active input in local UI state and sync on focus loss or submit.

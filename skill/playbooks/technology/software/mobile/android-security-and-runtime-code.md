@@ -62,3 +62,4 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[NetworkSecurityConfig User Trust Production Compromise]**: Placing `<certificates src="user"/>` inside `<base-config>` or `<domain-config>` instead of `<debug-overrides>` lets anyone install a user CA and MitM production HTTPS traffic -> Restrict user-installed CA trust strictly to `<debug-overrides>`.
