@@ -36,7 +36,7 @@ file_types:
 
 ---
 
-## Typical Failures & Anti-Patterns
+## Typical Failures
 | Anti-Pattern | Trigger / Symptom | Failure Mode |
 | :--- | :--- | :--- |
 | **Unverified Wheel Installation** | Installing downloaded `.whl` files without SHA-256 checks | Remote code execution (RCE) via compromised package repositories. |

@@ -7,14 +7,14 @@
     "pillars": 7,
     "subdomains": 30,
     "routers": 43,
-    "leaves": 226
+    "leaves": 229
   },
   "pillars": [
     {
       "id": "technology",
       "title": "Technology",
       "index": "playbooks/technology/_index.md",
-      "leaf_count": 55,
+      "leaf_count": 58,
       "subdomains": [
         {
           "id": "ai-and-prompts",
@@ -44,7 +44,7 @@
           "id": "software",
           "title": "Software Engineering",
           "index": "playbooks/technology/software/_index.md",
-          "leaf_count": 27
+          "leaf_count": 30
         }
       ]
     },
@@ -5069,6 +5069,24 @@
       ]
     },
     {
+      "id": "technology/software/infra-and-sre/gradle-version-catalog",
+      "path": "playbooks/technology/software/infra-and-sre/gradle-version-catalog.md",
+      "pillar": "technology",
+      "subdomain": "infra-and-sre",
+      "title": "Gradle Version Catalog",
+      "covers": "`libs.versions.toml` dependency declarations, version alignment, plugin aliases, and catalog drift against Gradle build scripts.",
+      "tags": [
+        "gradle",
+        "version-catalog",
+        "toml",
+        "dependencies",
+        "build-systems"
+      ],
+      "file_types": [
+        "*.versions.toml"
+      ]
+    },
+    {
       "id": "technology/software/infra-and-sre/incident-response-and-dr",
       "path": "playbooks/technology/software/infra-and-sre/incident-response-and-dr.md",
       "pillar": "technology",
@@ -5113,6 +5131,26 @@
         "*.py",
         "*.ts",
         "*.go"
+      ]
+    },
+    {
+      "id": "technology/software/mobile/android-embedded-runtimes",
+      "path": "playbooks/technology/software/mobile/android-embedded-runtimes.md",
+      "pillar": "technology",
+      "subdomain": "mobile",
+      "title": "Android Embedded Runtimes & Hybrid Bridges",
+      "covers": "Security, lifecycle management, and architectural hardening for mobile apps embedding interpreted runtimes (such as Python via Chaquopy, JavaScript V8, or Lua) and JNI/Bridge layers.",
+      "tags": [
+        "chaquopy",
+        "jni",
+        "python",
+        "sandbox",
+        "security"
+      ],
+      "file_types": [
+        "*.py",
+        "*.whl",
+        "*.kts"
       ]
     },
     {
@@ -5190,6 +5228,25 @@
         "*.ts",
         "*.tsx",
         "*.sql"
+      ]
+    },
+    {
+      "id": "technology/software/mobile/proguard-r8-rules",
+      "path": "playbooks/technology/software/mobile/proguard-r8-rules.md",
+      "pillar": "technology",
+      "subdomain": "mobile",
+      "title": "ProGuard & R8 Rules",
+      "covers": "Android R8/ProGuard keep rules, `-dontwarn` suppressions, reflection/JNI/serialization entrypoints, and strict full-mode compatibility.",
+      "tags": [
+        "proguard",
+        "r8",
+        "android",
+        "shrinking",
+        "obfuscation"
+      ],
+      "file_types": [
+        "*.pro",
+        "proguard-rules.*"
       ]
     },
     {

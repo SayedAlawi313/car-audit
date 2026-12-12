@@ -5,7 +5,7 @@
 - Fast JSON Index: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json
 - Entry Skill: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md
 - First-Principles Fallback: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/_first-principles-fallback.md
-- Counts: 7 pillars, 30 subdomains, 43 routers, 226 leaf playbooks
+- Counts: 7 pillars, 30 subdomains, 43 routers, 229 leaf playbooks
 
 ## Core Skill Docs
 
@@ -18,7 +18,7 @@
 
 ## Macro-Pillars
 
-- [Technology](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/_index.md): 55 leaf playbooks across ai-and-prompts, data-and-science, games-and-interactive, hardware-and-robotics, software
+- [Technology](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/_index.md): 58 leaf playbooks across ai-and-prompts, data-and-science, games-and-interactive, hardware-and-robotics, software
 - [Business and Finance](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/business-and-finance/_index.md): 35 leaf playbooks across finance-and-economics, growth-and-sales, legal-and-risk, org-and-governance, strategy-and-product
 - [Operations and Logistics](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/operations-and-logistics/_index.md): 28 leaf playbooks across community-and-moderation, events-and-travel, supply-and-delivery, workflows-and-processes
 - [Knowledge and Communication](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/knowledge-and-communication/_index.md): 28 leaf playbooks across education-and-academia, learning-and-habits, research-and-analysis, writing-and-comms
@@ -77,11 +77,14 @@
 - [Build Systems & Packaging](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/build-systems-and-packaging.md): Gradle/Maven, npm/pnpm/yarn, Python `pyproject.toml`, Cargo, Make/CMake configs, dependency resolution, ABI/SDK target matrices, and reproducible build caching.
 - [CI/CD & Deployments](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/ci-cd-and-deployments.md): Build pipelines, artifact immutability, release gates, canary/blue-green rollouts, environment promotion, and fast rollbacks.
 - [Containers & K8s](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/containers-and-k8s.md): Container images, Kubernetes manifests, liveness/readiness/startup probes, resource requests/limits, PDBs, and zero-downtime pod drains.
+- [Gradle Version Catalog](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/gradle-version-catalog.md): `libs.versions.toml` dependency declarations, version alignment, plugin aliases, and catalog drift against Gradle build scripts.
 - [Incident Response & DR](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/incident-response-and-dr.md): Severity classification, incident command, runbooks, regional/AZ failover, split-brain prevention, status comms, and blameless postmortems.
 - [Observability & Alerting](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/infra-and-sre/observability-and-alerting.md): Structured logging, Prometheus/OpenTelemetry metrics, distributed tracing, SLO error-budget burn-rate alerts, and PII scrubbing.
+- [Android Embedded Runtimes & Hybrid Bridges](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/mobile/android-embedded-runtimes.md): Security, lifecycle management, and architectural hardening for mobile apps embedding interpreted runtimes (such as Python via Chaquopy, JavaScript V8, or Lua) and JNI/Bridge layers.
 - [Android Security & Runtime Code Loading](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/mobile/android-security-and-runtime-code.md): Dynamic runtime code loading (DEX, Chaquopy Python wheels, script engines, dynamic feature modules), HTTPS pinning, signature validation, and mobile sandbox boundary enforcement.
 - [Native & Cross-Platform](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/mobile/native-and-cross-platform.md): iOS/Android app architecture, React Native/Flutter bridge behavior, runtime permissions, deep linking, OS kill recovery, and app store compliance.
 - [Offline-First & Sync](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/mobile/offline-first-and-sync.md): Local-first SQLite/Realm/IndexedDB storage, outbox mutation queues, conflict resolution, delta checkpoints, and reconnect sync.
+- [ProGuard & R8 Rules](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/mobile/proguard-r8-rules.md): Android R8/ProGuard keep rules, `-dontwarn` suppressions, reflection/JNI/serialization entrypoints, and strict full-mode compatibility.
 - [Push Notifications & Lifecycle](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/mobile/push-notifications-and-lifecycle.md): APNs/FCM token registration, notification payloads, silent push limits, background execution, cold-start routing, and opt-out hygiene.
 - [AppSec & Threat Modeling](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/security/appsec-and-threat-modeling.md): STRIDE threat modeling, trust boundaries, injection defense, SSRF, XSS/CSRF, unsafe file handling, and cryptographic hygiene.
 - [Secrets, IAM & Supply Chain](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/technology/software/security/secrets-iam-and-supply-chain.md): Secret storage and rotation, cloud IAM least privilege, OIDC workload identity, dependency lockfiles, SBOMs, and CI/CD supply-chain trust.

@@ -9,3 +9,4 @@ Routes audits of offline-first sync, native and cross-platform mobile architectu
 | **Push Notifications & Lifecycle** | APNs/FCM tokens, silent push, background limits, cold start | `playbooks/technology/software/mobile/push-notifications-and-lifecycle.md` |
 | **Android Security & Runtime Code** | Dynamic execution, Python/PyPI wheels, DEX, HTTPS pinning | `playbooks/technology/software/mobile/android-security-and-runtime-code.md` |
 | **ProGuard & R8 Rules** | Keep rules, `-dontwarn` scope, reflection/JNI, R8 full mode | `playbooks/technology/software/mobile/proguard-r8-rules.md` |
+| **Android Embedded Runtimes** | Chaquopy/Python/JS bridges, JNI marshaling, wheel provenance, Zip Slip | `playbooks/technology/software/mobile/android-embedded-runtimes.md` |
