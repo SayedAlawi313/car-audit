@@ -60,3 +60,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **Room + Paging 3 infinite invalidation loop**: Updating metadata columns (e.g., read status) on the same Room table backing a `PagingSource` triggers table-level invalidation and endless UI refresh loops; normalize high-frequency metadata into a separate table.
+- **DataStore `CorruptionException` permanent lockout**: Unhandled `.preferences_pb` corruption on disk causes `DataStore` to throw `CorruptionException` on every launch; initialize `DataStore` with a `ReplaceFileCorruptionHandler` returning a clean default state.
