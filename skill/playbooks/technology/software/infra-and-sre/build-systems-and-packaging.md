@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Dynamic version supply-chain breakage**: Declaring Gradle dependencies with `+` or `latest.release` breaks reproducible builds and risks silent breaking-API or supply-chain regressions; pin exact versions and use Renovate/Dependabot for controlled updates.

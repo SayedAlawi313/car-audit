@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[WebView Global Third-Party Cookie CSRF Trap]**: Calling `CookieManager.setAcceptThirdPartyCookies(webView, true)` globally enables cross-site tracking and CSRF -> Keep it `false` by default or scope it strictly to temporary OAuth flows.
+* **[WebView `WebStorage` Logout Data Ghosting]**: Clearing only `CookieManager` on logout leaves PII and auth state in `WebStorage` (LocalStorage/IndexedDB) -> Call `WebStorage.getInstance().deleteAllData()` and `webView.clearCache(true)` alongside `removeAllCookies()` on logout.
