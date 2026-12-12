@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[API 34+ Dynamic `BroadcastReceiver` Export Crash]**: Calling `Context.registerReceiver()` on `targetSdk >= 34` without `RECEIVER_EXPORTED` or `RECEIVER_NOT_EXPORTED` for non-system broadcasts throws `SecurityException` -> Pass `ContextCompat.RECEIVER_NOT_EXPORTED` (internal) or `RECEIVER_EXPORTED` (cross-app) explicitly.
+* **[API 34+ `MediaProjection` Token Reuse Denial]**: Reusing a cached `MediaProjection` consent intent token for a new capture session on Android 14+ throws `SecurityException` -> Request a fresh `createScreenCaptureIntent()` prompt for each capture session.

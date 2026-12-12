@@ -56,4 +56,5 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **AGP 8.0+ non-transitive `R` class build failure**: Upgrading to AGP 8.0+ enables `android.nonTransitiveRClass=true` by default, breaking child modules that reference dependency resources via local `R`; qualify external resources with their originating package name (e.g., `com.core.module.R.string.*`).
+- **AGP 8.0+ `BuildConfig` missing symbol crash**: Upgrading to AGP 8.0+ disables `BuildConfig` generation by default (`buildConfig=false`), breaking `BuildConfig.DEBUG` or `buildConfigField` references; enable `buildConfig = true` only in modules that require it.
