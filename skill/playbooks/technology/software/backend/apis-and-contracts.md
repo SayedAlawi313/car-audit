@@ -60,3 +60,4 @@ file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.rs", "*.yaml",
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Kotlin `@JvmInline value class` JSON serializer corruption**: Serializing `@JvmInline value class` DTOs with reflection-based Gson/Moshi without custom `TypeAdapter`s wraps primitives in extra objects (`{"id":"123"}` instead of `"123"`); use `kotlinx.serialization` or register custom adapters.

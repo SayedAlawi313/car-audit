@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `IntrinsicSize` exponential measurement loop**: Using `IntrinsicSize.Min`/`Max` inside `LazyColumn` items or deeply nested layouts triggers exponential speculative pre-measurement passes and frame drops; use `weight()`/`fillMaxWidth()` or hoist dimensions.
+- **Compose `movableContentOf` nested state loss**: Reparenting `movableContentOf` blocks that rely on implicit parent `CompositionLocal` or parent `remember` state resets or crashes on move; pass all parent-dependent state explicitly as `movableContentOf { ... }` parameters.

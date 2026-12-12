@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **WorkManager `UNMETERED` cellular starvation**: Requiring `NetworkType.UNMETERED` for critical syncs starves cellular-only users for days/weeks; default to `NetworkType.CONNECTED` for text/JSON syncs and reserve `UNMETERED` for large media with a user override.
