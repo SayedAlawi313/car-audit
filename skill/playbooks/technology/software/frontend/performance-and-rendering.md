@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Splash Screen infinite freeze trap**: Holding `SplashScreen.setKeepOnScreenCondition` until an async network/auth call finishes hangs the app forever if an error path never flips the flag; enforce a hard timeout fallback and clear the flag in all `catch` blocks.

@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[Raw `file://` URI Exposure (`FileUriExposedException`)]**: Passing raw `file://` URIs in `Intent` extras (`EXTRA_STREAM`) on API 24+ throws `FileUriExposedException` -> Use `FileProvider.getUriForFile()` for a `content://` URI with `FLAG_GRANT_READ_URI_PERMISSION`.
+* **[NFC Foreground Dispatch Immutability Crash]**: Passing `PendingIntent.FLAG_IMMUTABLE` to `NfcAdapter.enableForegroundDispatch()` strips `NfcAdapter.EXTRA_TAG` or throws `IllegalArgumentException` -> Use `PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT` with an explicit intent for NFC dispatch.
