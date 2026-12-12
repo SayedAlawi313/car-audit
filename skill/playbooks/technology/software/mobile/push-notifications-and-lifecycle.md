@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`BroadcastReceiver` 10s background death**: Running network/DB work synchronously in `onReceive()` or exceeding `goAsync()`'s 10s window triggers `Broadcast of Intent` ANRs; use `goAsync()` with `pendingResult.finish()` in `finally` for <10s tasks or `WorkManager` for longer work.

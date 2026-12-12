@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **`BuildConfig` BuildCache busting**: Injecting `System.currentTimeMillis()` or absolute file paths into `buildConfigField` poisons Gradle Build Cache keys on every build; keep `BuildConfig` deterministic and inject release metadata only in CI release pipelines.

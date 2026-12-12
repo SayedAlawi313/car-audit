@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `staticCompositionLocalOf` recomposition nuke**: Providing dynamic/mutating values via `staticCompositionLocalOf` invalidates the entire subtree on every change; reserve `staticCompositionLocalOf` for static values and use `compositionLocalOf` for dynamic state.
