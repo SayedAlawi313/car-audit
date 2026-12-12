@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `VisualTransformation` offset bounds crash**: Returning an `OffsetMapping` index outside `0..length` in `originalToTransformed` or `transformedToOriginal` throws `IllegalStateException`; clamp mapped indices with `.coerceIn(0, length)`.
+- **`SurfaceView` Z-order transparency hole**: Embedding `SurfaceView` (default in Media3 `PlayerView`) punches a transparent hole through Compose/View overlays; use `surface_type="texture_view"` for UI overlays or `setZOrderMediaOverlay(true)` for stacked surfaces.

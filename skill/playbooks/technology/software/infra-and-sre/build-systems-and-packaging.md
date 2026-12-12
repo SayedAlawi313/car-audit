@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Lint `abortOnError = false` ship-blocker**: Setting `lint { abortOnError = false }` or `checkReleaseBuilds = false` silently ships `MissingPermission`, `NewApi`, and `ExportedReceiver` bugs; use `lint { baseline = file("lint-baseline.xml") }` instead.
