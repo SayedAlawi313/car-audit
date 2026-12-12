@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **JVM target / source compatibility mismatch**: Setting mismatched `sourceCompatibility` and `kotlinOptions.jvmTarget` causes `IncompatibleClassChangeError` or CI failures across JDKs; declare `kotlin { jvmToolchain(17) }` as a single source of truth.

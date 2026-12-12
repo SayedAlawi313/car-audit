@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[Intent `selector` Bypass Filter]**: Validating only `intent.action` and `intent.data` misses malicious payloads hidden in `intent.selector` -> Reject or sanitize `intent.selector` identically to the root `Intent` before processing.
+* **[`ClipData` URI Revocation Crash]**: Caching ephemeral `content://` URIs from `ACTION_SEND` `clipData` across process restarts throws `SecurityException` when re-read -> Copy the stream to `cacheDir` immediately or catch `SecurityException` gracefully.

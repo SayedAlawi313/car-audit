@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose heterogeneous `LazyColumn` thrashing**: Omitting `contentType = { it.type }` in mixed-item `LazyColumn` or `LazyVerticalGrid` lists prevents node reuse across differing layouts and causes scroll jank; always pass `contentType`.
+- **`MediaPlayer` synchronous network ANR**: Calling `MediaPlayer.prepare()` on the main thread for HTTP/HTTPS streams blocks until headers/buffers download and triggers ANRs; use `prepareAsync()` with `OnPreparedListener`.
