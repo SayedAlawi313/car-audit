@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **API 34+ `mediaPlayback` FGS silent kill**: Running `Media3`/`MediaSession` background audio on `targetSdk >= 34` without `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permission and `foregroundServiceType="mediaPlayback"` throws `SecurityException`; declare both in `AndroidManifest.xml`.

@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose touch target shrinkage**: Chaining `Modifier.clickable` before `Modifier.padding` binds the hit area only to the inner content, shrinking targets below the 48dp accessibility minimum; apply `padding` before `clickable` so padding expands the touch target.

@@ -59,3 +59,6 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **SQLite/Room WAL backup corruption**: Copying only the main `.db` file while Room is open in Write-Ahead Logging (WAL) mode omits uncommitted transactions in `-wal`/`-shm` sidecars; run `PRAGMA wal_checkpoint(TRUNCATE)` and close the DB before copying, or copy all three files.
+- **WorkManager HTTP transient retry storm**: Returning `Result.retry()` on HTTP 429/503 without an explicit backoff policy triggers rapid retries that hammer overloaded servers and drain battery; configure `setBackoffCriteria(BackoffPolicy.EXPONENTIAL, ...)` on the `WorkRequest`.
+- **WorkManager permanent sync drop on 5xx/429**: Returning `Result.failure()` on transient HTTP 5xx, 429, or `SocketTimeoutException` permanently halts the work chain and drops user mutations; return `Result.failure()` only for deterministic 4xx errors and `Result.retry()` for transient failures.
