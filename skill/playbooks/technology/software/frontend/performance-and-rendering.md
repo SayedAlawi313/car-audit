@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `LazyColumn` deletion state bleed**: Using `SwipeToDismissBox` or `AnimatedVisibility` inside `LazyColumn` without `key = { it.id }` reuses stale `remember` state on remaining items after deletion; always supply unique `key = { it.id }` in `items()`.

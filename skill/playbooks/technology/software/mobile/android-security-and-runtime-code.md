@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[Play Integrity Client-Side Spoofing]**: Verifying `IntegrityManager` tokens locally on the Android client is trivially bypassed via Frida/Xposed hooks -> Send the raw token over HTTPS to a trusted backend for decryption and verdict validation.
+* **[SafetyNet Attestation Shutdown Failure]**: Calling deprecated `SafetyNet.getClient().attest()` permanently fails now that SafetyNet is shut down -> Migrate to `StandardIntegrityManager` / `IntegrityManager` (Play Integrity API) with server-side verification.

@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`START_STICKY` null `Intent` loop crash**: Returning `Service.START_STICKY` restarts the service with a `null` `Intent` after OS memory kill, throwing `NullPointerException` if `intent.action` is read unchecked; use null-safe `intent?.action` or `START_REDELIVER_INTENT`.

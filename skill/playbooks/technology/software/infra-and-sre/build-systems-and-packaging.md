@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Gson `TypeToken` generic signature erasure**: R8 strips generic `Signature` attributes by default, causing `TypeToken<List<MyModel>>` to deserialize as `LinkedTreeMap` and throw `ClassCastException` in release builds; add `-keepattributes Signature` in `proguard-rules.pro`.
