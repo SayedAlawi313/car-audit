@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Gradle `buildSrc` cache invalidation avalanche**: Placing volatile versions or build logic in `buildSrc/` invalidates the build-script classpath and remote/local cache for every module on any edit; move versions to `libs.versions.toml` and build logic to `includeBuild("build-logic")`.

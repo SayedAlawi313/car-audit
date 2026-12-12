@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `composed {}` modifier allocation churn**: Using legacy `Modifier.composed { remember { ... } }` inside `LazyColumn` items allocates a new state context per item on every recomposition; migrate to `Modifier.Node` (`ModifierNodeElement`).
+- **`View.post { }` detached `RunQueue` memory leak**: Posting runnables via `view.post { ... }` / `postDelayed()` on `RecyclerView` items or replaced `Fragment`s retains the `Activity` context if detached before execution; call `view.removeCallbacks()` on recycle/destroy or use `viewLifecycleOwner.lifecycleScope`.
