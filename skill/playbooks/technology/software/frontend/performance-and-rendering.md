@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `collectAsState` background CPU leak**: Using `.collectAsState()` on cold/shared Flows keeps upstream collection active while backgrounded, draining battery; use `collectAsStateWithLifecycle()` so collection pauses in `STOPPED`.
+- **Compose `snapshotFlow` recomposition storm**: Observing `snapshotFlow { ... }` without `.distinctUntilChanged()` emits duplicate values across layout passes and bottlenecks downstream consumers; always chain `.distinctUntilChanged()` after `snapshotFlow`.

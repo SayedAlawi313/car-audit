@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Java 8 `java.time` desugaring `NoClassDefFoundError`**: Using `java.time` (`LocalDate`, `Instant`) on `minSdk < 26` without `coreLibraryDesugaringEnabled = true` compiles cleanly but crashes on Android 7.x; enable `coreLibraryDesugaringEnabled = true` and add `desugar_jdk_libs`.
