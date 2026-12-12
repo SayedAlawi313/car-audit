@@ -56,4 +56,5 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **KAPT incremental compilation penalty**: Using legacy `kotlin-kapt` for Room/Hilt/Glide generates Java stubs and breaks Kotlin incremental compilation; migrate to `ksp` to restore fast incremental builds.
+- **Dynamic Feature Module reflection crash**: Launching a Dynamic Feature Module via `Class.forName(...)` before verifying `SplitInstallManager.installedModules` throws `ClassNotFoundException`; check `SplitInstallManager` and install on demand before reflection.

@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose 200% font scaling text clip**: Using fixed `height(48.dp)` with `sp` text and `maxLines = 1` without `TextOverflow.Ellipsis` clips text at 200% OS font scale; use `heightIn(min = 48.dp)` or `overflow = TextOverflow.Ellipsis`.

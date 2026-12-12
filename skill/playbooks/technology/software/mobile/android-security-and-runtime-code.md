@@ -62,3 +62,4 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[Single-Leaf Certificate Pinning Brick]**: Hardcoding only the current leaf certificate pin in OkHttp `CertificatePinner` locks out all users with `SSLPeerUnverifiedException` on certificate rotation -> Pin the Intermediate/Root CA and always include at least one backup pin.

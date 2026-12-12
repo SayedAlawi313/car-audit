@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **SQLite `IN (:ids)` 999-parameter limit crash**: Passing a list with > 999 items into a Room `WHERE id IN (:ids)` query throws `SQLiteException: too many SQL variables` on older Android SQLite versions; chunk the list (`ids.chunked(900)`) and merge results.
