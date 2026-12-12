@@ -59,3 +59,5 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Room `ForeignKey` full-table scan contention**: Defining a `@ForeignKey` on a child Room `@Entity` without `@Index` on the referencing column forces SQLite full-table scans and DB lock contention on parent updates/deletes; always add `indices = [Index(value = ["parent_id"])]`.
+- **Room `TypeConverter` enum `ordinal` corruption**: Persisting Kotlin `Enum.ordinal` integers in a `@TypeConverter` silently corrupts existing rows if enum values are reordered or inserted; always persist explicit `Enum.name` strings.

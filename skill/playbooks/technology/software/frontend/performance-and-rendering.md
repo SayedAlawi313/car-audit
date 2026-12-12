@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `BoxWithConstraints` scroll jank**: Embedding `BoxWithConstraints` or `SubcomposeLayout` inside `LazyColumn`/`LazyRow` items defers composition to the layout phase on every scroll item, causing frame drops; use flex `Modifier.weight` or hoist dimensions to the parent.
