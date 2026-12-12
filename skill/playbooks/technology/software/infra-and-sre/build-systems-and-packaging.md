@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Gradle `androidTest` manifest merging collisions**: Defining `android:theme` or `android:name` in `androidTest/AndroidManifest.xml` without `tools:replace` fails `assembleAndroidTest` manifest merging; add `tools:replace="android:theme,android:name"` on `<application>`.

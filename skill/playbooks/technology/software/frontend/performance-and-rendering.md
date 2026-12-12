@@ -60,3 +60,6 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `Canvas` OpenGL texture limit crash**: Drawing onto a Compose `Canvas`/`drawBehind` larger than the GPU max texture size (`4096x4096` / `8192x8192`) throws `IllegalArgumentException` or crashes OpenGL; tile/chunk drawing to the visible viewport with `clipRect`.
+- **WebView off-screen rendering CPU drain**: Leaving an active `WebView` at `View.GONE` or detached keeps 60fps rendering and JS loops running invisibly; call `webView.onPause()` when hidden/detached and `webView.onResume()` when visible.
+- **Compose `onGloballyPositioned` layout loop thrashing**: Feeding coordinates from `Modifier.onGloballyPositioned` back into `MutableState` that alters the same node's size/offset triggers an infinite 60fps layout loop and ANR; use `Modifier.layout { ... }` for single-pass measurement.
