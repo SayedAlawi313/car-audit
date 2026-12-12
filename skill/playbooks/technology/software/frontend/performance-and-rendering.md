@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `LaunchedEffect(Unit)` stale state trap**: Passing `Unit` or `true` to `LaunchedEffect` when internal dependencies (e.g., `userId`) can change prevents the effect from restarting and freezes stale UI; pass dynamic keys (`LaunchedEffect(userId)`).
+- **Compose background thread snapshot mutation crash**: Mutating `SnapshotStateList` or `SnapshotStateMap` from `Dispatchers.IO` during recomposition reads throws `ConcurrentModificationException`/`IndexOutOfBoundsException`; mutate on `Dispatchers.Main` or use `MutableStateFlow.update`.

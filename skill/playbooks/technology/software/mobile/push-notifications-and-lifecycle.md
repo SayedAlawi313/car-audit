@@ -59,3 +59,5 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **API 35+ `BOOT_COMPLETED` foreground service crash**: Launching `location`, `camera`, `microphone`, or `mediaPlayback` foreground services from `BOOT_COMPLETED` on `targetSdk >= 35` throws `ForegroundServiceStartNotAllowedException`; use `WorkManager` (`setExpedited(true)`) or defer until foreground launch.
+- **API 34+ full-screen intent silent downgrade**: Non-dialer/non-alarm apps lose default `USE_FULL_SCREEN_INTENT` grant on API 34+, silently downgrading full-screen alerts to heads-up notifications; check `notificationManager.canUseFullScreenIntent()` and prompt via `ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT`.
