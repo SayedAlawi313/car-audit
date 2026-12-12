@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[WebView `setJavaScriptCanOpenWindowsAutomatically` Phishing Trap]**: Enabling `setJavaScriptCanOpenWindowsAutomatically(true)` on untrusted web content lets scripts spam pop-ups/phishing overlays without user interaction -> Keep it `false` and handle user-initiated `onCreateWindow()` explicitly.
+* **[APK Signature Scheme v2/v3 Disablement Tampering]**: Setting `v2SigningEnabled = false` or `v3SigningEnabled = false` falls back to v1 JAR signing, exposing APKs to Janus DEX-injection and zip-metadata tampering -> Keep v2/v3/v4 signing enabled.

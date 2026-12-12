@@ -56,4 +56,5 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **UI test CI animation flakiness**: Running Espresso or `ComposeTestRule` tests on CI emulators with system animations enabled causes non-deterministic coordinate/state flakes; disable `window_animation_scale`, `transition_animation_scale`, and `animator_duration_scale` (`0`) via `adb` before tests.
+- **Debug keystore accidental release leak**: Falling back to `~/.android/debug.keystore` in release `signingConfig` lets anyone re-sign and overwrite the app; inject release signing via CI secrets and assert the release SHA-256 differs from the debug keystore.
