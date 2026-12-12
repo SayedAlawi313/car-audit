@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `NestedScrollConnection` Delta Hijacking]**: Unconditionally returning `Offset.Zero` or consuming the full `available` delta in `onPreScroll`/`onPostScroll` without moving the parent hijacks the scroll chain and freezes inner `HorizontalPager`/`LazyColumn` flings -> Return only the exact `Offset` physically consumed by the parent and leave the remainder for children.

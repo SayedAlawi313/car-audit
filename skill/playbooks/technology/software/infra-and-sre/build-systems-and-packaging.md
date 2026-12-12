@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Legacy MultiDex `NoClassDefFoundError` Brick]**: Apps with `minSdk < 21` exceeding the 64K Dalvik method limit without `multiDexEnabled = true` and `MultiDexApplication` crash on launch with `NoClassDefFoundError` for classes in `classes2.dex` -> Enable `multiDexEnabled = true`, add `androidx.multidex:multidex`, and extend `MultiDexApplication`.

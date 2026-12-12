@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[WorkManager Expedited API 31 Fallback Crash]**: Enqueueing `setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)` without overriding `getForegroundInfo()` crashes with `IllegalStateException` on Android 11 and below -> Always implement `getForegroundInfo()` returning a valid `Notification` for pre-API 31 foreground fallback.
