@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `LazyColumn` giant item scroll trap**: Placing a single massive form or un-paginated block taller than the viewport inside one `item {}` breaks `LazyColumn` offset calculations and causes scroll stutter/jumps; split giant content into smaller sibling `item {}` blocks.
+- **ExoPlayer `WAKE_MODE_NETWORK` battery drain leak**: Enabling `player.setWakeMode(C.WAKE_MODE_NETWORK)` without calling `player.release()` on session end holds CPU and Wi-Fi `WakeLock`s indefinitely and blocks Doze mode; release the player when audio focus is lost or the session is destroyed.

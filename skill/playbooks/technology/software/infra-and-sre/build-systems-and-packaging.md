@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **App Bundle `extractNativeLibs="false"` compression crash**: Compressing `.so` files in custom Gradle packaging while `extractNativeLibs="false"` is active causes `UnsatisfiedLinkError` on Android 6–9; set `packaging { jniLibs { useLegacyPackaging = false } }` and never compress `.so` files.
