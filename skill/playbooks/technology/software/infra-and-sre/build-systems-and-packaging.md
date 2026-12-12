@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Compose Compiler 2.0 stability blindness**: Migrating to Kotlin 2.0 `composeCompiler` without a `stabilityConfigurationFile` treats external types (`java.time.*`, `kotlinx.collections.immutable.*`) as unstable and disables skipping; configure `stabilityConfigurationFile` in `composeCompiler { }`.

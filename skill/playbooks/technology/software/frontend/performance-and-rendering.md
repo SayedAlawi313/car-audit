@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`EncryptedSharedPreferences` cold-start ANR**: Calling `EncryptedSharedPreferences.create()` synchronously on the main thread during `Application.onCreate()` blocks on Keystore/AES-GCM initialization and triggers cold-start ANRs; initialize asynchronously on `Dispatchers.IO`.
+- **`MediaMetadataRetriever` native resource leak**: Failing to call `retriever.release()` in a `finally` block (it does not implement `Closeable` on API < 29) leaks native `MediaExtractor` threads and file descriptors (`TooManyOpenFilesException`); always release in `finally`.

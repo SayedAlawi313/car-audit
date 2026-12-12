@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `Scaffold` double keyboard padding**: Applying `Modifier.imePadding()` to a child inside `Scaffold` without consuming `innerPadding` adds the keyboard height twice when the IME opens; use `Modifier.consumeWindowInsets(innerPadding).imePadding()` or rely solely on `innerPadding`.
