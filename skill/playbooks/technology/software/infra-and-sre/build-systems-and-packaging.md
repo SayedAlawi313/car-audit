@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Gradle Compose BOM Version Skew `NoSuchMethodError`]**: Using `platform(libs.compose.bom)` in the `app` module while omitting it in feature or library modules resolves mismatched Compose artifact versions and crashes with `NoSuchMethodError` at runtime -> Declare `implementation(platform(libs.compose.bom))` uniformly across every Compose module or via a convention plugin.

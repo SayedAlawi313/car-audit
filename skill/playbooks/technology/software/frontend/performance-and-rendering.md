@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `clearFocus` Detached Node Crash]**: Calling `focusManager.clearFocus()` inside an async callback or after state changes remove the target composable throws `IllegalStateException` on the UI thread -> Invoke `clearFocus()` synchronously before removing the node, or guard against detached focus state.
+* **[Compose `bringIntoViewRequester` Uncomposed Item Failure]**: Calling `bringIntoViewRequester.bringIntoView()` on an off-screen `LazyColumn`/`LazyRow` item silently does nothing because uncomposed items have no layout node -> Call `lazyListState.animateScrollToItem(index)` first to compose the item, then invoke `bringIntoView()`.
