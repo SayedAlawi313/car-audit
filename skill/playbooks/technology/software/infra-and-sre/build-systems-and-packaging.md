@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+- **Gradle Configuration Cache execution break**: Calling `project.exec`, `System.getenv()`, or `project.tasks` at task execution time breaks `org.gradle.configuration-cache=true`; use `providers.exec { }` and `providers.environmentVariable(...)`.

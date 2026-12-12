@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `ViewModel` method reference instability**: Passing `viewModel::onAction` or lambdas capturing unstable types into child composables bypasses donut-hole skipping and triggers redundant recompositions; wrap in `remember { { viewModel.onAction() } }` or mark state `@Immutable`/`@Stable`.
