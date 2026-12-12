@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **`AlarmManager` `PendingIntent` cancellation mismatch**: Recreating a `PendingIntent` with a slightly different `Intent` action, class, or data URI fails `Intent.filterEquals()` and leaves the alarm active; centralize `PendingIntent` creation in one factory and verify with `FLAG_NO_CREATE`.

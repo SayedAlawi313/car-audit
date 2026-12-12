@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.css", "*.scss", "*.vue", "*.svelte", "*.html"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+- **Compose `ImeAction.Done` ghost keyboard**: Setting `KeyboardOptions(imeAction = ImeAction.Done)` on a `TextField` clears focus without hiding the software keyboard; call `LocalSoftwareKeyboardController.current?.hide()` inside `KeyboardActions(onDone = { ... })`.
