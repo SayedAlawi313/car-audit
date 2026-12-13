@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Android 14+ FGS Background Launch Crash]**: Calling `startForegroundService()` from a backgrounded state on API 31+ throws `ForegroundServiceStartNotAllowedException` -> Wrap background FGS launches in `try-catch` and fall back to `WorkManager` `Expedited` work.

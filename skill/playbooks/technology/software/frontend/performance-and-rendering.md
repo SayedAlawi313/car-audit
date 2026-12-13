@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose Canvas Per-Frame Allocation Churn]**: Allocating `Path()`, `Paint()`, or `Shader` inside `Modifier.drawBehind` or `Canvas` triggers per-frame GC pauses during animations -> Move object allocations into `Modifier.drawWithCache { ... }` and reference them inside `onDrawBehind { ... }`.
+* **[Baseline Profile Omission Cold-Start Jank]**: Shipping a Compose/Coroutines app without an `androidx.baselineprofile` forces ART to JIT-compile critical UI paths during startup and first scroll -> Generate and bundle `baseline-prof.txt` via `androidx.benchmark:benchmark-macro-junit4`.
