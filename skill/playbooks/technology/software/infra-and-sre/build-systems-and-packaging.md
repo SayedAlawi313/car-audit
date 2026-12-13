@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Compose Compiler Cross-Module Unstable Poisoning]**: Passing DTOs from pure Kotlin domain/data modules without the Compose compiler enabled causes Compose to treat them as unstable and skip strong-skipping optimizations -> Declare those packages in `compose-stability.conf` via `composeCompiler { stabilityConfigurationFile = ... }`.

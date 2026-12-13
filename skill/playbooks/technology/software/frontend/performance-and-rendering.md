@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `visibleItemsInfo` Per-Frame Recomposition Loop]**: Reading `lazyListState.layoutInfo.visibleItemsInfo` directly in composition forces full recomposition on every scroll frame -> Hoist volatile visibility checks into `remember { derivedStateOf { ... } }`.
+* **[`firstVisibleItemScrollOffset` Side-Effect Thrashing]**: Passing `lazyListState.firstVisibleItemScrollOffset` as a `LaunchedEffect` key cancels and restarts the coroutine on every pixel of scroll -> Use `snapshotFlow { lazyListState.firstVisibleItemScrollOffset }` inside `LaunchedEffect(Unit)` with `.distinctUntilChanged()` or `.debounce()`.
