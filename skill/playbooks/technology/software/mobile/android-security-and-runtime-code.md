@@ -62,3 +62,4 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[FileProvider `FLAG_GRANT_WRITE_URI_PERMISSION` Overwrite Hijack]**: Granting `FLAG_GRANT_WRITE_URI_PERMISSION` alongside `ACTION_VIEW` or `ACTION_SEND` lets untrusted external apps overwrite or truncate your shared `FileProvider` files -> Grant only `FLAG_GRANT_READ_URI_PERMISSION` unless two-way editing (`ACTION_EDIT`) is explicitly required.

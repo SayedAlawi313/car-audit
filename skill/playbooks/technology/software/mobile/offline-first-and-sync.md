@@ -59,3 +59,5 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[AlarmManager `BOOT_COMPLETED` Reboot Amnesia]**: Scheduling `AlarmManager` alarms without a `BOOT_COMPLETED` `BroadcastReceiver` silently wipes all pending alarms on device reboot -> Register `ACTION_BOOT_COMPLETED` and reschedule active alarms from local DB on boot.
+* **[PendingIntent `FLAG_NO_CREATE` Update Mismatch]**: Checking active alarms with `PendingIntent.FLAG_NO_CREATE` using an `Intent` that differs in `filterEquals()` returns `null` and schedules duplicate alarms -> Match `FLAG_NO_CREATE` checks strictly on `action` and explicit component without volatile extras.

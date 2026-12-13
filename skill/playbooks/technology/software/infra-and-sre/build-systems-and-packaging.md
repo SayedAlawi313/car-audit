@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[App Bundle `language { enableSplit = false }` Localization Break]**: Disabling `language` splits in `bundle` with Play Feature Delivery can strip non-system locales and break `AppCompatDelegate.setApplicationLocales()` in-app switching -> Keep `enableSplit = true` or dynamically install missing language splits via Play Core.

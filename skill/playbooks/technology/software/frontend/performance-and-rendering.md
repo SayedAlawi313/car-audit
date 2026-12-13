@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `imeNestedScroll` Conflicting Scaffold Animation]**: Applying `Modifier.imeNestedScroll()` inside `Scaffold` without consuming `Scaffold` `innerPadding` insets applies IME padding twice and stutters keyboard animations -> Apply `Modifier.consumeWindowInsets(innerPadding)` before `imeNestedScroll()`.
