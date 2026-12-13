@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Gson Kotlin Default Value Erasure]**: Deserializing JSON with missing keys into Kotlin `data class`es via Gson uses `Unsafe` allocation, silently overwriting non-null default parameters with `0`/`false`/`null` -> Use `Moshi` or `kotlinx.serialization` to preserve Kotlin default arguments and nullability.

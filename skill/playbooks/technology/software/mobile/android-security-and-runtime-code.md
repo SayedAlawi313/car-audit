@@ -62,3 +62,4 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[WebView Custom Scheme Fallback Hijacking]**: Dispatching `tel:`/`mailto:`/`sms:` or custom schemes in `shouldOverrideUrlLoading` via `startActivity()` without scheme allowlisting or `try-catch` crashes with `ActivityNotFoundException` on tablets/Chromebooks -> Validate `uri.scheme` against an allowlist and catch `ActivityNotFoundException`.

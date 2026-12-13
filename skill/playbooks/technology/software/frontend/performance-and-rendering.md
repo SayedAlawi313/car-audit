@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `verticalScroll` Nested Infinite Constraint Crash]**: Nesting a `LazyColumn` or `verticalScroll` inside another `Column(Modifier.verticalScroll(...))` without a bounded height throws `IllegalStateException` during measurement -> Give the inner scrollable a finite bound (`Modifier.heightIn(max = ...)` or `Modifier.weight(1f)`).
