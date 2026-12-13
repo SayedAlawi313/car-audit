@@ -57,3 +57,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **R8 nested DTO silent nullification (Gson/Moshi)**: Applying `@Keep` only to a top-level DTO lets R8 obfuscate nested/inner classes in release builds, silently nullifying fields; use `kotlinx.serialization`/Moshi CodeGen or annotate all nested DTOs with `@Keep`.
+* **[AGP `META-INF/*` Exclusion Breaking `ServiceLoader`]**: Adding `excludes += "META-INF/*"` in `packaging.resources` strips `META-INF/services/**`, breaking `ServiceLoader` discovery for Coroutines `MainDispatcherFactory`, Room, or Ktor at runtime -> Exclude only specific files (e.g., `META-INF/AL2.0`, `META-INF/LGPL2.1`) and never wildcard `META-INF/services/**`.
