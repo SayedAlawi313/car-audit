@@ -38,22 +38,24 @@ npx github:Toroko0/car-audit init
 - **Lean software-first default:** installs the **`technology` 60-leaf pack + 4 Risk Overlays** (`routing-tech.json` `<11KB`) so non-software playbooks never bloat coding sessions.
 - **Full 7-pillar install:** pass `--all` for all **232 leaves** across all 7 pillars (or `--pillars technology,business-and-finance`).
 
-### 2. Zero-Copy MCP Server (3-Line Config)
+### 2. Zero-Copy MCP Server (Auto-Updating Copy & Paste)
 
-Connect CAR Audit directly over stdio MCP (`~300` tokens per call), then **reload/restart your IDE or MCP client**:
+Add this to your MCP config (`~/.gemini/antigravity/mcp_config.json`, `~/.cursor/mcp.json`, or Claude Code), then **reload/restart your app**:
 
 ```json
 {
   "mcpServers": {
     "car-audit": {
-      "command": "node",
-      "args": ["/path/to/car-audit/cli/bin/car-audit.js", "mcp"]
+      "command": "npx",
+      "args": ["-y", "car-audit@latest", "mcp"]
     }
   }
 }
 ```
 
-*(Once published to npm, you can also use `"command": "npx", "args": ["-y", "car-audit", "mcp"]` without a local clone.)*
+- **Auto-updates automatically:** `car-audit@latest` pulls the newest release without any `git pull` or manual updates.
+- **Using a local clone instead?** Set `"command": "node"` and `"args": ["/ABS/PATH/TO/car-audit/cli/bin/car-audit.js", "mcp"]`.
+- **No IDE / web chat only?** Use the [Zero-Install Remote URL Prompt](#zero-install-remote-url-prompt) below—it always fetches live `main` from GitHub.
 
 Exposes 5 tools: `car_audit_route`, `car_audit_playbook`, `car_audit_pipeline`, `car_audit_diff`, and `car_audit_status`.
 
