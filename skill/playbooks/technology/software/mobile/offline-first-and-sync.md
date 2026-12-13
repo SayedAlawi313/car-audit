@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[JobScheduler `setPersisted` Boot Permission Crash]**: Calling `JobInfo.Builder.setPersisted(true)` without declaring `RECEIVE_BOOT_COMPLETED` in `AndroidManifest.xml` throws `IllegalArgumentException` at schedule time -> Declare `android.permission.RECEIVE_BOOT_COMPLETED` in the manifest or use `WorkManager`.

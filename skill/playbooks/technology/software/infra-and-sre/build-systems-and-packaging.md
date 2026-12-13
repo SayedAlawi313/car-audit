@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Compose Compiler `liveLiterals` Release Leak]**: Forcing `liveLiteralsEnabled = true` or `sourceInformation = true` in release builds bloats APK DEX size and embeds developer file/line paths -> Let AGP manage these flags per build type or gate them on `BuildConfig.DEBUG`.

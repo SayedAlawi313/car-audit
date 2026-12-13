@@ -62,3 +62,5 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 
 * **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
 * **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
+* **[WebView `intent://` Fallback URL Hijack]**: Loading `S.browser_fallback_url` from an `intent://` URI in `shouldOverrideUrlLoading` without validation lets attackers redirect users to phishing or malware URLs -> Parse the fallback `Uri` and enforce `http`/`https` scheme plus an explicit trusted host allowlist.
+* **[WebView `saveWebArchive` Storage Poisoning]**: Passing unsanitized page titles or user input as `basename` to `webView.saveWebArchive()` enables path traversal that can overwrite internal app files -> Generate a UUID `.mht` filename resolved strictly inside `context.filesDir`.

@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `CompositingStrategy` Transparency Bleed]**: Applying `alpha` or `BlendMode` inside `Modifier.graphicsLayer` on a container with overlapping children blends each child individually and creates dark overlap artifacts -> Set `compositingStrategy = CompositingStrategy.Offscreen` inside `graphicsLayer` to composite the group offscreen first.
