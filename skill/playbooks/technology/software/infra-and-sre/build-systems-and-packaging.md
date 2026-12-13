@@ -57,3 +57,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **R8 nested DTO silent nullification (Gson/Moshi)**: Applying `@Keep` only to a top-level DTO lets R8 obfuscate nested/inner classes in release builds, silently nullifying fields; use `kotlinx.serialization`/Moshi CodeGen or annotate all nested DTOs with `@Keep`.
+* **[Gradle `ndk.abiFilters` Missing `arm64-v8a` / `x86_64`]**: Hardcoding only `armeabi-v7a` in `defaultConfig.ndk.abiFilters` fails Google Play's 64-bit requirement (`arm64-v8a`), while omitting `x86_64` breaks Android Studio emulators -> Include `arm64-v8a` in release builds and keep `x86_64` for debug/emulator flavors or use Play App Signing ABI splits.
