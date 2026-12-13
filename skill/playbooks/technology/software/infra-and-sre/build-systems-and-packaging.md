@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Gradle `BuildConfig` Cache Invalidating Avalanche]**: Injecting volatile values like `System.currentTimeMillis()` into `buildConfigField` mutates generated sources on every run and busts Gradle's Build Cache -> Gate volatile `BuildConfig` fields strictly behind CI release builds.

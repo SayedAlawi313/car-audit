@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[WorkManager `NonCancellable` Timeout Battery Drain]**: Wrapping long-running `CoroutineWorker.doWork()` calls in `withContext(NonCancellable)` ignores WorkManager cancellation on constraint loss or the 10-minute limit -> Allow `doWork()` to cancel cooperatively and reserve `NonCancellable` for brief cleanup in `finally`.

@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose Material 3 `rememberRipple()` Crash]**: Using legacy Material 2 `rememberRipple()` in `Modifier.clickable` inside Material 3 apps after Compose 1.7+ throws `NoSuchMethodError` or `IllegalStateException` -> Replace `rememberRipple()` with `androidx.compose.material3.ripple()`.
