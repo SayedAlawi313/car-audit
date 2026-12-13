@@ -57,3 +57,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **R8 nested DTO silent nullification (Gson/Moshi)**: Applying `@Keep` only to a top-level DTO lets R8 obfuscate nested/inner classes in release builds, silently nullifying fields; use `kotlinx.serialization`/Moshi CodeGen or annotate all nested DTOs with `@Keep`.
+- **AGP `android.nonFinalResIds` non-constant `R` fields**: AGP 8.0+ enables `android.nonFinalResIds=true` by default, making `R.id.*` and `R.string.*` non-`final` and breaking Java `switch (view.getId())` statements and `@IntDef`/annotation parameters; refactor `switch` blocks to `if/else` chains or resource lookup maps.
