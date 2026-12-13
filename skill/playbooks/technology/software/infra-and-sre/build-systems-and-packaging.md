@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Gradle `resolutionStrategy.force()` Transitive Downgrade]**: Using `configurations.all { resolutionStrategy.force(...) }` overrides transitive SDK requirements and can silently downgrade security patches or cause `NoSuchMethodError` -> Use `platform(...)` BOMs or `strictly(...)` constraints instead of `force()`.

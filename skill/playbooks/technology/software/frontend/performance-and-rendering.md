@@ -60,3 +60,5 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `reverseLayout = true` Viewport Scroll Trap]**: Appending new messages to the end of a `LazyColumn(reverseLayout = true)` list pushes them to the top and shifts the viewport away from the bottom -> Reverse the underlying list (`list.reversed()`) and prepend new items to index 0.
+* **[WebView `setDomStorageEnabled(true)` Disk Exhaustion]**: Enabling `domStorageEnabled = true` for arbitrary browsing accumulates per-origin SQLite/LocalStorage files up to gigabytes -> Enforce quota limits or periodically prune with `WebStorage.getInstance().deleteAllData()`.
