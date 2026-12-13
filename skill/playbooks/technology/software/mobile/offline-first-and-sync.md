@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[API 34+ WorkManager Foreground Service Type Crash]**: Calling `setForegroundAsync()` on `targetSdk >= 34` without declaring `android:foregroundServiceType` on `androidx.work.impl.foreground.SystemForegroundService` throws `MissingForegroundServiceTypeException` -> Merge `android:foregroundServiceType` onto `SystemForegroundService` with `tools:node="merge"`.

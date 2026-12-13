@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Compose Compiler Metrics Artifact Bloat]**: Unconditionally setting `reportsDestination` and `metricsDestination` in `composeCompiler` slows builds and bloats `.build`/CI artifacts -> Gate compiler reports behind an on-demand Gradle property (`composeCompilerReports == "true"`).

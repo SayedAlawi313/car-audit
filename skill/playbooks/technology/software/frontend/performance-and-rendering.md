@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `animateContentSize` Bounds Clipping]**: Applying `Modifier.animateContentSize()` without `Modifier.clipToBounds()` lets collapsing child text/images spill over shrinking borders and overlap adjacent list items -> Chain `Modifier.clipToBounds()` before `animateContentSize()`.
