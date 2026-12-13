@@ -1,12 +1,13 @@
 {
   "name": "car-audit",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Zero-dependency CLI for installing, linting, indexing, and searching the CAR Audit 7-Pillar Universal Life & Systems Atlas.",
   "bin": {
     "car-audit": "./bin/car-audit.js"
   },
   "files": [
     "bin/",
+    "lib/",
     "package.json"
   ],
   "scripts": {
@@ -18,7 +19,10 @@
     "route": "node ./bin/car-audit.js route",
     "search": "node ./bin/car-audit.js search",
     "tree": "node ./bin/car-audit.js tree",
-    "status": "node ./bin/car-audit.js status"
+    "status": "node ./bin/car-audit.js status",
+    "diff": "node ./bin/car-audit.js diff",
+    "sarif": "node ./bin/car-audit.js sarif",
+    "mcp": "node ./bin/car-audit.js mcp"
   },
   "engines": {
     "node": ">=18.0.0"

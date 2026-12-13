@@ -85,3 +85,30 @@ Verify all 6 gates before sending the report:
 4. **Honest verification:** No unexecuted checks or shell outputs are claimed as `OBSERVED`.
 5. **Contribution hook:** If a reusable edge case, false positive, or Topic Gap was found, `### S` (with structured `S-A` New-Leaf Proposal if applicable) and the `"contribute"` footer line are included.
 6. **Clean stop:** Output ends cleanly at Step 6 waiting for user input.
+
+## 6. Optional Machine-Readable JSON / SARIF v2.1.0 Output
+
+Sections 1–5 Markdown remains the default human report. When CI/CD or tooling explicitly requests JSON for `car-audit sarif` (GitHub Code Scanning SARIF v2.1.0), emit this exact schema:
+
+```json
+{
+  "verdict": "BLOCK|REVISE|PASS WITH NOTES|PASS",
+  "scope": "...",
+  "findings": [
+    {
+      "id": "C1",
+      "category": "C|A|R",
+      "target": "...",
+      "file": "...",
+      "line": 1,
+      "trigger": "...",
+      "failure_path": "...",
+      "fix": "...",
+      "verify": "...",
+      "confidence": "OBSERVED|INFERRED|HYPOTHESIS"
+    }
+  ]
+}
+```
+
+- **SARIF mapping (`car-audit sarif`):** `C` -> `"error"`, `A` -> `"warning"`, `R` -> `"note"`; omit `file`/`line` for non-file targets (`line` is 1-indexed when `file` is set). Pipe JSON into `car-audit sarif < report.json > car-audit.sarif` for upload to GitHub Code Scanning.

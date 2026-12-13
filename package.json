@@ -1,0 +1,38 @@
+{
+  "name": "car-audit",
+  "version": "3.1.0",
+  "description": "Zero-dependency CLI, MCP server, and 7-pillar adversarial pre-execution audit atlas for code, specs, and operational plans.",
+  "bin": {
+    "car-audit": "./cli/bin/car-audit.js"
+  },
+  "files": [
+    "cli/bin/",
+    "cli/lib/",
+    "cli/package.json",
+    "skill/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test cli/test/*.test.js",
+    "lint": "node cli/bin/car-audit.js lint",
+    "validate": "node cli/bin/car-audit.js validate",
+    "index": "node cli/bin/car-audit.js index",
+    "index:check": "node cli/bin/car-audit.js index --check",
+    "evals": "node evals/validate-fixtures.mjs && node evals/test-routing.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "car-audit",
+    "audit",
+    "critique",
+    "playbooks",
+    "ai-skills",
+    "llm",
+    "mcp",
+    "sarif"
+  ],
+  "license": "MIT"
+}

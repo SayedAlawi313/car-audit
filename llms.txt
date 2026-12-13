@@ -2,19 +2,28 @@
 
 > Adversarial pre-execution auditing skill and 7-pillar Universal Life & Systems Atlas for plans, code, specs, businesses, operations, creative works, health routines, and physical spaces.
 
+- Compact Tech Router: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/routing-tech.json
+- Compact Full Router: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/routing-map.json
 - Fast JSON Index: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/tree.json
 - Entry Skill: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md
 - First-Principles Fallback: https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/playbooks/_first-principles-fallback.md
-- Counts: 7 pillars, 30 subdomains, 43 routers, 232 leaf playbooks
+- Counts: 7 pillars, 30 subdomains, 43 routers, 232 leaf playbooks, 4 risk overlays
 
 ## Core Skill Docs
 
 - [SKILL.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/SKILL.md): Entry router, core guardrails, mode router, and 7-pillar table
 - [audit-pipeline.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/modes/audit-pipeline.md): 6-step Map-Simulate-Audit-Report execution pipeline
 - [apply-mode.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/modes/apply-mode.md): Targeted patching mode for approved C/A/R IDs
-- [retro-mode.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/modes/retro-mode.md): Retrospective learning, privacy gate, and 3-channel GitHub contribution
-- [report-spec.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/core/report-spec.md): Standard audit report structure, rubrics, and self-check
+- [retro-mode.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/modes/retro-mode.md): Retrospective learning, privacy gate, and conflict-free upstream contribution
+- [report-spec.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/core/report-spec.md): Standard audit report structure, rubrics, JSON/SARIF output, and self-check
 - [stress-scenarios.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/catalogs/stress-scenarios.md): Cross-domain failure stress scenario catalog
+
+## Risk Overlays
+
+- [overlays/security.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/overlays/security.md)
+- [overlays/data-integrity.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/overlays/data-integrity.md)
+- [overlays/privacy.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/overlays/privacy.md)
+- [overlays/reliability.md](https://raw.githubusercontent.com/Toroko0/car-audit/main/skill/overlays/reliability.md)
 
 ## Macro-Pillars
 

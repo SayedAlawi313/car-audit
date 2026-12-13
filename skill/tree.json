@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0.0",
+  "schema_version": "3.1.0",
   "repo": "Toroko0/car-audit",
   "skill_root": "skill",
   "fallback": "playbooks/_first-principles-fallback.md",
@@ -9,6 +9,12 @@
     "routers": 43,
     "leaves": 232
   },
+  "overlays": [
+    "overlays/security.md",
+    "overlays/data-integrity.md",
+    "overlays/privacy.md",
+    "overlays/reliability.md"
+  ],
   "pillars": [
     {
       "id": "technology",

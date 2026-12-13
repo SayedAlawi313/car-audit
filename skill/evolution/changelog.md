@@ -2,6 +2,13 @@
 
 Promotions since last compaction: 0 / 5
 
+## v3.1.0 (2026-12-13) — Developer-First CLI, MCP Server, Risk Overlays & Diff/SARIF
+
+- **Composable Cross-Cutting Risk Overlays (`overlays/*.md`):** Added 4 risk overlays (`security.md`, `data-integrity.md`, `privacy.md`, `reliability.md`, each `<= 35` lines) auto-attached alongside 1 primary structural leaf (`<= 2` overlays, max 3 total per batch).
+- **Zero-Config CLI, MCP Server & Diff/SARIF:** Added root `package.json` (`npx github:Toroko0/car-audit init` with workspace target auto-detect, lean `technology`-first default pack, `--all` opt-in), zero-dep stdio MCP server (`car-audit mcp` with 5 tools), git diff auditing (`car-audit diff`), and SARIF v2.1.0 export (`car-audit sarif` + Section 6 schema in `core/report-spec.md`).
+- **Compact `v: 2` Routers & Scale Guardrails:** Added tuple-encoded `skill/routing-map.json` (<50KB) and software-first `skill/routing-tech.json` (<11KB), domain-leakage and near-duplicate rule checks in `car-audit lint`, and scrubbed 4 leaked Android bullets from `playbooks/technology/software/frontend/performance-and-rendering.md`.
+- **Conflict-Free Contribution Workflow:** Added standalone drop-in `skill/evolution/candidates/<slug>.md` PR specification (`evolution/candidates/README.md`) and updated `modes/retro-mode.md` to default community learned-rule submissions to GitHub Issues or drop-in candidate files.
+
 ## v3.0.0 (2026-12-06) — Universal Life & Systems Atlas
 
 - **7-Pillar Universal Atlas:** Replaced the 11 flat playbooks with a hierarchical 7-pillar, 30-subdomain, 43-router (`_index.md`), 223-leaf-playbook atlas (`technology`, `business-and-finance`, `operations-and-logistics`, `knowledge-and-communication`, `creative-and-media`, `health-and-lifestyle`, `physical-world`) plus `playbooks/_first-principles-fallback.md`.

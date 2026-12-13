@@ -57,7 +57,7 @@ jobs:
           const checks = [
             { name: "Skill Lint", cmd: "node", args: ["cli/bin/car-audit.js", "lint"] },
             { name: "Index Parity (--check)", cmd: "node", args: ["cli/bin/car-audit.js", "index", "--check"] },
-            { name: "CLI Unit Tests", cmd: "npm", args: ["test", "--prefix", "cli"] },
+            { name: "Unit Tests (npm test)", cmd: "npm", args: ["test"] },
             { name: "Eval Fixtures Validation", cmd: "node", args: ["evals/validate-fixtures.mjs"] },
             { name: "Routing Recall@K Eval", cmd: "node", args: ["evals/test-routing.mjs"] },
             { name: "Explorer Script Syntax", cmd: "node", args: ["-e", explorerSyntaxScript], displayCmd: "node -e \"new vm.Script(...)\" (docs/index.html)" },

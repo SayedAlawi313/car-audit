@@ -3,12 +3,32 @@
 
 const fs = require("fs");
 const path = require("path");
+const {
+  OVERLAY_SPECS,
+  toPosix,
+  asciiCompare,
+  titleCase,
+  globToRegExp,
+  matchFilePattern,
+  matchLeafFileTypes,
+  scoreLeafQueryTerms,
+  normalizeRoutingLeaves,
+  detectOverlays,
+  routeArtifacts
+} = require("../lib/router");
+const { analyzeGitDiff, findingsToSarif } = require("../lib/diff-sarif");
+const { startMcpServer } = require("../lib/mcp-server");
 
 const REPO = "Toroko0/car-audit";
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main/skill`;
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const DEFAULT_SKILL_DIR = path.join(REPO_ROOT, "skill");
-const PKG_VERSION = require("../package.json").version;
+const ROOT_PKG_PATH = path.join(REPO_ROOT, "package.json");
+const CLI_PKG_PATH = path.resolve(__dirname, "..", "package.json");
+const PKG_VERSION =
+  (fs.existsSync(ROOT_PKG_PATH) &&
+    JSON.parse(fs.readFileSync(ROOT_PKG_PATH, "utf8")).version) ||
+  JSON.parse(fs.readFileSync(CLI_PKG_PATH, "utf8")).version;
 
 const TARGET_PATHS = {
   antigravity: [".agent", "skills", "car-audit"],
@@ -17,6 +37,8 @@ const TARGET_PATHS = {
   codex: [".codex", "skills", "car-audit"],
   cursor: [".cursor", "skills", "car-audit"]
 };
+
+const DETECT_TARGET_ORDER = ["claude", "cursor", "gemini", "codex", "antigravity"];
 
 const PILLAR_ORDER = [
   "technology",
@@ -65,26 +87,42 @@ const URL_ALLOWLIST_PREFIXES = [
   "toroko0.github.io/car-audit"
 ];
 
-function toPosix(p) {
-  return String(p).replace(/\\/g, "/");
-}
+const NON_MOBILE_FORBIDDEN_TOKENS = [
+  "@Composable",
+  "Jetpack Compose",
+  "LazyColumn",
+  "AndroidManifest.xml",
+  "WorkManager",
+  "FileProvider",
+  "PendingIntent",
+  "WebViewClient",
+  "SharedPreferences",
+  "RecyclerView",
+  "RemoteViews",
+  "Jetpack Glance",
+  "PdfRenderer",
+  "ContentProvider.onCreate",
+  "OkHttp",
+  "UIViewController"
+];
 
-function asciiCompare(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
+const INFRA_FORBIDDEN_TOKENS = [
+  "@Composable",
+  "Jetpack Compose",
+  "LazyColumn",
+  "RecyclerView",
+  "WorkManager",
+  "FileProvider",
+  "PendingIntent",
+  "WebViewClient",
+  "SharedPreferences",
+  "RemoteViews"
+];
 
 function countLines(text) {
   const normalized = text.replace(/\r\n/g, "\n");
   const trimmed = normalized.endsWith("\n") ? normalized.slice(0, -1) : normalized;
   return trimmed === "" ? 0 : trimmed.split("\n").length;
-}
-
-function titleCase(slug) {
-  return slug
-    .split("-")
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
 }
 
 function stripQuotes(val) {
@@ -160,8 +198,31 @@ function walkFiles(dirAbs, baseAbs = dirAbs, out = []) {
 }
 
 function parseArgs(argv) {
-  const valueFlags = new Set(["--target", "--dir", "--pillars", "--skill-dir", "--pillar", "--file"]);
-  const boolFlags = new Set(["--force", "--check", "--json", "--help", "-h", "--version", "-v"]);
+  const valueFlags = new Set([
+    "--target",
+    "--dir",
+    "--pillars",
+    "--skill-dir",
+    "--pillar",
+    "--file",
+    "--base",
+    "--cwd",
+    "--input",
+    "--out",
+    "--max-leaves"
+  ]);
+  const boolFlags = new Set([
+    "--all",
+    "--staged",
+    "--prompt",
+    "--force",
+    "--check",
+    "--json",
+    "--help",
+    "-h",
+    "--version",
+    "-v"
+  ]);
   const flags = {};
   const positionals = [];
 
@@ -204,7 +265,12 @@ function isAllowlistedUrl(rawUrl) {
   const clean = withoutScheme.replace(/[.,;:!?]+$/, "");
   const lower = clean.toLowerCase();
   for (const prefix of URL_ALLOWLIST_PREFIXES) {
-    if (lower === prefix || lower.startsWith(prefix + "/") || lower.startsWith(prefix + "?") || lower.startsWith(prefix + "#")) {
+    if (
+      lower === prefix ||
+      lower.startsWith(prefix + "/") ||
+      lower.startsWith(prefix + "?") ||
+      lower.startsWith(prefix + "#")
+    ) {
       return true;
     }
   }
@@ -249,70 +315,34 @@ function extractLeafMetadata(relPath, content) {
   };
 }
 
-function globToRegExp(pattern, caseInsensitive = true) {
-  let regex = "";
-  let i = 0;
-  while (i < pattern.length) {
-    const ch = pattern[i];
-    if (ch === "*") {
-      if (pattern[i + 1] === "*") {
-        if (pattern[i + 2] === "/") {
-          regex += "(?:.*/)?";
-          i += 3;
-          continue;
-        }
-        regex += ".*";
-        i += 2;
-        continue;
-      }
-      regex += pattern.includes("/") ? "[^/]*" : ".*";
-      i++;
-    } else if (ch === "?") {
-      regex += "[^/]";
-      i++;
-    } else if ("\\^$.|+()[]{}".includes(ch)) {
-      regex += "\\" + ch;
-      i++;
-    } else {
-      regex += ch;
-      i++;
-    }
+function listOverlayIds(skillDir) {
+  const overlaysDir = path.join(skillDir, "overlays");
+  if (!fs.existsSync(overlaysDir)) {
+    return OVERLAY_SPECS.map((o) => o.id);
   }
-  return new RegExp(`^${regex}$`, caseInsensitive ? "i" : "");
+  const canonicalOrder = OVERLAY_SPECS.map((o) => o.id);
+  const found = fs
+    .readdirSync(overlaysDir, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".md"))
+    .map((d) => d.name.replace(/\.md$/, ""));
+
+  if (found.length === 0) {
+    return OVERLAY_SPECS.map((o) => o.id);
+  }
+  return found.sort((a, b) => {
+    const ia = canonicalOrder.indexOf(a);
+    const ib = canonicalOrder.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return asciiCompare(a, b);
+  });
 }
 
-function matchFilePattern(filePath, pattern) {
-  const normFile = toPosix(String(filePath || "").trim()).replace(/^\.\//, "");
-  const normPat = toPosix(String(pattern || "").trim()).replace(/^\.\//, "");
-  if (!normFile || !normPat) return { matched: false, score: 0 };
-
-  const target = normPat.includes("/") ? normFile : path.posix.basename(normFile);
-  const exactCi = globToRegExp(normPat, true);
-  if (!exactCi.test(target)) {
-    return { matched: false, score: 0 };
-  }
-
-  const exactCase = globToRegExp(normPat, false).test(target);
-  const hasWildcard = normPat.includes("*") || normPat.includes("?");
-  const hasSlash = normPat.includes("/");
-  const isBareExtension = !hasSlash && /^\*\.[a-z0-9_-]+$/i.test(normPat);
-  const isCatchAll = normPat === "*" || normPat === "**/*";
-
-  let score;
-  if (!hasWildcard) {
-    score = hasSlash ? 30 : 25;
-  } else if (hasSlash) {
-    score = 20;
-  } else if (isCatchAll) {
-    score = 2;
-  } else if (isBareExtension) {
-    score = 10;
-  } else {
-    score = 15;
-  }
-
-  if (exactCase) score += 2;
-  return { matched: true, score };
+function toCompactTuple(leaf) {
+  return leaf.file_types && leaf.file_types.length > 0
+    ? [leaf.id, leaf.tags, leaf.file_types]
+    : [leaf.id, leaf.tags];
 }
 
 function buildIndexData(skillDir) {
@@ -391,6 +421,8 @@ function buildIndexData(skillDir) {
     });
   }
 
+  const overlayIds = listOverlayIds(skillDir);
+
   const treeObj = {
     schema_version: PKG_VERSION,
     repo: REPO,
@@ -402,6 +434,7 @@ function buildIndexData(skillDir) {
       routers: routers.length,
       leaves: leaves.length
     },
+    overlays: overlayIds.map((id) => `overlays/${id}.md`),
     pillars,
     routers,
     leaves
@@ -412,23 +445,31 @@ function buildIndexData(skillDir) {
     "",
     "> Adversarial pre-execution auditing skill and 7-pillar Universal Life & Systems Atlas for plans, code, specs, businesses, operations, creative works, health routines, and physical spaces.",
     "",
+    `- Compact Tech Router: ${RAW_BASE}/routing-tech.json`,
+    `- Compact Full Router: ${RAW_BASE}/routing-map.json`,
     `- Fast JSON Index: ${RAW_BASE}/tree.json`,
     `- Entry Skill: ${RAW_BASE}/SKILL.md`,
     `- First-Principles Fallback: ${RAW_BASE}/playbooks/_first-principles-fallback.md`,
-    `- Counts: ${pillars.length} pillars, ${subdomainTotal} subdomains, ${routers.length} routers, ${leaves.length} leaf playbooks`,
+    `- Counts: ${pillars.length} pillars, ${subdomainTotal} subdomains, ${routers.length} routers, ${leaves.length} leaf playbooks, ${overlayIds.length} risk overlays`,
     "",
     "## Core Skill Docs",
     "",
     `- [SKILL.md](${RAW_BASE}/SKILL.md): Entry router, core guardrails, mode router, and 7-pillar table`,
     `- [audit-pipeline.md](${RAW_BASE}/modes/audit-pipeline.md): 6-step Map-Simulate-Audit-Report execution pipeline`,
     `- [apply-mode.md](${RAW_BASE}/modes/apply-mode.md): Targeted patching mode for approved C/A/R IDs`,
-    `- [retro-mode.md](${RAW_BASE}/modes/retro-mode.md): Retrospective learning, privacy gate, and 3-channel GitHub contribution`,
-    `- [report-spec.md](${RAW_BASE}/core/report-spec.md): Standard audit report structure, rubrics, and self-check`,
+    `- [retro-mode.md](${RAW_BASE}/modes/retro-mode.md): Retrospective learning, privacy gate, and conflict-free upstream contribution`,
+    `- [report-spec.md](${RAW_BASE}/core/report-spec.md): Standard audit report structure, rubrics, JSON/SARIF output, and self-check`,
     `- [stress-scenarios.md](${RAW_BASE}/catalogs/stress-scenarios.md): Cross-domain failure stress scenario catalog`,
     "",
-    "## Macro-Pillars",
+    "## Risk Overlays",
     ""
   ];
+
+  for (const oid of overlayIds) {
+    llmsLines.push(`- [overlays/${oid}.md](${RAW_BASE}/overlays/${oid}.md)`);
+  }
+
+  llmsLines.push("", "## Macro-Pillars", "");
 
   for (const p of pillars) {
     const subList = p.subdomains.map((s) => s.id).join(", ");
@@ -448,27 +489,43 @@ function buildIndexData(skillDir) {
   }
 
   const routingMapObj = {
+    v: 2,
+    fmt: ["id", "tags", "file_types"],
     counts: treeObj.counts,
-    pillars: pillars.map((p) => ({
-      id: p.id,
-      title: p.title,
-      leaf_count: p.leaf_count,
-      subdomains: p.subdomains.map((s) => ({ id: s.id, leaf_count: s.leaf_count }))
-    })),
-    leaves: leaves.map((l) => ({
-      id: l.id,
-      path: l.path,
-      pillar: l.pillar,
-      subdomain: l.subdomain,
-      tags: l.tags,
-      file_types: l.file_types
-    }))
+    overlays: overlayIds,
+    leaves: leaves.map(toCompactTuple)
+  };
+
+  const techPillar = pillars.find((p) => p.id === "technology");
+  const techLeaves = leaves.filter((l) => l.pillar === "technology");
+  const techRouters = routers.filter((r) => r.startsWith("playbooks/technology/"));
+  const routingTechObj = {
+    v: 2,
+    fmt: ["id", "tags", "file_types"],
+    counts: {
+      pillars: techPillar ? 1 : 0,
+      subdomains: techPillar ? techPillar.subdomains.length : 0,
+      routers: techRouters.length,
+      leaves: techLeaves.length
+    },
+    overlays: overlayIds,
+    leaves: techLeaves.map(toCompactTuple)
   };
 
   const treeJson = JSON.stringify(treeObj, null, 2) + "\n";
   const routingMapJson = JSON.stringify(routingMapObj) + "\n";
+  const routingTechJson = JSON.stringify(routingTechObj) + "\n";
   const llmsTxt = llmsLines.join("\n").replace(/\n+$/, "\n");
-  return { treeObj, treeJson, routingMapObj, routingMapJson, llmsTxt };
+
+  return {
+    treeObj,
+    treeJson,
+    routingMapObj,
+    routingMapJson,
+    routingTechObj,
+    routingTechJson,
+    llmsTxt
+  };
 }
 
 function canonicalize(value) {
@@ -518,10 +575,19 @@ function cmdIndex(flags) {
   const rootDir = path.dirname(skillDir);
   const treePath = path.join(skillDir, "tree.json");
   const routingMapPath = path.join(skillDir, "routing-map.json");
+  const routingTechPath = path.join(skillDir, "routing-tech.json");
   const llmsPath = path.join(rootDir, "llms.txt");
   const docsDir = path.join(rootDir, "docs");
   const docsTreePath = path.join(docsDir, "tree.json");
-  const { treeObj, treeJson, routingMapObj, routingMapJson, llmsTxt } = buildIndexData(skillDir);
+  const {
+    treeObj,
+    treeJson,
+    routingMapObj,
+    routingMapJson,
+    routingTechObj,
+    routingTechJson,
+    llmsTxt
+  } = buildIndexData(skillDir);
 
   if (flags.check) {
     const errors = [];
@@ -554,6 +620,19 @@ function cmdIndex(flags) {
       }
     }
 
+    if (!fs.existsSync(routingTechPath)) {
+      errors.push(`Missing ${toPosix(path.relative(REPO_ROOT, routingTechPath) || routingTechPath)}`);
+    } else {
+      try {
+        const parsedTech = JSON.parse(fs.readFileSync(routingTechPath, "utf8"));
+        if (JSON.stringify(canonicalize(parsedTech)) !== JSON.stringify(canonicalize(routingTechObj))) {
+          errors.push("skill/routing-tech.json is out of sync with live playbooks.");
+        }
+      } catch (err) {
+        errors.push(`Invalid JSON in skill/routing-tech.json: ${err.message}`);
+      }
+    }
+
     if (fs.existsSync(docsDir)) {
       if (!fs.existsSync(docsTreePath)) {
         errors.push(`Missing ${toPosix(path.relative(REPO_ROOT, docsTreePath) || docsTreePath)}`);
@@ -581,7 +660,9 @@ function cmdIndex(flags) {
       const lineDiffs = [];
       for (let i = 0; i < maxLen; i++) {
         if (actualLines[i] !== expectedLines[i]) {
-          lineDiffs.push(`  L${i + 1}: actual=${JSON.stringify(actualLines[i] ?? "<EOF>")} expected=${JSON.stringify(expectedLines[i] ?? "<EOF>")}`);
+          lineDiffs.push(
+            `  L${i + 1}: actual=${JSON.stringify(actualLines[i] ?? "<EOF>")} expected=${JSON.stringify(expectedLines[i] ?? "<EOF>")}`
+          );
           if (lineDiffs.length >= 15) break;
         }
       }
@@ -595,18 +676,25 @@ function cmdIndex(flags) {
       for (const e of errors) console.error(e);
       process.exit(1);
     }
-    console.log(`PASS index --check: ${treeObj.counts.pillars} pillars, ${treeObj.counts.subdomains} subdomains, ${treeObj.counts.routers} routers, ${treeObj.counts.leaves} leaves match.`);
+    console.log(
+      `PASS index --check: ${treeObj.counts.pillars} pillars, ${treeObj.counts.subdomains} subdomains, ${treeObj.counts.routers} routers, ${treeObj.counts.leaves} leaves match.`
+    );
     return;
   }
 
   fs.writeFileSync(treePath, treeJson, "utf8");
   fs.writeFileSync(routingMapPath, routingMapJson, "utf8");
+  fs.writeFileSync(routingTechPath, routingTechJson, "utf8");
   fs.writeFileSync(llmsPath, llmsTxt, "utf8");
   if (fs.existsSync(docsDir)) {
     fs.writeFileSync(docsTreePath, treeJson, "utf8");
   }
-  console.log(`Generated ${treePath}, ${routingMapPath}, ${llmsPath}${fs.existsSync(docsDir) ? `, and ${docsTreePath}` : ""}`);
-  console.log(`Counts: ${treeObj.counts.pillars} pillars, ${treeObj.counts.subdomains} subdomains, ${treeObj.counts.routers} routers, ${treeObj.counts.leaves} leaves`);
+  console.log(
+    `Generated ${treePath}, ${routingMapPath}, ${routingTechPath}, ${llmsPath}${fs.existsSync(docsDir) ? `, and ${docsTreePath}` : ""}`
+  );
+  console.log(
+    `Counts: ${treeObj.counts.pillars} pillars, ${treeObj.counts.subdomains} subdomains, ${treeObj.counts.routers} routers, ${treeObj.counts.leaves} leaves`
+  );
 }
 
 function countBulletsInSection(content, sectionHeadingRegex) {
@@ -656,14 +744,55 @@ function countCandidateEntries(content) {
   return count;
 }
 
+const ALLOWED_SOURCE_CONTEXT_PAREN = new Set([
+  "macOS",
+  "SaaS",
+  "GraphQL",
+  "PostgreSQL",
+  "MySQL",
+  "MongoDB",
+  "Kubernetes",
+  "Terraform",
+  "Docker",
+  "Android",
+  "Linux",
+  "Windows"
+]);
+
+function checkSourceContextPrivacy(sourceCtx, label) {
+  const errors = [];
+  if (!sourceCtx) return errors;
+
+  for (const { name, regex } of SECRET_PATTERNS) {
+    regex.lastIndex = 0;
+    if (regex.test(sourceCtx)) {
+      errors.push(`${label}: Source Context contains potential secret (${name})`);
+    }
+  }
+
+  const parenMatch = sourceCtx.match(/\(([A-Z][a-z][A-Za-z0-9_-]{1,})\)/);
+  if (parenMatch && !ALLOWED_SOURCE_CONTEXT_PAREN.has(parenMatch[1])) {
+    errors.push(
+      `${label}: Source Context '${sourceCtx}' appears to contain a non-generic project name '(${parenMatch[1]})'`
+    );
+  } else if (
+    /\b[a-z0-9-]+\.(?:com|io|org|net|dev|ai|app)\b/i.test(sourceCtx) &&
+    !/\bexample\.com\b/i.test(sourceCtx)
+  ) {
+    errors.push(`${label}: Source Context '${sourceCtx}' contains a non-generic domain`);
+  } else if (
+    /\b[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\b/.test(sourceCtx) &&
+    !/^(?:iOS|Android|Web|CI|CD|UI|UX|API|CLI)\//i.test(sourceCtx)
+  ) {
+    errors.push(`${label}: Source Context '${sourceCtx}' appears to contain a repo or path`);
+  }
+  return errors;
+}
+
 function checkCandidateSourceContexts(content) {
   const errors = [];
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   let sourceColIdx = -1;
-  const allowedParen = new Set([
-    "macOS", "SaaS", "GraphQL", "PostgreSQL", "MySQL", "MongoDB",
-    "Kubernetes", "Terraform", "Docker", "Android", "Linux", "Windows"
-  ]);
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -681,24 +810,119 @@ function checkCandidateSourceContexts(content) {
     if (!/^CR-\d+$/i.test(cells[0] || "")) continue;
 
     const sourceCtx = cells[sourceColIdx] || "";
-    if (!sourceCtx) continue;
+    errors.push(...checkSourceContextPrivacy(sourceCtx, `evolution/candidate-rules.md (${cells[0]})`));
+  }
+  return errors;
+}
 
-    for (const { name, regex } of SECRET_PATTERNS) {
-      regex.lastIndex = 0;
-      if (regex.test(sourceCtx)) {
-        errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context contains potential secret (${name})`);
+function tokenizeRuleWords(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[`*_~()[\]{}.,;:!?/\\|+"'-]+/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+}
+
+function jaccardSimilarity(tokensA, tokensB) {
+  const setA = new Set(tokensA);
+  const setB = new Set(tokensB);
+  if (setA.size === 0 || setB.size === 0) return 0;
+  let intersection = 0;
+  for (const t of setA) {
+    if (setB.has(t)) intersection++;
+  }
+  const union = setA.size + setB.size - intersection;
+  return union === 0 ? 0 : intersection / union;
+}
+
+function findForbiddenToken(content, token) {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const startsWord = /^[A-Za-z0-9]/.test(token);
+  const endsWord = /[A-Za-z0-9]$/.test(token);
+  const prefix = startsWord ? "(?:^|[^A-Za-z0-9_])" : "";
+  const suffix = endsWord ? "(?:$|[^A-Za-z0-9_])" : "";
+  const re = new RegExp(`${prefix}${escaped}${suffix}`);
+  return re.test(content);
+}
+
+function checkLeafDomainLeakage(relPath, content) {
+  const errors = [];
+  const parts = relPath.split("/");
+  const pillar = parts[1] || "";
+
+  const isNonMobileTechScope =
+    /^playbooks\/technology\/software\/(?:frontend|backend|data)\//.test(relPath);
+  const isNonTechPillar = pillar !== "" && pillar !== "technology";
+  const isInfraScope = /^playbooks\/technology\/software\/infra-and-sre\//.test(relPath);
+
+  let forbiddenList = null;
+  if (isNonMobileTechScope || isNonTechPillar) {
+    forbiddenList = NON_MOBILE_FORBIDDEN_TOKENS;
+  } else if (isInfraScope) {
+    forbiddenList = INFRA_FORBIDDEN_TOKENS;
+  }
+
+  if (forbiddenList) {
+    for (const token of forbiddenList) {
+      if (findForbiddenToken(content, token)) {
+        errors.push(`${relPath}: domain leakage — forbidden mobile token '${token}'`);
+      }
+    }
+  }
+  return errors;
+}
+
+function checkLeafNearDuplicates(relPath, content) {
+  const errors = [];
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  let section = "";
+  const typicalTitles = [];
+  const learnedBullets = [];
+
+  for (const line of lines) {
+    if (/^##\s+/.test(line)) {
+      section = line.trim();
+      continue;
+    }
+    if (section === "## Typical Failures" && line.trim().startsWith("|")) {
+      const cells = line.trim().split("|").slice(1, -1).map((c) => c.trim());
+      if (cells[0] && !/^anti-pattern$/i.test(cells[0]) && !/^:?-+:?$/.test(cells[0])) {
+        typicalTitles.push({ raw: cells[0], tokens: tokenizeRuleWords(cells[0]) });
+      }
+    } else if (section === "## Learned Edge Cases" && /^\s*[-*]\s+/.test(line)) {
+      const text = line.replace(/^\s*[-*]\s+/, "").trim();
+      const boldMatch = text.match(/^\*\*(.+?)\*\*/);
+      const header = boldMatch ? boldMatch[1] : text.split(":")[0];
+      learnedBullets.push({ raw: header.trim(), tokens: tokenizeRuleWords(header) });
+    }
+  }
+
+  for (let i = 0; i < learnedBullets.length; i++) {
+    const cur = learnedBullets[i];
+    if (cur.tokens.length < 3) continue;
+
+    for (let j = 0; j < i; j++) {
+      const prev = learnedBullets[j];
+      if (prev.tokens.length < 3) continue;
+      const sim = jaccardSimilarity(cur.tokens, prev.tokens);
+      if (sim >= 0.75) {
+        errors.push(
+          `${relPath}: near-duplicate rule in ## Learned Edge Cases ('${cur.raw}' overlaps '${prev.raw}', Jaccard=${sim.toFixed(2)})`
+        );
       }
     }
 
-    const parenMatch = sourceCtx.match(/\(([A-Z][a-z][A-Za-z0-9_-]{1,})\)/);
-    if (parenMatch && !allowedParen.has(parenMatch[1])) {
-      errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context '${sourceCtx}' appears to contain a non-generic project name '(${parenMatch[1]})'`);
-    } else if (/\b[a-z0-9-]+\.(?:com|io|org|net|dev|ai|app)\b/i.test(sourceCtx) && !/\bexample\.com\b/i.test(sourceCtx)) {
-      errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context '${sourceCtx}' contains a non-generic domain`);
-    } else if (/\b[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\b/.test(sourceCtx) && !/^(?:iOS|Android|Web|CI|CD|UI|UX|API|CLI)\//i.test(sourceCtx)) {
-      errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context '${sourceCtx}' appears to contain a repo or path`);
+    for (const typ of typicalTitles) {
+      if (typ.tokens.length < 3) continue;
+      const sim = jaccardSimilarity(cur.tokens, typ.tokens);
+      if (sim >= 0.75) {
+        errors.push(
+          `${relPath}: near-duplicate rule in ## Learned Edge Cases ('${cur.raw}' duplicates ## Typical Failures '${typ.raw}', Jaccard=${sim.toFixed(2)})`
+        );
+      }
     }
   }
+
   return errors;
 }
 
@@ -749,6 +973,37 @@ function cmdLint(flags) {
       errors.push(`${candRel}: ${candCount} entries exceeds cap <= 30`);
     }
     errors.push(...checkCandidateSourceContexts(candContent));
+  }
+
+  // Validate overlays/*.md
+  for (const overlayFile of mdFiles.filter((f) => f.rel.startsWith("overlays/"))) {
+    const content = fs.readFileSync(overlayFile.abs, "utf8");
+    const lines = countLines(content);
+    if (lines > 35) {
+      errors.push(`${overlayFile.rel}: ${lines} lines exceeds overlay cap <= 35`);
+    }
+    if (!/^#\s+\S+/m.test(content.replace(/\r\n/g, "\n"))) {
+      errors.push(`${overlayFile.rel}: missing top-level '# ' heading`);
+    }
+  }
+
+  // Validate evolution/candidates/*.md (excluding README.md)
+  for (const candDropIn of mdFiles.filter(
+    (f) =>
+      f.rel.startsWith("evolution/candidates/") &&
+      path.posix.basename(f.rel).toLowerCase() !== "readme.md"
+  )) {
+    const content = fs.readFileSync(candDropIn.abs, "utf8").replace(/\r\n/g, "\n");
+    if (!/^\s*(?:[-*]\s*)?\*{0,2}Target\*{0,2}:\s*\S+/im.test(content)) {
+      errors.push(`${candDropIn.rel}: missing required 'Target:' line`);
+    }
+    if (!/^\s*(?:[-*]\s*)?\*{0,2}Rule\*{0,2}:\s*\S+/im.test(content)) {
+      errors.push(`${candDropIn.rel}: missing required 'Rule:' line`);
+    }
+    const srcLine = content.match(/^\s*(?:[-*]\s*)?\*{0,2}Source Context\*{0,2}:\s*(.+)$/im);
+    if (srcLine) {
+      errors.push(...checkSourceContextPrivacy(srcLine[1].trim(), candDropIn.rel));
+    }
   }
 
   const seenLeafIds = new Map();
@@ -858,14 +1113,18 @@ function cmdLint(flags) {
             }
           }
           if (!Array.isArray(fm.tags) || fm.tags.length !== 5) {
-            errors.push(`${file.rel}: frontmatter 'tags' must have exactly 5 tags (found ${Array.isArray(fm.tags) ? fm.tags.length : 0})`);
+            errors.push(
+              `${file.rel}: frontmatter 'tags' must have exactly 5 tags (found ${Array.isArray(fm.tags) ? fm.tags.length : 0})`
+            );
           }
           if (!Array.isArray(fm.file_types)) {
             errors.push(`${file.rel}: frontmatter missing 'file_types' array (use [] if none)`);
           } else if (fm.file_types.some((ft) => typeof ft !== "string" || !ft.trim())) {
             errors.push(`${file.rel}: frontmatter 'file_types' must contain only non-empty strings`);
           } else if (fm.file_types.length > 0 && !/^##\s+Verification Commands\s*$/m.test(normalized)) {
-            errors.push(`${file.rel}: missing mandatory heading '## Verification Commands' (required when file_types is non-empty)`);
+            errors.push(
+              `${file.rel}: missing mandatory heading '## Verification Commands' (required when file_types is non-empty)`
+            );
           }
           const pathPillar = parts[1];
           if (fm.pillar && pathPillar && fm.pillar !== pathPillar) {
@@ -882,11 +1141,14 @@ function cmdLint(flags) {
         if (learnedBullets > 12) {
           errors.push(`${file.rel}: ## Learned Edge Cases has ${learnedBullets} bullets (cap <= 12)`);
         }
+
+        errors.push(...checkLeafDomainLeakage(file.rel, normalized));
+        errors.push(...checkLeafNearDuplicates(file.rel, normalized));
       }
     }
   }
 
-  const refRegex = /`((?:modes|core|catalogs|playbooks|evolution|examples)\/[a-zA-Z0-9_./-]+\.md)`/g;
+  const refRegex = /`((?:modes|core|catalogs|overlays|playbooks|evolution|examples)\/[a-zA-Z0-9_./-]+\.md)`/g;
   const urlRegex = new RegExp(URL_REGEX.source, URL_REGEX.flags);
 
   for (const file of mdFiles) {
@@ -935,40 +1197,18 @@ function loadTreeOrBuild(skillDir) {
     try {
       return JSON.parse(fs.readFileSync(treePath, "utf8"));
     } catch (_) {
-      // Fall back to live index build if tree.json is unreadable
+      // Fall back to routing-map.json or live index build
+    }
+  }
+  const routingMapPath = path.join(skillDir, "routing-map.json");
+  if (fs.existsSync(routingMapPath)) {
+    try {
+      return JSON.parse(fs.readFileSync(routingMapPath, "utf8"));
+    } catch (_) {
+      // Fall back to live index build
     }
   }
   return buildIndexData(skillDir).treeObj;
-}
-
-function scoreLeafQueryTerms(leaf, terms) {
-  let score = 0;
-  const idLower = leaf.id.toLowerCase();
-  const titleLower = leaf.title.toLowerCase();
-  const tagsLower = (leaf.tags || []).map((t) => t.toLowerCase());
-  const fileTypesLower = (leaf.file_types || []).map((ft) => ft.toLowerCase());
-  for (const t of terms) {
-    if (idLower === t || idLower.endsWith("/" + t)) score += 10;
-    else if (idLower.includes(t)) score += 4;
-    if (titleLower.includes(t)) score += 5;
-    if (tagsLower.some((tag) => tag === t || tag.includes(t))) score += 4;
-    if (fileTypesLower.some((ft) => ft === t || ft.includes(t))) score += 4;
-    if ((leaf.covers || "").toLowerCase().includes(t)) score += 2;
-  }
-  return score;
-}
-
-function matchLeafFileTypes(leaf, targetFile) {
-  let bestScore = 0;
-  const matchedPatterns = [];
-  for (const pat of leaf.file_types || []) {
-    const res = matchFilePattern(targetFile, pat);
-    if (res.matched) {
-      matchedPatterns.push(pat);
-      if (res.score > bestScore) bestScore = res.score;
-    }
-  }
-  return { matched: matchedPatterns.length > 0, score: bestScore, matchedPatterns };
 }
 
 function cmdSearch(args, flags) {
@@ -979,12 +1219,13 @@ function cmdSearch(args, flags) {
     process.exit(1);
   }
   const skillDir = resolveSkillDir(flags);
-  const tree = loadTreeOrBuild(skillDir);
+  const catalog = loadTreeOrBuild(skillDir);
+  const leaves = normalizeRoutingLeaves(catalog);
   const terms = query ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
   const pillarFilter = flags.pillar ? flags.pillar.toLowerCase().trim() : null;
 
   const matches = [];
-  for (const leaf of tree.leaves || []) {
+  for (const leaf of leaves) {
     if (pillarFilter && leaf.pillar.toLowerCase() !== pillarFilter) continue;
 
     let fileScore = 0;
@@ -1018,11 +1259,17 @@ function cmdSearch(args, flags) {
   matches.sort((a, b) => b.score - a.score || asciiCompare(a.leaf.path, b.leaf.path));
 
   if (flags.json) {
-    console.log(JSON.stringify(matches.slice(0, 25).map((m) => ({
-      ...m.leaf,
-      score: m.score,
-      matched_file_types: m.matchedPatterns
-    })), null, 2));
+    console.log(
+      JSON.stringify(
+        matches.slice(0, 25).map((m) => ({
+          ...m.leaf,
+          score: m.score,
+          matched_file_types: m.matchedPatterns
+        })),
+        null,
+        2
+      )
+    );
     return;
   }
 
@@ -1048,11 +1295,7 @@ function cmdSearch(args, flags) {
 
 function cmdRoute(args, flags) {
   const targetFile = flags.file ? flags.file.trim() : (args[0] || "").trim();
-  const queryTerms = (flags.file ? args : args.slice(1))
-    .join(" ")
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const queryString = (flags.file ? args : args.slice(1)).join(" ").trim();
 
   if (!targetFile) {
     console.error("Usage: car-audit route <file> [query...] [--pillar <name>] [--json] [--skill-dir <path>]");
@@ -1060,57 +1303,152 @@ function cmdRoute(args, flags) {
   }
 
   const skillDir = resolveSkillDir(flags);
-  const tree = loadTreeOrBuild(skillDir);
+  const catalog = loadTreeOrBuild(skillDir);
   const pillarFilter = flags.pillar ? flags.pillar.toLowerCase().trim() : null;
+  const maxLeaves = flags["max-leaves"] ? Math.max(1, Number(flags["max-leaves"]) || 25) : 25;
 
-  const matches = [];
-  for (const leaf of tree.leaves || []) {
-    if (pillarFilter && leaf.pillar.toLowerCase() !== pillarFilter) continue;
-    const fileMatch = matchLeafFileTypes(leaf, targetFile);
-    if (!fileMatch.matched) continue;
-
-    let score = fileMatch.score;
-    if (queryTerms.length > 0) {
-      score += scoreLeafQueryTerms(leaf, queryTerms);
-    }
-    matches.push({ score, leaf, matchedPatterns: fileMatch.matchedPatterns });
-  }
-
-  matches.sort((a, b) => b.score - a.score || asciiCompare(a.leaf.path, b.leaf.path));
+  const routed = routeArtifacts({
+    catalog,
+    files: [targetFile],
+    query: queryString,
+    pillar: pillarFilter,
+    maxLeaves,
+    maxOverlays: 2,
+    requireFileMatch: true
+  });
 
   if (flags.json) {
-    console.log(JSON.stringify({
-      file: targetFile,
-      fallback: tree.fallback || "playbooks/_first-principles-fallback.md",
-      matches: matches.slice(0, 25).map((m) => ({
-        ...m.leaf,
-        score: m.score,
-        matched_file_types: m.matchedPatterns
-      }))
-    }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          file: targetFile,
+          fallback: routed.fallback,
+          overlays: routed.overlays,
+          matches: routed.leaves
+        },
+        null,
+        2
+      )
+    );
     return;
   }
 
-  if (matches.length === 0) {
+  if (routed.leaves.length === 0) {
     console.log(`No playbooks matched file "${targetFile}"${pillarFilter ? ` in pillar "${pillarFilter}"` : ""}.`);
-    console.log(`Fallback: ${tree.fallback || "playbooks/_first-principles-fallback.md"}`);
+    console.log(`Fallback: ${routed.fallback}`);
+  } else {
+    console.log(`Routed "${targetFile}" to ${routed.totalMatches} playbook(s):\n`);
+    for (const leaf of routed.leaves) {
+      console.log(`- [${leaf.id}] ${leaf.title}`);
+      console.log(`  path: ${leaf.path} | matched: ${leaf.matched_file_types.join(", ")}`);
+      if (leaf.covers) console.log(`  covers: ${leaf.covers}`);
+    }
+    if (routed.totalMatches > maxLeaves) {
+      console.log(`\n... and ${routed.totalMatches - maxLeaves} more`);
+    }
+  }
+
+  if (routed.overlays.length > 0) {
+    console.log(`\nAuto-attached Risk Overlays (${routed.overlays.length}):`);
+    for (const ov of routed.overlays) {
+      console.log(`- [${ov.id}] ${ov.path} (signals: ${ov.matchedSignals.join(", ")})`);
+    }
+  }
+}
+
+function cmdDiff(flags) {
+  const skillDir = resolveSkillDir(flags);
+  const result = analyzeGitDiff({
+    cwd: flags.cwd || process.cwd(),
+    base: flags.base || null,
+    staged: Boolean(flags.staged),
+    skillDir,
+    pillar: flags.pillar || null
+  });
+
+  if (flags.json) {
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+  if (flags.prompt) {
+    process.stdout.write(result.promptBundle);
     return;
   }
 
-  console.log(`Routed "${targetFile}" to ${matches.length} playbook(s):\n`);
-  for (const { leaf, matchedPatterns } of matches.slice(0, 25)) {
-    console.log(`- [${leaf.id}] ${leaf.title}`);
-    console.log(`  path: ${leaf.path} | matched: ${matchedPatterns.join(", ")}`);
-    if (leaf.covers) console.log(`  covers: ${leaf.covers}`);
+  console.log(`CAR Audit Diff (${result.staged ? "staged" : result.base ? `base: ${result.base}` : "working tree"})`);
+  console.log(`Changed files (${result.files.length}):`);
+  if (result.files.length === 0) {
+    console.log("  (none)");
+    return;
   }
-  if (matches.length > 25) {
-    console.log(`\n... and ${matches.length - 25} more`);
+  for (const f of result.files.slice(0, 25)) {
+    console.log(`  - ${f}`);
   }
+  if (result.files.length > 25) {
+    console.log(`  ... and ${result.files.length - 25} more`);
+  }
+
+  console.log(`\nMatched leaves (${result.leaves.length}):`);
+  if (result.leaves.length === 0) {
+    console.log("  - playbooks/_first-principles-fallback.md (fallback)");
+  } else {
+    for (const l of result.leaves) {
+      console.log(`  - [${l.id}] ${l.path} (score=${l.score})`);
+    }
+  }
+
+  console.log(`\nAuto-attached Risk Overlays (${result.overlays.length}):`);
+  if (result.overlays.length === 0) {
+    console.log("  (none)");
+  } else {
+    for (const o of result.overlays) {
+      console.log(`  - [${o.id}] ${o.path} (signals: ${o.matchedSignals.join(", ")})`);
+    }
+  }
+  console.log("\nTip: run `car-audit diff --prompt` for a ready-to-audit markdown bundle or `--json` for structured output.");
+}
+
+function cmdSarif(args, flags) {
+  const inputFile = flags.input || args[0] || null;
+  let rawJson = "";
+  if (inputFile) {
+    const absInput = path.resolve(inputFile);
+    if (!fs.existsSync(absInput)) {
+      throw new Error(`Input file not found: ${absInput}`);
+    }
+    rawJson = fs.readFileSync(absInput, "utf8");
+  } else {
+    if (process.stdin.isTTY) {
+      throw new Error("Provide a CAR Audit report JSON file (`car-audit sarif <report.json>`) or pipe JSON via stdin.");
+    }
+    rawJson = fs.readFileSync(0, "utf8");
+  }
+
+  let reportObj;
+  try {
+    reportObj = JSON.parse(rawJson);
+  } catch (err) {
+    throw new Error(`Invalid JSON input for sarif: ${err.message}`);
+  }
+
+  const sarif = findingsToSarif(reportObj, PKG_VERSION);
+  const sarifJson = JSON.stringify(sarif, null, 2) + "\n";
+  if (flags.out) {
+    fs.writeFileSync(path.resolve(flags.out), sarifJson, "utf8");
+    console.log(`Wrote SARIF v2.1.0 report to ${path.resolve(flags.out)}`);
+  } else {
+    process.stdout.write(sarifJson);
+  }
+}
+
+function cmdMcp(flags) {
+  const skillDir = resolveSkillDir(flags);
+  startMcpServer(skillDir);
 }
 
 function cmdTree(flags) {
   const skillDir = resolveSkillDir(flags);
-  const tree = loadTreeOrBuild(skillDir);
+  const tree = buildIndexData(skillDir).treeObj;
   const pillarFilter = flags.pillar ? flags.pillar.toLowerCase().trim() : null;
   const pillars = pillarFilter
     ? (tree.pillars || []).filter((p) => p.id.toLowerCase() === pillarFilter)
@@ -1135,7 +1473,9 @@ function cmdTree(flags) {
       }
     }
   }
-  console.log(`\nTotal: ${tree.counts.pillars} pillars, ${tree.counts.subdomains} subdomains, ${tree.counts.routers} routers, ${tree.counts.leaves} leaves`);
+  console.log(
+    `\nTotal: ${tree.counts.pillars} pillars, ${tree.counts.subdomains} subdomains, ${tree.counts.routers} routers, ${tree.counts.leaves} leaves`
+  );
 }
 
 function cmdStatus(flags) {
@@ -1148,17 +1488,25 @@ function cmdStatus(flags) {
 
   const treeJsonPath = path.join(skillDir, "tree.json");
   const routingMapPath = path.join(skillDir, "routing-map.json");
+  const routingTechPath = path.join(skillDir, "routing-tech.json");
   const llmsPath = path.join(path.dirname(skillDir), "llms.txt");
   const treeJsonState = fs.existsSync(treeJsonPath) ? "present" : "missing";
   const routingMapState = fs.existsSync(routingMapPath) ? "present" : "missing";
+  const routingTechState = fs.existsSync(routingTechPath) ? "present" : "missing";
   const llmsState = fs.existsSync(llmsPath) ? "present" : "missing";
+  const overlays = listOverlayIds(skillDir);
 
   console.log(`CAR Audit v${PKG_VERSION} — Atlas Status`);
   console.log(`Skill dir: ${skillDir}`);
   console.log(`SKILL.md: ${skillLines} / ${LINE_CAPS["SKILL.md"]} lines`);
   console.log(`Candidate rules: ${candCount} / 30 entries`);
-  console.log(`Indexes: skill/tree.json (${treeJsonState}), skill/routing-map.json (${routingMapState}), llms.txt (${llmsState})`);
-  console.log(`Atlas: ${tree.counts.pillars} pillars | ${tree.counts.subdomains} subdomains | ${tree.counts.routers} routers | ${tree.counts.leaves} leaf playbooks`);
+  console.log(
+    `Indexes: skill/tree.json (${treeJsonState}), skill/routing-map.json (${routingMapState}), skill/routing-tech.json (${routingTechState}), llms.txt (${llmsState})`
+  );
+  console.log(`Overlays (${overlays.length}): ${overlays.map((o) => `overlays/${o}.md`).join(", ")}`);
+  console.log(
+    `Atlas: ${tree.counts.pillars} pillars | ${tree.counts.subdomains} subdomains | ${tree.counts.routers} routers | ${tree.counts.leaves} leaf playbooks`
+  );
   for (const p of tree.pillars) {
     console.log(`  - ${p.id}: ${p.leaf_count} leaves (${p.subdomains.length} subdomains)`);
   }
@@ -1178,20 +1526,34 @@ function copyDir(srcAbs, destAbs, preserveExisting) {
   }
 }
 
+function getAvailablePillars(skillDir) {
+  const playbooksDir = path.join(skillDir, "playbooks");
+  if (!fs.existsSync(playbooksDir)) return [];
+  return fs
+    .readdirSync(playbooksDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort((a, b) => {
+      const ia = PILLAR_ORDER.indexOf(a);
+      const ib = PILLAR_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return asciiCompare(a, b);
+    });
+}
+
 function parseSelectedPillars(csv, skillDir) {
   if (!csv) return null;
   const requested = csv.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (requested.length === 0) throw new Error("--pillars cannot be empty");
-  const playbooksDir = path.join(skillDir, "playbooks");
-  const available = fs.readdirSync(playbooksDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
+  const available = getAvailablePillars(skillDir);
   for (const p of requested) {
     if (!available.includes(p)) {
       throw new Error(`Unknown pillar '${p}'. Available: ${available.join(", ")}`);
     }
   }
-  return requested;
+  return Array.from(new Set(requested));
 }
 
 function filterTreeForPillars(treeObj, selectedPillars) {
@@ -1219,8 +1581,37 @@ function filterTreeForPillars(treeObj, selectedPillars) {
 
 function filterRoutingMapForPillars(routingMapObj, selectedPillars) {
   const allowed = new Set(selectedPillars);
+  const rawLeaves = routingMapObj.leaves || [];
+
+  // Compact v2 tuple format: [id, tags, file_types?]
+  if (routingMapObj.v === 2 || (rawLeaves.length > 0 && Array.isArray(rawLeaves[0]))) {
+    const leaves = rawLeaves.filter((entry) => {
+      const id = Array.isArray(entry) ? String(entry[0] || "") : String(entry.id || "");
+      return allowed.has(id.split("/")[0]);
+    });
+    const pillarSet = new Set();
+    const subdomainSet = new Set();
+    for (const entry of leaves) {
+      const id = Array.isArray(entry) ? String(entry[0] || "") : String(entry.id || "");
+      const parts = id.split("/");
+      if (parts[0]) pillarSet.add(parts[0]);
+      if (parts[0] && parts[1]) subdomainSet.add(`${parts[0]}/${parts[1]}`);
+    }
+    return {
+      ...routingMapObj,
+      counts: {
+        ...(routingMapObj.counts || {}),
+        pillars: pillarSet.size,
+        subdomains: subdomainSet.size,
+        leaves: leaves.length
+      },
+      leaves
+    };
+  }
+
+  // Legacy v1 object format
   const pillars = (routingMapObj.pillars || []).filter((p) => allowed.has(p.id));
-  const leaves = (routingMapObj.leaves || []).filter((l) => allowed.has(l.pillar));
+  const leaves = rawLeaves.filter((l) => allowed.has(l.pillar));
   const subdomains = pillars.reduce((sum, p) => sum + (p.subdomains ? p.subdomains.length : 0), 0);
   return {
     ...routingMapObj,
@@ -1264,9 +1655,22 @@ function installSkillFiles(skillDir, destDir, selectedPillars, isUpdate) {
     }
   }
 
-  for (const dirName of ["core", "modes", "catalogs", "examples"]) {
+  const routingTechSrc = path.join(skillDir, "routing-tech.json");
+  const routingTechDest = path.join(destDir, "routing-tech.json");
+  const includesTech = !selectedPillars || selectedPillars.includes("technology");
+  if (includesTech && fs.existsSync(routingTechSrc)) {
+    fs.copyFileSync(routingTechSrc, routingTechDest);
+  } else if (!includesTech && fs.existsSync(routingTechDest)) {
+    fs.rmSync(routingTechDest, { force: true });
+  }
+
+  for (const dirName of ["core", "modes", "catalogs", "examples", "overlays"]) {
     const src = path.join(skillDir, dirName);
-    if (fs.existsSync(src)) copyDir(src, path.join(destDir, dirName), false);
+    const dest = path.join(destDir, dirName);
+    if (dirName === "overlays" && isUpdate && fs.existsSync(dest)) {
+      fs.rmSync(dest, { recursive: true, force: true });
+    }
+    if (fs.existsSync(src)) copyDir(src, dest, false);
   }
 
   const evoSrc = path.join(skillDir, "evolution");
@@ -1299,44 +1703,162 @@ function installSkillFiles(skillDir, destDir, selectedPillars, isUpdate) {
   }
 }
 
-function cmdInitOrUpdate(isUpdate, flags) {
-  const target = (flags.target || "").toLowerCase();
-  if (!TARGET_PATHS[target]) {
-    console.error(`Invalid or missing --target. Choose one of: ${Object.keys(TARGET_PATHS).join(", ")}`);
-    process.exit(1);
+function detectTargets(workspaceDir) {
+  const detected = [];
+  for (const target of DETECT_TARGET_ORDER) {
+    const rootFolder = TARGET_PATHS[target][0];
+    const abs = path.join(workspaceDir, rootFolder);
+    try {
+      if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) {
+        detected.push(target);
+      }
+    } catch (_) {
+      // Ignore unreadable entries
+    }
   }
+  return detected;
+}
+
+function resolveInstalledPillars(destDir, availablePillars) {
+  const pbDest = path.join(destDir, "playbooks");
+  if (!fs.existsSync(pbDest)) return null;
+  const availableSet = new Set(availablePillars);
+  const installed = fs
+    .readdirSync(pbDest, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && availableSet.has(d.name))
+    .map((d) => d.name)
+    .sort((a, b) => {
+      const ia = PILLAR_ORDER.indexOf(a);
+      const ib = PILLAR_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return asciiCompare(a, b);
+    });
+  if (installed.length === 0) {
+    return availableSet.has("technology") ? ["technology"] : availablePillars;
+  }
+  if (installed.length === availablePillars.length) {
+    return null;
+  }
+  return installed;
+}
+
+function cmdInitOrUpdate(isUpdate, flags) {
+  if (flags.all && flags.pillars) {
+    throw new Error("Cannot combine --all and --pillars. Choose one or omit both for defaults.");
+  }
+
   const skillDir = resolveSkillDir(flags);
   const workspaceDir = flags.dir ? path.resolve(flags.dir) : process.cwd();
-  const destDir = path.join(workspaceDir, ...TARGET_PATHS[target]);
-  const selectedPillars = parseSelectedPillars(flags.pillars, skillDir);
+  const availablePillars = getAvailablePillars(skillDir);
 
-  if (!isUpdate && fs.existsSync(destDir) && !flags.force) {
-    console.error(`Target already exists at ${destDir}. Pass --force to overwrite or use 'update'.`);
-    process.exit(1);
-  }
-  if (isUpdate && !fs.existsSync(destDir)) {
-    console.error(`No existing installation found at ${destDir}. Run 'init' first.`);
-    process.exit(1);
+  let targets = [];
+  if (flags.target) {
+    const raw = String(flags.target).trim().toLowerCase();
+    if (raw === "all") {
+      targets = DETECT_TARGET_ORDER.slice();
+    } else {
+      const parts = raw.split(",").map((t) => t.trim()).filter(Boolean);
+      if (parts.length === 0) {
+        console.error(
+          `Invalid --target. Choose one or more of: ${DETECT_TARGET_ORDER.join(", ")}, all`
+        );
+        process.exit(1);
+      }
+      for (const t of parts) {
+        if (!TARGET_PATHS[t]) {
+          console.error(
+            `Invalid --target '${t}'. Choose one of: ${DETECT_TARGET_ORDER.join(", ")}, all`
+          );
+          process.exit(1);
+        }
+      }
+      targets = Array.from(new Set(parts));
+    }
+  } else {
+    const detected = detectTargets(workspaceDir);
+    if (detected.length === 0) {
+      console.error(
+        `No AI tool directories (.claude, .cursor, .gemini, .codex, .agent) detected in ${workspaceDir}.\nPass --target <${DETECT_TARGET_ORDER.join("|")}|all>.`
+      );
+      process.exit(1);
+    }
+    if (isUpdate) {
+      targets = detected.filter((t) =>
+        fs.existsSync(path.join(workspaceDir, ...TARGET_PATHS[t]))
+      );
+      if (targets.length === 0) {
+        console.error(
+          `No existing car-audit installation found in detected tool directories (${detected.join(", ")}). Run 'init' first.`
+        );
+        process.exit(1);
+      }
+    } else {
+      targets = detected;
+    }
   }
 
-  installSkillFiles(skillDir, destDir, selectedPillars, isUpdate);
-  const modeLabel = isUpdate ? "Updated" : "Installed";
-  const scopeLabel = selectedPillars ? `pillars [${selectedPillars.join(", ")}]` : "all 7 pillars";
-  console.log(`${modeLabel} car-audit (${scopeLabel}) for '${target}' at ${destDir}${isUpdate ? " (preserved evolution/)" : ""}`);
+  const explicitPillars = flags.pillars
+    ? parseSelectedPillars(flags.pillars, skillDir)
+    : flags.all
+      ? null
+      : null;
+
+  // Pre-flight check before writing to any target
+  for (const target of targets) {
+    const destDir = path.join(workspaceDir, ...TARGET_PATHS[target]);
+    if (!isUpdate && fs.existsSync(destDir) && !flags.force) {
+      console.error(`Target already exists at ${destDir}. Pass --force to overwrite or use 'update'.`);
+      process.exit(1);
+    }
+    if (isUpdate && !fs.existsSync(destDir)) {
+      console.error(`No existing installation found at ${destDir}. Run 'init' first.`);
+      process.exit(1);
+    }
+  }
+
+  for (const target of targets) {
+    const destDir = path.join(workspaceDir, ...TARGET_PATHS[target]);
+    let selectedPillars;
+    if (flags.pillars) {
+      selectedPillars = explicitPillars;
+    } else if (flags.all) {
+      selectedPillars = null;
+    } else if (!isUpdate) {
+      selectedPillars = availablePillars.includes("technology")
+        ? ["technology"]
+        : availablePillars;
+    } else {
+      selectedPillars = resolveInstalledPillars(destDir, availablePillars);
+    }
+
+    installSkillFiles(skillDir, destDir, selectedPillars, isUpdate);
+    const modeLabel = isUpdate ? "Updated" : "Installed";
+    const scopeLabel = selectedPillars
+      ? `pillars [${selectedPillars.join(", ")}]`
+      : `all ${availablePillars.length} pillars`;
+    console.log(
+      `${modeLabel} car-audit (${scopeLabel}) for '${target}' at ${destDir}${isUpdate ? " (preserved evolution/)" : ""}`
+    );
+  }
 }
 
 function printHelp() {
   console.log(`car-audit v${PKG_VERSION} — Universal Life & Systems Atlas CLI
 
 Usage:
-  car-audit init --target <antigravity|gemini|claude|codex|cursor> [--dir <workspace>] [--pillars <csv>] [--force]
-  car-audit update --target <antigravity|gemini|claude|codex|cursor> [--dir <workspace>] [--pillars <csv>]
-  car-audit index [--skill-dir <path>] [--check]
-  car-audit lint [--skill-dir <path>]
-  car-audit validate [--skill-dir <path>]
+  car-audit init [--target <claude|cursor|gemini|codex|antigravity|all>] [--dir <workspace>] [--pillars <csv> | --all] [--force]
+  car-audit update [--target <claude|cursor|gemini|codex|antigravity|all>] [--dir <workspace>] [--pillars <csv> | --all]
+  car-audit diff [--base <ref>] [--staged] [--prompt] [--json] [--pillar <name>] [--cwd <dir>] [--skill-dir <path>]
+  car-audit sarif [<report.json>] [--input <report.json>] [--out <file.sarif>]
+  car-audit mcp [--skill-dir <path>]
   car-audit route <file> [query...] [--pillar <name>] [--json] [--skill-dir <path>]
   car-audit search <query> [--file <path>] [--pillar <name>] [--json] [--skill-dir <path>]
   car-audit tree [--pillar <name>] [--skill-dir <path>]
+  car-audit index [--skill-dir <path>] [--check]
+  car-audit lint [--skill-dir <path>]
+  car-audit validate [--skill-dir <path>]
   car-audit status [--skill-dir <path>]`);
 }
 
@@ -1357,6 +1879,15 @@ function main() {
         break;
       case "update":
         cmdInitOrUpdate(true, flags);
+        break;
+      case "diff":
+        cmdDiff(flags);
+        break;
+      case "sarif":
+        cmdSarif(args, flags);
+        break;
+      case "mcp":
+        cmdMcp(flags);
         break;
       case "index":
         cmdIndex(flags);
@@ -1396,10 +1927,18 @@ module.exports = {
   PKG_VERSION,
   URL_REGEX,
   SECRET_PATTERNS,
+  TARGET_PATHS,
+  OVERLAY_SPECS,
   toPosix,
   parseArgs,
   parseFrontmatter,
   matchFilePattern,
+  matchLeafFileTypes,
+  scoreLeafQueryTerms,
+  normalizeRoutingLeaves,
+  detectOverlays,
+  routeArtifacts,
+  detectTargets,
   countCandidateEntries,
   isAllowlistedUrl,
   buildIndexData,

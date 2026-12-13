@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { detectOverlays, titleCase } = require("../cli/lib/router.js");
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,6 +14,11 @@ const FIXTURES_DIR = path.join(__dirname, "fixtures");
 const ROUTING_MAP_PATH = path.join(REPO_ROOT, "skill", "routing-map.json");
 const TREE_PATH = path.join(REPO_ROOT, "skill", "tree.json");
 const FALLBACK_LEAF = "playbooks/_first-principles-fallback.md";
+
+const EXPECTED_OVERLAYS = {
+  "03-flawed-payment-api.md": ["overlays/security.md", "overlays/data-integrity.md"],
+  "04-flawed-agent-skill.md": ["overlays/security.md"],
+};
 
 const STOP_WORDS = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "have",
@@ -277,19 +286,81 @@ function scoreLeaf(leaf, signals, patternFreq) {
   return Number(score.toFixed(2));
 }
 
-function loadRoutingLeaves() {
-  const sourcePath = fs.existsSync(ROUTING_MAP_PATH) ? ROUTING_MAP_PATH : TREE_PATH;
-  if (!fs.existsSync(sourcePath)) {
-    console.error("ERROR: Neither skill/routing-map.json nor skill/tree.json exists.");
-    process.exit(1);
+export function loadCatalog(catalogInput = null, treeInput = undefined) {
+  let sourcePath = ROUTING_MAP_PATH;
+  let parsed = catalogInput;
+
+  if (!parsed) {
+    sourcePath = fs.existsSync(ROUTING_MAP_PATH) ? ROUTING_MAP_PATH : TREE_PATH;
+    if (!fs.existsSync(sourcePath)) {
+      console.error("ERROR: Neither skill/routing-map.json nor skill/tree.json exists.");
+      process.exit(1);
+    }
+    parsed = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
   }
-  const parsed = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
-  const leaves = Array.isArray(parsed) ? parsed : parsed.leaves;
-  if (!Array.isArray(leaves) || leaves.length === 0) {
-    console.error(`ERROR: ${path.relative(REPO_ROOT, sourcePath)} contains no leaves.`);
-    process.exit(1);
+
+  let treeObj = treeInput;
+  if (treeObj === undefined && fs.existsSync(TREE_PATH)) {
+    try {
+      treeObj = JSON.parse(fs.readFileSync(TREE_PATH, "utf8"));
+    } catch {
+      treeObj = null;
+    }
   }
-  return { sourcePath, leaves };
+
+  const treeById = new Map();
+  if (treeObj && Array.isArray(treeObj.leaves)) {
+    for (const tl of treeObj.leaves) {
+      if (tl && tl.id) treeById.set(tl.id, tl);
+    }
+  }
+
+  const rawLeaves = Array.isArray(parsed) ? parsed : parsed.leaves;
+  if (!Array.isArray(rawLeaves) || rawLeaves.length === 0) {
+    if (!catalogInput) {
+      console.error(`ERROR: ${path.relative(REPO_ROOT, sourcePath)} contains no leaves.`);
+      process.exit(1);
+    }
+    throw new Error("Catalog contains no leaves.");
+  }
+
+  const leaves = rawLeaves.map((entry) => {
+    if (Array.isArray(entry)) {
+      const id = String(entry[0] || "").trim();
+      const parts = id.split("/").filter(Boolean);
+      const slug = parts[parts.length - 1] || id;
+      const treeMeta = treeById.get(id);
+      return {
+        id,
+        path: `playbooks/${id}.md`,
+        pillar: parts[0] || "",
+        subdomain: parts[1] || "",
+        title: (treeMeta && treeMeta.title) || titleCase(slug),
+        covers: (treeMeta && treeMeta.covers) || "",
+        tags: Array.isArray(entry[1]) ? entry[1].map((t) => String(t).trim()).filter(Boolean) : [],
+        file_types: Array.isArray(entry[2]) ? entry[2].map((f) => String(f).trim()).filter(Boolean) : [],
+      };
+    }
+
+    const rawPath = entry.path ? String(entry.path).trim() : "";
+    const id = String(entry.id || rawPath.replace(/^playbooks\//, "").replace(/\.md$/, "")).trim();
+    const parts = id.split("/").filter(Boolean);
+    const slug = parts[parts.length - 1] || id;
+    const treeMeta = treeById.get(id);
+    return {
+      ...entry,
+      id,
+      path: rawPath || `playbooks/${id}.md`,
+      pillar: entry.pillar || parts[0] || "",
+      subdomain: entry.subdomain || parts[1] || "",
+      title: entry.title || (treeMeta && treeMeta.title) || titleCase(slug),
+      covers: entry.covers || (treeMeta && treeMeta.covers) || "",
+      tags: Array.isArray(entry.tags) ? entry.tags : [],
+      file_types: Array.isArray(entry.file_types) ? entry.file_types : [],
+    };
+  });
+
+  return { sourcePath, version: parsed.v || 1, leaves };
 }
 
 function parseTopKArg() {
@@ -308,7 +379,7 @@ function parseTopKArg() {
 function main() {
   const topK = parseTopKArg();
   const fallbackThreshold = 14;
-  const { sourcePath, leaves } = loadRoutingLeaves();
+  const { sourcePath, version, leaves } = loadCatalog();
   const patternFreq = buildPatternFrequencies(leaves);
 
   const files = fs
@@ -317,7 +388,7 @@ function main() {
     .sort();
 
   console.log(
-    `Loaded ${leaves.length} leaves from ${path.relative(REPO_ROOT, sourcePath)} (top-K=${topK}, fallbackThreshold=${fallbackThreshold})\n`
+    `Loaded ${leaves.length} leaves from ${path.relative(REPO_ROOT, sourcePath)} (format v${version}, top-K=${topK}, fallbackThreshold=${fallbackThreshold})\n`
   );
 
   let passed = 0;
@@ -341,22 +412,54 @@ function main() {
       }))
       .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
 
+    const attachedOverlays = detectOverlays(
+      data.expected_file ? [data.expected_file] : [],
+      body,
+      2
+    );
+    const attachedPaths = attachedOverlays.map((o) => o.path);
+
+    const overlayErrors = [];
+    if (attachedOverlays.length > 2) {
+      overlayErrors.push(`attached ${attachedOverlays.length} overlays (cap <= 2)`);
+    }
+    for (const oPath of attachedPaths) {
+      if (!fs.existsSync(path.join(REPO_ROOT, "skill", oPath))) {
+        overlayErrors.push(`overlay missing on disk: skill/${oPath}`);
+      }
+    }
+    if (EXPECTED_OVERLAYS[file]) {
+      for (const reqOverlay of EXPECTED_OVERLAYS[file]) {
+        if (!attachedPaths.includes(reqOverlay)) {
+          overlayErrors.push(
+            `expected overlay ${reqOverlay} (got [${attachedPaths.join(", ")}])`
+          );
+        }
+      }
+    }
+
+    const overlayNote = attachedPaths.length ? ` | overlays=[${attachedPaths.join(", ")}]` : "";
     const expectedList = Array.isArray(data.expected_leaves)
       ? data.expected_leaves.map(normalizeLeafKey)
       : [normalizeLeafKey(data.expected_leaf)];
 
     if (expectedList.length === 1 && expectedList[0] === FALLBACK_LEAF) {
       const top = ranked[0];
-      if (top.score < fallbackThreshold) {
+      if (top.score < fallbackThreshold && overlayErrors.length === 0) {
         passed++;
         console.log(
-          `[PASS] ${file} -> fallback triggered (topScore=${top.score} < ${fallbackThreshold}, nearest=${top.path})`
+          `[PASS] ${file} -> fallback triggered (topScore=${top.score} < ${fallbackThreshold}, nearest=${top.path})${overlayNote}`
         );
       } else {
         failed++;
-        console.error(
-          `[FAIL] ${file} -> expected fallback (< ${fallbackThreshold}), but top leaf ${top.path} scored ${top.score}`
-        );
+        if (top.score >= fallbackThreshold) {
+          console.error(
+            `[FAIL] ${file} -> expected fallback (< ${fallbackThreshold}), but top leaf ${top.path} scored ${top.score}`
+          );
+        }
+        if (overlayErrors.length > 0) {
+          console.error(`[FAIL] ${file} -> overlay check failed: ${overlayErrors.join("; ")}`);
+        }
       }
       continue;
     }
@@ -375,20 +478,25 @@ function main() {
       }
     }
 
-    if (missing.length === 0) {
+    if (missing.length === 0 && overlayErrors.length === 0) {
       passed++;
-      console.log(`[PASS] ${file} -> recall@${effectiveK}=100% [${hitDetails.join(", ")}]`);
+      console.log(`[PASS] ${file} -> recall@${effectiveK}=100% [${hitDetails.join(", ")}]${overlayNote}`);
     } else {
       failed++;
-      const topPreview = ranked
-        .slice(0, 3)
-        .map((r, i) => `#${i + 1} ${r.path.replace(/^playbooks\//, "")}(${r.score})`)
-        .join(", ");
-      console.error(
-        `[FAIL] ${file} -> missed top-${effectiveK}: ${missing
-          .map((m) => `${m.targetPath}@#${m.rank}(${m.score})`)
-          .join(", ")} | top3: [${topPreview}]`
-      );
+      if (missing.length > 0) {
+        const topPreview = ranked
+          .slice(0, 3)
+          .map((r, i) => `#${i + 1} ${r.path.replace(/^playbooks\//, "")}(${r.score})`)
+          .join(", ");
+        console.error(
+          `[FAIL] ${file} -> missed top-${effectiveK}: ${missing
+            .map((m) => `${m.targetPath}@#${m.rank}(${m.score})`)
+            .join(", ")} | top3: [${topPreview}]`
+        );
+      }
+      if (overlayErrors.length > 0) {
+        console.error(`[FAIL] ${file} -> overlay check failed: ${overlayErrors.join("; ")}`);
+      }
     }
   }
 
@@ -396,4 +504,11 @@ function main() {
   process.exit(failed > 0 ? 1 : 0);
 }
 
-main();
+const isEntrypoint =
+  process.argv[1] &&
+  fs.existsSync(process.argv[1]) &&
+  fs.realpathSync(process.argv[1]) === fs.realpathSync(__filename);
+
+if (isEntrypoint) {
+  main();
+}
