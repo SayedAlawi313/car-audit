@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[R8 `mapping.txt` Production Stack Trace Blindness]**: Shipping R8-minified `.aab` releases without archiving `mapping.txt` and `native-debug-symbols.zip` per `versionCode` leaves production crash traces permanently obfuscated -> Archive `mapping.txt` in CI and enable `firebaseCrashlytics { mappingFileUploadEnabled = true }`.

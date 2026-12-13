@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose `Crossfade` / `AnimatedContent` State Bleed]**: Animating between states with identical UI structures in `Crossfade`/`AnimatedContent` reuses stale `remember` state across transitions -> Provide an explicit `contentKey` on `AnimatedContent` or wrap content in `key(targetState) { ... }`.
