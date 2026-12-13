@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Custom `Parcelable` Creator Strip Crash]**: Manual `Parcelable` implementations without `@Parcelize` or ProGuard keep rules have their static `CREATOR` field stripped by R8, throwing `BadParcelableException` in release builds -> Migrate to `@Parcelize` or keep `Parcelable$Creator CREATOR` in `proguard-rules.pro`.

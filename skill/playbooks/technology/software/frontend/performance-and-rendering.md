@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[Compose D-Pad / Keyboard Focus Trapping]**: Relying on default 2D spatial focus routing in nested Compose TV/tablet/foldable layouts causes D-Pad/Tab navigation to jump off-screen or trap focus -> Explicitly define directional boundaries and escape routes with `Modifier.focusProperties { ... }` or `Modifier.focusGroup()`.

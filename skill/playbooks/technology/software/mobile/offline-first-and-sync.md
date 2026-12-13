@@ -59,3 +59,4 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[MediaStore Legacy Path Ghosting]**: Writing media files to public `Pictures`/`Downloads` directories without notifying the media scanner leaves them invisible in Gallery apps until reboot -> Call `MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null, null)` after closing the `OutputStream`.
