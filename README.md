@@ -40,18 +40,20 @@ npx github:Toroko0/car-audit init
 
 ### 2. Zero-Copy MCP Server (3-Line Config)
 
-Connect CAR Audit directly over stdio MCP with zero workspace files (`~300` tokens per call):
+Connect CAR Audit directly over stdio MCP (`~300` tokens per call), then **reload/restart your IDE or MCP client**:
 
 ```json
 {
   "mcpServers": {
     "car-audit": {
-      "command": "npx",
-      "args": ["-y", "github:Toroko0/car-audit", "mcp"]
+      "command": "node",
+      "args": ["/path/to/car-audit/cli/bin/car-audit.js", "mcp"]
     }
   }
 }
 ```
+
+*(Once published to npm, you can also use `"command": "npx", "args": ["-y", "car-audit", "mcp"]` without a local clone.)*
 
 Exposes 5 tools: `car_audit_route`, `car_audit_playbook`, `car_audit_pipeline`, `car_audit_diff`, and `car_audit_status`.
 
