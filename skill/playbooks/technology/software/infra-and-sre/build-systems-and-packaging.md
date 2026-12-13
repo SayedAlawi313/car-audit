@@ -57,3 +57,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **R8 nested DTO silent nullification (Gson/Moshi)**: Applying `@Keep` only to a top-level DTO lets R8 obfuscate nested/inner classes in release builds, silently nullifying fields; use `kotlinx.serialization`/Moshi CodeGen or annotate all nested DTOs with `@Keep`.
+* **[AGP `nonTransitiveRClass=true` Breaking `getIdentifier()`]**: Referencing transitive library `R` fields without their package prefix fails compilation in AGP 8+, and `Resources.getIdentifier()` returns `0` when R8 strips unreferenced fields -> Use explicit library `R` package prefixes and avoid dynamic `getIdentifier()` lookups.
