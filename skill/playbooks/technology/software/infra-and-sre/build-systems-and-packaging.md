@@ -57,3 +57,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **R8 nested DTO silent nullification (Gson/Moshi)**: Applying `@Keep` only to a top-level DTO lets R8 obfuscate nested/inner classes in release builds, silently nullifying fields; use `kotlinx.serialization`/Moshi CodeGen or annotate all nested DTOs with `@Keep`.
+- **Compressed ML/binary assets breaking `AssetFileDescriptor`**: Storing `.tflite`, `.onnx`, or `.bin` files in `assets/` without `androidResources { noCompress += "tflite" }` compresses them in the APK and throws `FileNotFoundException` on memory-mapping; add the extension to `noCompress`.
