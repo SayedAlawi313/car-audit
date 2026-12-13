@@ -3,7 +3,7 @@ id: business-and-finance/growth-and-sales/user-onboarding-and-activation
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [onboarding, activation, ttfv, funnel, product-led-growth]
-file_types: ["*.tsx", "*.jsx", "*.html", "*.json", "*.md", "*onboarding*", "*signup*"]
+file_types: ["*.tsx", "*.jsx", "*.html", "*.json", "*onboarding*", "*signup*"]
 ---
 # Domain Playbook: User Onboarding & Activation
 
@@ -57,10 +57,10 @@ file_types: ["*.tsx", "*.jsx", "*.html", "*.json", "*.md", "*onboarding*", "*sig
 ## Verification Commands
 ```bash
 # Scan onboarding UI and config for hardcoded timezones, blocking credit-card gates, or TODOs
-rg -n "America/New_York|credit_card|requirePayment|TBD|TODO" --glob "*.{tsx,jsx,html,json,md}" .
+rg -n "America/New_York|credit_card|requirePayment|TBD|TODO" --glob "*.{tsx,jsx,html,json,md}" . 2>/dev/null || true
 
 # Verify onboarding telemetry event schema consistency across frontend components
-rg -n "track\(|analytics\.track|onboarding_step" --glob "*.{tsx,jsx,ts,js}" .
+rg -n "track\(|analytics\.track|onboarding_step" --glob "*.{tsx,jsx,ts,js}" . 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

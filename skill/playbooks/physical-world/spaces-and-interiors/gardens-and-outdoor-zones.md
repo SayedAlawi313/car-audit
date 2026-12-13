@@ -3,7 +3,7 @@ id: physical-world/spaces-and-interiors/gardens-and-outdoor-zones
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [gardens, outdoor-living, drainage, irrigation, hardscape]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*garden*", "*irrigation*", "*layout*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*garden*", "*irrigation*"]
 ---
 
 # Domain Playbook: Gardens & Outdoor Zones
@@ -37,7 +37,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*garden*", "*irrigation*", "*layout*"]
 ## Verification Commands
 ```bash
 # Check garden/irrigation layout files for unresolved placeholders or missing slope/flow specs
-rg -n "(TBD|TODO|PLACEHOLDER|0% slope)" *garden* *irrigation* *layout* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|0% slope)" *garden* *irrigation* *layout* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

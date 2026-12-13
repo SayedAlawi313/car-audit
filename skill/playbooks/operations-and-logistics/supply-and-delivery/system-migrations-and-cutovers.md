@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/system-migrations-and-cutovers
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [migrations, cutover, rollback, data-integrity, downtime]
-file_types: ["*.csv", "*.sql", "*.json", "*.yaml", "*.md", "*cutover*", "*runbook*", "*migration*"]
+file_types: ["*.json", "*.yaml", "*cutover*", "*runbook*", "*migration*"]
 ---
 # Domain Playbook: System Migrations and Cutovers
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.sql", "*.json", "*.yaml", "*.md", "*cutover*", "*runboo
 ## Verification Commands
 ```bash
 # Flag TBD steps or missing rollback/PONR markers in cutover runbooks
-rg -n "TBD|TODO|PONR|rollback" *cutover* *runbook* *migration* *.md *.csv
+rg -n "TBD|TODO|PONR|rollback" *cutover* *runbook* *migration* *.md *.csv 2>/dev/null || true
 
 # Validate cutover runbook CSV for missing owners, missing rollback steps, or total duration > 80% of window
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["step_id"] for x in r if not x.get("owner") or (x.get("before_ponr")=="true" and not x.get("rollback_cmd"))]; print("Unsafe cutover steps:", bad)' cutover_runbook.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["step_id"] for x in r if not x.get("owner") or (x.get("before_ponr")=="true" and not x.get("rollback_cmd"))]; print("Unsafe cutover steps:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

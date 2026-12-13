@@ -3,7 +3,7 @@ id: physical-world/spaces-and-interiors/small-apartments-and-micro-living
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [micro-living, studio-apartment, murphy-bed, space-saving, airflow]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*studio*", "*layout*", "*floorplan*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*studio*", "*floorplan*"]
 ---
 
 # Domain Playbook: Small Apartments & Micro-Living
@@ -36,7 +36,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*studio*", "*layout*", "*floorplan*"]
 ## Verification Commands
 ```bash
 # Check studio/micro-living floorplan files for unresolved placeholders or missing deployed clearances
-rg -n "(TBD|TODO|PLACEHOLDER)" *studio* *layout* *floorplan* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER)" *studio* *layout* *floorplan* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

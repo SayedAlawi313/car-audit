@@ -4,6 +4,7 @@ pillar: physical-world
 subdomain: home-and-maintenance
 tags: [winterization, weatherproofing, freeze-protection, insulation, storm-prep]
 file_types: ["*.md", "*.csv", "*winter*", "*checklist*"]
+risk_domain: structural
 ---
 
 # Domain Playbook: Seasonal Winterization & Weatherproofing
@@ -11,6 +12,7 @@ file_types: ["*.md", "*.csv", "*winter*", "*checklist*"]
 *Covers: Pipe freeze prevention, exterior hose-bib and sprinkler blowouts, air sealing and attic insulation, ice-dam prevention, gutter/drain clearing, and heating backup readiness.*
 
 ## Map
+- **Scope Boundary**: Preventive-checklist audit only—never replaces a licensed HVAC/plumbing contractor or certified chimney/combustion inspector for fuel-burning appliances and freeze-line repairs.
 - **Plumbing Freeze Envelope**: Exterior hose bibs, irrigation backflow/lines, unheated crawlspaces/garages, under-sink pipes on exterior walls, and main shutoff access.
 - **Thermal & Air-Barrier Shell**: Attic hatch weatherstripping, recessed can-light air sealing, rim-joist spray foam/caulk, door sweeps, and window glazing/storm inserts.
 - **Roof, Gutter & Ice-Dam Zone**: Gutter/downspout leaf clearing, attic bypass air sealing (`stack effect`), soffit-to-ridge ventilation baffles, and roof valley flashing.
@@ -38,7 +40,7 @@ file_types: ["*.md", "*.csv", "*winter*", "*checklist*"]
 ## Verification Commands
 ```bash
 # Check winterization checklists for unresolved items or missing PSI/temperature thresholds
-rg -n "(TBD|TODO|PLACEHOLDER|\[ \]|rock salt|unvented)" *winter* *checklist* 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \]|rock salt|unvented)" *winter* *checklist* 2>/dev/null || true
 ```
 
 ## Typical Failures

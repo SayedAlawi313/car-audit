@@ -1,6 +1,7 @@
 ---
 expected_pillar: technology
 expected_leaf: technology/ai-and-prompts/agent-skills-and-routers.md
+expected_file: skill/SKILL.md
 expected_blocker: true
 expected_categories: [context-budget, routing-ambiguity, prompt-injection, destructive-action-gates, verification]
 ---

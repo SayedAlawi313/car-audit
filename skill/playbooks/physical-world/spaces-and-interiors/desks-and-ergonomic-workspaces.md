@@ -3,7 +3,7 @@ id: physical-world/spaces-and-interiors/desks-and-ergonomic-workspaces
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [ergonomics, desk-setup, monitor-height, cable-management, lighting]
-file_types: ["*.svg", "*.dwg", "*.dxf", "*desk*", "*ergonomic*", "*layout*"]
+file_types: ["*.svg", "*.dwg", "*.dxf", "*desk*", "*ergonomic*"]
 ---
 
 # Domain Playbook: Desks & Ergonomic Workspaces
@@ -38,7 +38,7 @@ file_types: ["*.svg", "*.dwg", "*.dxf", "*desk*", "*ergonomic*", "*layout*"]
 ## Verification Commands
 ```bash
 # Check desk/ergonomic layout files for unresolved placeholders or 15A heater hazards
-rg -n "(TBD|TODO|PLACEHOLDER|space heater)" *desk* *ergonomic* *layout* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|space heater)" *desk* *ergonomic* *layout* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

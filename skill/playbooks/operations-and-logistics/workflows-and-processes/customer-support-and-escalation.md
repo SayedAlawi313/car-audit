@@ -3,7 +3,7 @@ id: operations-and-logistics/workflows-and-processes/customer-support-and-escala
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [support, triage, escalation, sla, ticketing]
-file_types: ["*.md", "*.yaml", "*.yml", "*.json", "*support*", "*escalation*", "*sla*", "*triage*"]
+file_types: ["*.yaml", "*.yml", "*.json", "*support*", "*escalation*", "*sla*", "*triage*"]
 ---
 # Domain Playbook: Customer Support and Escalation
 

@@ -3,7 +3,8 @@ id: physical-world/spaces-and-interiors/kitchens-and-prep-triangles
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [kitchen-layout, work-triangle, ventilation, appliance-circuits, food-prep]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*kitchen*", "*layout*", "*floorplan*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*kitchen*", "*floorplan*"]
+risk_domain: structural
 ---
 
 # Domain Playbook: Kitchens & Prep Triangles
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*kitchen*", "*layout*", "*floorplan*"]
 *Covers: Sink-stove-fridge work triangle, landing zones, prep-to-plate-to-dish flow, range hood CFM/makeup air, GFCI/20A circuits, and multi-cook collision zones.*
 
 ## Map
+- **Scope Boundary**: Ergonomic and work-zone audit only—never replaces a licensed plumber, electrician, or HVAC contractor for gas lines, GFCI/AFCI circuits, or makeup-air venting.
 - **Core Work Triangle**: Refrigerator <-> Sink (primary prep) <-> Range/Cooktop, with unobstructed path segments (`120–270 cm` each; sum `4.0–7.9 m`).
 - **Mandatory Landing Zones**: Counter space flanking refrigerator (`>= 38 cm`), sink (`>= 60 cm` one side, `>= 45 cm` other), and range (`>= 38 cm` one side, `>= 30 cm` other; ideally `90 cm` continuous prep between sink and stove).
 - **Dish & Trash Loop**: Sink -> trash/compost pull-out -> dishwasher -> dish cabinet within `1–2` steps without blocking the open dishwasher door (`65 cm` drop).
@@ -37,7 +39,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*kitchen*", "*layout*", "*floorplan*"]
 ## Verification Commands
 ```bash
 # Check kitchen layout/plan files for unresolved placeholders or missing GFCI/CFM specs
-rg -n "(TBD|TODO|PLACEHOLDER|recirculating)" *kitchen* *layout* *floorplan* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|recirculating)" *kitchen* *layout* *floorplan* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

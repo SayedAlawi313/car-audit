@@ -8,7 +8,7 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 ## CAR Audit Report — <Target Artifact>
 
 - **Verdict:** `BLOCK` | `REVISE` | `PASS WITH NOTES` | `PASS`
-- **Scope & Playbooks:** <target inventory by file/artifact type + every matching leaf playbook loaded (1 per distinct type) or fallback; target version/lines>
+- **Scope & Playbooks:** <target inventory by file/artifact type + loaded playbooks (1 primary + up to 2 cross-cutting overlays, max 3 per batch) or fallback; target version/lines>
 - **Top Risk:** <1-sentence summary of highest-impact failure path>
 
 ### C — Critical Blockers
@@ -42,6 +42,7 @@ Standard output contract for `modes/audit-pipeline.md`. Every audit report MUST 
 
 ### Finding ID & Evidence Rules
 - Number findings sequentially (`C1`, `C2`...; `A1`, `A2`...; `R1`, `R2`...; `S1`, `S2`...). If a category has zero findings, write `None found.` (never omit the heading for `C`, `A`, or `R`).
+- **Defect vs. Preference Filter:** Exclude pure style, naming, formatting, or tooling preferences unless they violate an explicit target invariant, contract, or safety/correctness requirement.
 - Cover both **macro-level** risks (architecture, UX, security, conservation math) and **micro-level** defects (`## Line-Level & Implementation Checks`). Every `C` and `A` item MUST cite a concrete artifact location (`file:line`, heading, formula, cell, or clause) and trace an explicit mechanism—never generic advice.
 - Never inflate `R` polish items into `C` blockers.
 
@@ -79,7 +80,7 @@ Wait for the user's explicit selection, then hand off to `modes/apply-mode.md` (
 
 Verify all 6 gates before sending the report:
 1. **No target edits:** Zero target/workspace source files were modified during this audit.
-2. **Inventory & playbooks cited:** Scope header lists the target file/artifact-type inventory and every matching leaf playbook (1 per distinct type) or fallback consulted.
+2. **Inventory & playbooks cited:** Scope header lists the target file/artifact-type inventory and loaded playbooks (1 primary + up to 2 overlays per batch) or fallback consulted.
 3. **Traceable dual-granularity findings:** Every `C`/`A` finding cites an exact location (`file:line`/section), failure trace, and verifiable fix across macro and micro levels.
 4. **Honest verification:** No unexecuted checks or shell outputs are claimed as `OBSERVED`.
 5. **Contribution hook:** If a reusable edge case, false positive, or Topic Gap was found, `### S` (with structured `S-A` New-Leaf Proposal if applicable) and the `"contribute"` footer line are included.

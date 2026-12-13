@@ -4,6 +4,7 @@ pillar: physical-world
 subdomain: home-and-maintenance
 tags: [emergency-prep, go-bag, disaster-planning, water-storage, evacuation]
 file_types: ["*.csv", "*.md", "*gobag*", "*emergency*", "*checklist*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Emergency Preparedness & Go-Bags
@@ -11,6 +12,7 @@ file_types: ["*.csv", "*.md", "*gobag*", "*emergency*", "*checklist*"]
 *Covers: 72-hour to 14-day shelter-in-place and evacuation kits, potable water and calorie math, pack weight ergonomics, medical/document redundancy, off-grid comms, and family rally plans.*
 
 ## Map
+- **Scope Boundary**: Logistics and kit-readiness audit only—never replaces local emergency management directives or a licensed physician (MD/DO) for prescription medications and medical devices.
 - **Tiered Readiness Layers**: Everyday carry (EDC) -> vehicle kit -> 72-hr grab-and-go bag (`by exit door`) -> 14-day home shelter-in-place cache.
 - **Water, Food & Sanitation**: Potable water reserves, hollow-fiber filter (`0.1 micron`) + purification tablets, no-cook/low-water high-calorie rations, and waste/hygiene bags.
 - **Medical, Rx & Document Vault**: 7–14 day prescription rotation, trauma/first-aid kit, N95/P100 masks, waterproof ID/insurance copies, and small-denomination cash.
@@ -37,8 +39,15 @@ file_types: ["*.csv", "*.md", "*gobag*", "*emergency*", "*checklist*"]
 ## Verification Commands
 ```bash
 # Check go-bag/emergency CSVs for missing weights, quantities, or expiry dates
-rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *gobag* *emergency* *checklist* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*gobag*.csv')+glob.glob('*emergency*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *gobag* *emergency* *checklist* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*gobag*.csv')+glob.glob('*emergency*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

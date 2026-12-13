@@ -61,9 +61,9 @@ file_types: ["*.wav", "*.mp3", "*.flac", "*.aiff", "*.als", "*.rpp"]
 # Verify uniform sample rate, bit depth, channels, and exact duration across stems
 for f in *.wav *.flac *.aiff; do [ -f "$f" ] && ffprobe -v error -show_entries stream=sample_rate,bits_per_raw_sample,channels -show_entries format=duration -of csv=p=0 "$f"; done
 # Check integrated LUFS and true-peak (dBTP) compliance
-for f in *.wav *.mp3 *.flac; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done
+for f in *.wav *.mp3 *.flac; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done 2>/dev/null || true
 # Check pre-master peak headroom and DC offset
-for f in *.wav; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af astats=metadata=1:reset=1 -f null - 2>&1 | rg "(Peak level dB|DC offset|Flat factor)"; done
+for f in *.wav; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af astats=metadata=1:reset=1 -f null - 2>&1 | rg "(Peak level dB|DC offset|Flat factor)"; done 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

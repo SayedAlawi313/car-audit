@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/community-events-and-hacka
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [hackathons, community-events, judging, prizes, logistics]
-file_types: ["*.md", "*.csv", "*.json", "*rubric*", "*rules*", "*schedule*"]
+file_types: ["*.json", "*rubric*", "*rules*", "*schedule*"]
 ---
 # Domain Playbook: Community Events and Hackathons
 
@@ -60,10 +60,10 @@ file_types: ["*.md", "*.csv", "*.json", "*rubric*", "*rules*", "*schedule*"]
 ## Verification Commands
 ```bash
 # Flag ambiguous deadlines ("midnight", "TBD") or missing UTC offsets in rules/schedules
-rg -n "TBD|TODO|midnight" *rules* *schedule* *.md
+rg -n "TBD|TODO|midnight" *rules* *schedule* *.md 2>/dev/null || true
 
 # Verify judging rubric weights sum to 100%
-python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); total=sum(c["weight"] for c in d["criteria"]); assert total==100, f"Weights sum to {total}%"' rubric.json
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); total=sum(c["weight"] for c in d["criteria"]); assert total==100, f"Weights sum to {total}%"' <target_file>
 ```
 
 ## Learned Edge Cases

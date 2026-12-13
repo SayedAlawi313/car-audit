@@ -54,7 +54,7 @@ file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.json", "*.yaml
 - **Pre-filtered search ACLs**: Verify Elasticsearch/OpenSearch/pgvector queries inject `tenant_id` / `acl` inside the `filter` / `WHERE` clause before `top_k` scoring.
 
 ## Verification Commands
-- `rg -n "\\b(KEYS|FLUSHALL|FLUSHDB)\\b" src/` — flags dangerous blocking Redis commands in application code.
+- `rg -n "\\b(KEYS|FLUSHALL|FLUSHDB)\\b" src/ 2>/dev/null || true` — flags dangerous blocking Redis commands in application code.
 - `pytest -q tests/cache/` / `npm test` / `go test ./...` — runs tenant-key isolation, stampede coalescing, and search-ACL tests.
 
 ## Learned Edge Cases

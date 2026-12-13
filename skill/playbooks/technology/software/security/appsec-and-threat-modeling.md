@@ -22,7 +22,6 @@ file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.cs", "*.rb", "
 - **Injection & path-traversal check**: Trace user input into SQL (`ORDER BY` / `LIMIT` / table names), shell commands (`exec` vs `execFile` array), template engines, and `path.join(baseDir, userFilename)`; verify parameterized queries and `path.resolve` prefix check (`resolved.startsWith(baseResolved + path.sep)`).
 - **File upload polyglot test**: Upload an `.svg` containing `<script>` or an image containing embedded shell payloads; verify content-type header overrides are ignored, MIME type is validated from binary magic bytes, and uploaded files are stored outside the public document root with non-executable permissions.
 - **Source-bound proof oracle check**: For every flagged security finding or vulnerability hypothesis, verify exact AST execution paths, binary disassembly, or unit test assertions before reporting to prevent unverified hypotheses.
-- **Android package visibility audit**: When inspecting apps requesting broad package visibility (`QUERY_ALL_PACKAGES`), verify that queried package details are strictly scoped to necessary profile operations and compliant with store policy disclosures.
 
 ## Typical Failures
 | Anti-Pattern | Trigger / Cause | Failure Mode |
@@ -31,13 +30,14 @@ file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.cs", "*.rb", "
 | **Broad Network Egress** | Fetching user-supplied URLs without IP filtering | SSRF to cloud metadata (`169.254.169.254`) or internal microservices |
 | **Weak Crypto Primitives** | Using ECB mode, weak hashes (MD5/SHA1), or hardcoded keys | Ciphertext predictability, key leakage, or data tampering |
 | **Unbounded File Buffering** | Reading entire incoming stream into JVM/Process heap | Out-Of-Memory (OOM) denial of service |
+| **Missing Path Canonicalization** | Joining base directory with raw user-supplied filename | Path traversal (`../`) overwrites or reads arbitrary server files |
 
 ## Edge Cases
 - **DNS Rebinding Attacks**: Attacker DNS responds with public IP initially, then returns `127.0.0.1` on second lookup. Prevent by pinning resolved IP to socket connection.
 - **Proof Oracle Verification Gap**: Unverified hypotheses reported as critical bugs inflate false positives. Always validate via reproducible test cases or code AST proofs.
 
 ## Personas
-- **SSRF & Metadata Prober**: Submits `http://169.254.169.254/latest/meta-data/`, decimal IPs, and DNS-rebinding callbacks to every URL-fetching endpoint.
+- **SSRF & Metadata Prober**: Submits `169.254.169.254/latest/meta-data/`, decimal IPs, and DNS-rebinding callbacks to every URL-fetching endpoint.
 - **Polyglot File Uploader**: Uploads `.svg` with embedded `<script>` or disguised binary payloads to bypass naive `Content-Type` and extension checks.
 - **Injection & Traversal Fuzzers**: Tests `ORDER BY` params, shell wrappers, and `../` archive entries for unparameterized interpolation and canonical-path gaps.
 - **Skeptical Proof Reviewer**: Demands AST trace, socket-level check, or unit-test proof for every reported security finding.
@@ -55,5 +55,4 @@ file_types: ["*.ts", "*.js", "*.py", "*.go", "*.java", "*.kt", "*.cs", "*.rb", "
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 
-- **Dual-Decoder Alphabet Overlap & Single-Pass DoS Halting**: When maintaining a backward-compatibility router for a legacy encoding (e.g. Base94) alongside standard Base64, synthetic or structural overlap may cause legacy ciphertexts consisting entirely of Base64 characters to decode as valid Base64 headers. If a single-pass authentication policy (SEC-01) halts on GCM tag failure to prevent double-PBKDF2 DoS attacks, these overlapping legacy ciphertexts will fail without attempting secondary decoding. Document this intentional trade-off in the migration spec and protocol compatibility matrix.
 - **Immutable `String` password exposure**: Zeroing derived keys and `ByteArray` buffers in `finally` does not clear an immutable `String` password passed by a caller; prefer `CharArray` at UI/crypto boundaries to bound heap retention.

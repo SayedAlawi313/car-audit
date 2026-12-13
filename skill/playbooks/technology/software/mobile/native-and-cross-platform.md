@@ -3,7 +3,7 @@ id: technology/software/mobile/native-and-cross-platform
 pillar: technology
 subdomain: software
 tags: [ios, android, react-native, flutter, permissions]
-file_types: ["*.kt", "*.java", "*.swift", "*.m", "*.mm", "*.dart", "*.tsx", "*.ts", "AndroidManifest.xml", "Info.plist"]
+file_types: ["*.kt", "*.java", "*.swift", "*.m", "*.mm", "*.dart", "AndroidManifest.xml", "Info.plist"]
 ---
 
 # Domain Playbook: Native & Cross-Platform
@@ -40,12 +40,12 @@ file_types: ["*.kt", "*.java", "*.swift", "*.m", "*.mm", "*.dart", "*.tsx", "*.t
 
 ## Edge Cases
 
-- **Biometric enrollment change**: User adds a new fingerprint/FaceID; Keychain/Keystore invalidates cryptographic key (`KeyPermanentlyInvalidatedException`)—handle by falling back to password login cleanly.
-- **iOS Universal Link first-hop redirect break**: Redirecting a deep link through a marketing tracker domain breaks OS link interception and opens Safari instead of the app.
-- **Android 13+/14+ granular media & foreground service types**: Missing `POST_NOTIFICATIONS` or declared `foregroundServiceType` throws `SecurityException` on newer API levels.
-- **Dynamic font scaling (`200%` accessibility text)**: Fixed-height buttons/cards truncate labels or hide submit CTAs on large-text OS settings.
+- **Biometric enrollment change & `ON_STOP` race**: User adds a new fingerprint/FaceID (`KeyPermanentlyInvalidatedException`) or system biometric/file-picker dialogs fire `ON_STOP`/`ON_PAUSE`, desynchronizing auth flags -> fall back to password login and guard auto-lock with `isChangingConfigurations`.
+- **iOS Universal Link & Android App Links redirects**: Redirecting a deep link through a tracker domain or serving `/.well-known/assetlinks.json` via 301/302 (or without `application/json`) breaks OS verification and opens the browser.
+- **Android 13+/14+/15+ platform changes**: Missing `POST_NOTIFICATIONS`, declared `foregroundServiceType`, `ACCESS_BACKGROUND_LOCATION` requested alongside foreground location, or Android 15 edge-to-edge `WindowInsets` / 16KB ELF page alignment (`NDK 27+`) causes crashes or obscured UI.
+- **Dynamic font scaling & TalkBack list focus**: Fixed-height buttons truncate at `200%` text; `notifyDataSetChanged()` in `RecyclerView` or missing `key` in Compose `LazyColumn` snaps TalkBack focus to the top (use `DiffUtil` or stable keys).
 - **Keychain persistence across iOS reinstall**: iOS Keychain survives app uninstall; fresh install may read stale auth tokens from prior install unless cleared on first-run flag.
-- **Async API 33+ Callback Timeouts (Geocoder / Location)**: Wrapping callback-based framework APIs (API 33+ `Geocoder.GeocodeListener`) in `suspendCancellableCoroutine` with `withTimeoutOrNull` leaks continuation references on timeout. Always unregister callbacks or use atomic resume flags upon cancellation.
+- **Async API 33+ Callback Timeouts**: Wrapping callback-based framework APIs (`Geocoder.GeocodeListener`) in `suspendCancellableCoroutine` with `withTimeoutOrNull` leaks continuation references unless unregistered in `invokeOnCancellation`.
 
 ## Personas
 
@@ -55,38 +55,29 @@ file_types: ["*.kt", "*.java", "*.swift", "*.m", "*.mm", "*.dart", "*.tsx", "*.t
 - **App Store Reviewer**: Tests account deletion flow, external payment links, and IPv6-only network compatibility.
 
 ## Line-Level & Implementation Checks
-- **Coroutine cancellation & callback unregistration**: Verify `suspendCancellableCoroutine` wrappers register `cont.invokeOnCancellation { ... }` to unregister listeners, and `catch (e: CancellationException)` always rethrows `e` (never swallows it).
-- **Secure storage & clipboard hygiene**: Check auth tokens use `EncryptedSharedPreferences` / Keychain (never `AsyncStorage`/`SharedPreferences`), and sensitive copies set `ClipDescription.EXTRA_IS_SENSITIVE` on Android 13+.
-- **Compose/React state & effect keys**: Verify Jetpack Compose `remember(key)` / `LaunchedEffect(key)` and React `useEffect` pass stable, complete keys to prevent stale closures or infinite recomposition.
-- **ContentResolver & MediaStore stream bounds**: Confirm `openInputStream(uri)` streams in bounded chunks via `.use {}` (never `readBytes()` on unbounded URIs) and `openOutputStream(uri, "wt")` truncates SAF overwrites cleanly.
+
+- **Coroutine, Flow & Compose lifecycle hygiene**: Verify `suspendCancellableCoroutine` unregisters listeners in `invokeOnCancellation`, `catch (e: CancellationException)` rethrows `e`, Flows collect via `repeatOnLifecycle(STARTED)`, and Compose `LaunchedEffect` uses `rememberUpdatedState` for volatile callbacks.
+- **Secure storage, clipboard & locale hygiene**: Check auth tokens use `EncryptedSharedPreferences`/Keychain (never `AsyncStorage`/`SharedPreferences`), sensitive clipboards set `ClipDescription.EXTRA_IS_SENSITIVE`, and machine-to-machine `String.format()` calls pass `Locale.US`.
+- **OkHttp `Authenticator` & archive/stream bounds**: Verify `Authenticator` checks `response.priorResponse?.code == 401` (or refresh URL) to prevent infinite 401 loops; `ContentResolver.openInputStream` streams in bounded chunks via `.use {}` and `openOutputStream(uri, "wt")` truncates SAF overwrites.
+- **Hardware & UI resource cleanup**: Confirm `WebView.destroy()` runs in `onDestroy()`, `ExoPlayer.release()` runs in `onStop()`/`onPause()`, `BluetoothGatt.close()` runs on `STATE_DISCONNECTED`, and `ProcessCameraProvider.unbindAll()` precedes `bindToLifecycle()`.
 
 ## Verification Commands
+
 - `./gradlew testDebugUnitTest lintDebug` — runs Android unit tests, coroutine/lifecycle lint, and manifest checks.
 - `xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 15'` (or `flutter test` / `npm test`) — runs iOS/cross-platform unit tests.
 
 ## Learned Edge Cases
 
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- **Biometric prompt vs. `ON_STOP` lifecycle race condition**: System biometric unlock dialogs or external file pickers firing `ON_STOP`/`ON_PAUSE` can desynchronize backgrounding and auth flags, causing redundant unlock prompts or skipped memory sanitization upon app resume.
 - **ContentResolver URI stream memory multiplication**: Reading large shared file URIs via `ContentResolver.openInputStream` into intermediate byte buffers before UTF-8 decoding doubles heap allocation and triggers OOM on low-RAM budget devices.
-- **Sensitive Clipboard & Lifecycle Auto-Lock**: Set `ClipDescription.EXTRA_IS_SENSITIVE` on Android 13+ clipboards to prevent system UI previews; purge in-memory keys on `ON_STOP` when `isDeviceSecure` is false, excluding configuration changes (`isChangingConfigurations`).
-- **Zip Slip boundary in mobile archive updaters**: `newFile.canonicalPath.startsWith(targetDir.canonicalPath)` without a trailing `File.separator` allows path traversal; enforce `targetDir.canonicalPath + File.separator` prefix validation on extracted entries.
 - **MediaStore pending flag & write transactionality**: Writing media to Android `MediaStore` without setting `IS_PENDING = 1` during stream copy and deleting orphan URIs on error leaks corrupted 0-byte files into the user gallery.
-- **DocumentProvider overwrite truncation (`"wt"`)**: Calling `ContentResolver.openOutputStream(uri)` without `"wt"` mode when overwriting an existing SAF document can leave trailing bytes from the prior file; pass `"wt"` and enforce size bounds on both read and write paths.
-- **16KB page size native ELF alignment crash**: Bundling `.so` libraries built with older NDKs on Android 15 16KB page-size devices causes fatal `UnsatisfiedLinkError` on launch; recompile native dependencies with NDK 27+ or `-Wl,-z,max-page-size=16384`.
-- **Android 15 mandatory edge-to-edge obscuration**: Targeting `targetSdk = 35` forces edge-to-edge rendering system-wide, drawing bottom bars, FABs, or inputs behind system gesture bars/IME unless `WindowInsetsCompat` or `Modifier.windowInsetsPadding()` is explicitly applied.
-- **Jetpack Compose stale callback in async effects**: Passing a lambda directly into `LaunchedEffect` captures the launch-time closure and executes against stale UI state on completion; wrap volatile callbacks with `rememberUpdatedState(callback)`.
-- **App Links verification redirect downgrade**: Serving `/.well-known/assetlinks.json` with an HTTP 301/302 redirect or without `Content-Type: application/json` silently fails OS verification and opens links in the browser; serve directly with HTTP 200 and `application/json`.
-- **Flow background collector leak**: Collecting `StateFlow`/`SharedFlow` directly in `lifecycleScope.launch` continues emissions in the background and can crash on stopped Fragment view mutations; use `repeatOnLifecycle(Lifecycle.State.STARTED)` or `flowWithLifecycle`.
-- **WebView context memory leak on `Activity` destroy**: Leaving a `WebView` attached or failing to destroy it in `onDestroy()` leaks the `Activity` context and native Chromium memory; detach it from its parent `ViewGroup`, clear history/views, and call `webView.destroy()`.
+- **DocumentProvider overwrite truncation (`"wt"`)**: Calling `ContentResolver.openOutputStream(uri)` without `"wt"` mode when overwriting an existing SAF document leaves trailing bytes from the prior file; pass `"wt"` and enforce size bounds.
+- **16KB page size native ELF alignment crash**: Bundling `.so` libraries built with older NDKs on Android 15 16KB page-size devices causes fatal `UnsatisfiedLinkError` on launch; recompile with NDK 27+ or `-Wl,-z,max-page-size=16384`.
+- **Android 15 mandatory edge-to-edge obscuration**: Targeting `targetSdk = 35` forces edge-to-edge rendering system-wide, drawing bottom bars or inputs behind system gesture bars/IME unless `WindowInsetsCompat` or `Modifier.windowInsetsPadding()` is applied.
 - **Hilt `@ApplicationContext` window token crash**: Injecting `@ApplicationContext` into UI-showing singletons throws `WindowManager$BadTokenException`; inject `@ActivityContext` in Activity-scoped classes or emit UI events via Flows.
-- **CameraX foldable / multi-window rebinding crash**: Calling `ProcessCameraProvider.bindToLifecycle()` after foldable/multi-window recreation freezes preview or throws `IllegalArgumentException`; call `cameraProvider.unbindAll()` before `bindToLifecycle()`.
-- **Media3 / ExoPlayer hardware decoder hoarding**: Pausing `ExoPlayer` without calling `player.release()` on background hoards finite hardware decoders and triggers OS process kills; call `player.release()` in `onStop()` (API 24+) or `onPause()` (API <= 23).
-- **`BluetoothGatt` `status=133` connection pool exhaustion**: Failing to call `gatt.close()` on `STATE_DISCONNECTED` leaks BLE connection slots until the OS returns `status=133` for all connections; always call `gatt.close()` in `onConnectionStateChange` upon disconnect.
-- **Incremental background location rejection**: Requesting `ACCESS_FINE_LOCATION` and `ACCESS_BACKGROUND_LOCATION` together on API 30+ silently drops the background permission; request foreground location first, then request background location in a separate step.
 - **In-App Updates stuck in `DOWNLOADED` limbo**: Using `FLEXIBLE` Play Core updates without handling `InstallStatus.DOWNLOADED` leaves the APK downloaded but never installed; prompt the user to restart and call `appUpdateManager.completeUpdate()`.
-- **PiP `IllegalStateException` on non-resizable Activity**: Calling `enterPictureInPictureMode()` without checking `PackageManager.FEATURE_PICTURE_IN_PICTURE` or manifest `supportsPictureInPicture`/`resizeableActivity` crashes on Android Go/TV/OEM builds; check feature support first and degrade gracefully.
-- **PiP `onUserLeaveHint` permission dialog trap**: Triggering PiP unconditionally in `onUserLeaveHint()` fires during runtime permission dialogs or notification shade pulls; gate PiP entry with state flags excluding active system dialogs.
+- **PiP `IllegalStateException` & `onUserLeaveHint` trap**: Calling `enterPictureInPictureMode()` without checking `FEATURE_PICTURE_IN_PICTURE` crashes on Android Go/TV/OEM builds, and triggering PiP unconditionally in `onUserLeaveHint()` fires during permission dialogs.
 - **Compose `NavController` rapid double-tap crash**: Rapidly double-tapping a navigation button fires `navigate()` from the new destination and throws `IllegalArgumentException`; throttle clicks or verify `navController.currentDestination?.route` before navigating.
 - **Audio focus `TRANSIENT_CAN_DUCK` total mute**: Treating `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` like `AUDIOFOCUS_LOSS` pauses playback during brief alerts; lower player volume (e.g., `0.2f`) on ducking and `pause()` only on full/transient loss.
-- **Missing or updating System WebView crash**: Instantiating `WebView` or `CookieManager.getInstance()` when Android System WebView is disabled, missing, or mid-update throws `MissingWebViewPackageException`; guard initialization with `runCatching`/`try-catch` and degrade gracefully (e.g., Custom Tabs or error state).
+- **Missing or updating System WebView crash**: Instantiating `WebView` or `CookieManager.getInstance()` when Android System WebView is disabled, missing, or mid-update throws `MissingWebViewPackageException`; guard with `runCatching` and degrade gracefully.
+- **Zip Slip boundary in mobile archive updaters**: `newFile.canonicalPath.startsWith(targetDir.canonicalPath)` without a trailing `File.separator` allows path traversal; enforce `targetDir.canonicalPath + File.separator` prefix validation on extracted entries.

@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/policy-analysis-and-whitep
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [policy-analysis, whitepapers, governance, cost-benefit, regulation]
-file_types: ["*.md", "*.mdx", "*.pdf", "*.csv"]
+file_types: ["*.mdx"]
 ---
 # Domain Playbook: Policy Analysis and Whitepapers
 *Covers: Public/corporate policy briefs, regulatory impact analyses, governance frameworks, and authoritative technical/industry whitepapers.*
@@ -56,7 +56,7 @@ file_types: ["*.md", "*.mdx", "*.pdf", "*.csv"]
 ## Verification Commands
 - `lychee --no-progress *.md *.mdx` — checks statutory, regulatory, and empirical reference links for broken URLs.
 - `markdownlint *.md *.mdx` — verifies heading hierarchy, list formatting, and table structure.
-- `rg -n "\b(reasonable|appropriate|high-risk|TBD|TODO)\b" *.md *.mdx` — flags undefined policy qualifiers and unresolved placeholders.
+- `rg -n "\b(reasonable|appropriate|high-risk|TBD|TODO)\b" *.md *.mdx 2>/dev/null || true` — flags undefined policy qualifiers and unresolved placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

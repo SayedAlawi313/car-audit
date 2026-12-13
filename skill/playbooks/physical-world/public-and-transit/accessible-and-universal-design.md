@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/accessible-and-universal-design
 pillar: physical-world
 subdomain: public-and-transit
 tags: [accessibility, universal-design, ada, ramps, wayfinding]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*accessibility*", "*plan*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*accessibility*", "*plan*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Accessible & Universal Design
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*accessibility*", "*plan*"]
 *Covers: Continuous step-free routes, wheelchair turning radii, ramp slopes and landings, reach ranges, tactile/audio/visual wayfinding, sensory rooms, and accessible emergency egress.*
 
 ## Map
+- **Scope Boundary**: Design-checklist audit only—never replaces a licensed architect, certified accessibility specialist, or AHJ building-code official for ADA/local code compliance.
 - **Continuous Accessible Route**: Accessible parking/curb cut -> exterior path -> main (not freight!) entrance -> reception/service counter -> core spaces -> accessible restrooms -> emergency refuge/egress.
 - **Horizontal & Vertical Clearances**: Corridor width (`>= 91.5 cm` min, `150 cm` passing), doorway clear opening (`>= 81.5 cm` / `32 in` with door at 90°), knee/toe clearances, and elevator cab size.
 - **Slope, Threshold & Surface Spec**: Ramps (`<= 1:12` / `8.33%`), cross-slope (`<= 1:48` / `2%`), beveled door thresholds (`<= 6–13 mm`), and firm slip-resistant surfaces (no deep gravel/shag).
@@ -38,7 +40,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*accessibility*", "*plan*"]
 ## Verification Commands
 ```bash
 # Check SVG/DXF/plan files for missing accessibility dimensions or unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|knob|1:4|1:6)" *layout* *accessibility* *plan* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|knob|1:4|1:6)" *layout* *accessibility* *plan* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

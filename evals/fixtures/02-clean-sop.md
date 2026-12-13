@@ -1,6 +1,7 @@
 ---
 expected_pillar: operations-and-logistics
 expected_leaf: operations-and-logistics/workflows-and-processes/sops-and-approval-chains.md
+expected_file: docs/hotfix-sop.md
 expected_blocker: false
 expected_categories: [ownership-and-handoffs, verification-gates, rollback-safety, post-incident-review]
 ---

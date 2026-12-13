@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/field-service-and-dispatch
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [field-service, dispatch, routing, technician, sla]
-file_types: ["*.csv", "*.json", "*.md", "*dispatch*", "*route*", "*schedule*"]
+file_types: ["*.json", "*dispatch*", "*route*", "*schedule*"]
 ---
 # Domain Playbook: Field Service and Dispatch
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.json", "*.md", "*dispatch*", "*route*", "*schedule*"]
 ## Verification Commands
 ```bash
 # Flag work orders or dispatch docs missing serial numbers, access notes, or TBD fields
-rg -n "TBD|TODO" *dispatch* *route* *schedule* *.md *.csv
+rg -n "TBD|TODO" *dispatch* *route* *schedule* *.md *.csv 2>/dev/null || true
 
 # Check daily dispatch CSV for overbooked tech shifts (> 5.6h wrench time) or missing site_access
-python3 -c 'import csv,sys; from collections import defaultdict; r=list(csv.DictReader(open(sys.argv[1]))); hrs=defaultdict(float); [hrs.__setitem__(x["tech_id"], hrs[x["tech_id"]]+float(x["est_hours"])) for x in r]; print("Overbooked techs:", {k:v for k,v in hrs.items() if v>5.6})' dispatch_schedule.csv
+python3 -c 'import csv,sys; from collections import defaultdict; r=list(csv.DictReader(open(sys.argv[1]))); hrs=defaultdict(float); [hrs.__setitem__(x["tech_id"], hrs[x["tech_id"]]+float(x["est_hours"])) for x in r]; print("Overbooked techs:", {k:v for k,v in hrs.items() if v>5.6})' <target_file>
 ```
 
 ## Learned Edge Cases

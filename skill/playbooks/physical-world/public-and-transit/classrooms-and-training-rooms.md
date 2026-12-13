@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/classrooms-and-training-rooms
 pillar: physical-world
 subdomain: public-and-transit
 tags: [classroom, training-room, sightlines, acoustics, av-setup]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*classroom*", "*av*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*classroom*", "*av*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Classrooms & Training Rooms
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*classroom*", "*av*"]
 *Covers: Sightline viewing cones, speech intelligibility (RT60/STI), flexible table reset geometry, instructor AV/power drops, storage, and emergency egress.*
 
 ## Map
+- **Scope Boundary**: Seating and AV layout audit only—never replaces the AHJ, fire marshal, or licensed architect for occupant-load limits, ADA clearances, or egress compliance.
 - **Teaching Wall & Stage Zone**: Primary projection/whiteboard surface (`bottom >= 100–115 cm` above floor so front heads don't block), instructor podium/roaming path, and AV rack.
 - **Learner Seating Field**: Row spacing, table depth (`>= 50–60 cm` for laptop + notebook), staggered sightlines, and wheelchair-accessible front/mid/rear spots.
 - **Perimeter & Breakout Circulation**: Side/center aisles (`>= 90–110 cm`), coat/backpack drop zone, and wall whiteboard/pin-up space for team breakouts.
@@ -38,7 +40,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*classroom*", "*av*"]
 ## Verification Commands
 ```bash
 # Check classroom layout/AV specs for unresolved placeholders or single-circuit overload
-rg -n "(TBD|TODO|PLACEHOLDER|15A)" *layout* *classroom* *av* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|15A)" *layout* *classroom* *av* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

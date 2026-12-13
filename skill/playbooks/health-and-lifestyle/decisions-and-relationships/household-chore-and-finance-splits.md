@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [household, chores, shared-finances, fairness, roommates]
 file_types: ["*.csv", "*.xlsx", "*split*", "*chore*", "*budget*"]
+risk_domain: financial
 ---
 # Domain Playbook: Household Chore & Finance Splits
 
 *Covers: Partner and roommate expense splitting, income-proportional vs. 50/50 models, invisible cognitive load ownership, and drift-review cadences.*
 
 ## Map
+- **Scope Boundary**: Household-operations audit only—never replaces a family-law attorney or licensed CPA for cohabitation agreements, joint-title, or tax-filing status.
 Audit household chore and finance-split agreements as recurring multi-party operating agreements:
 - **Income-Proportional vs. Equal Splits**: Match financial split model to context—50/50 for independent roommates vs. income-proportional (or pooled + equal personal allowances) for committed uneven-earning partners.
 - **Conception -> Planning -> Execution Ownership**: Assign *end-to-end* responsibility for domains (e.g., owning groceries means checking pantry, building list, shopping, and restocking—not waiting to be told).
@@ -34,9 +36,16 @@ Run quantitative fairness, hidden-load, and settlement checks:
 ## Verification Commands
 ```bash
 # Verify split percentages sum to 100% and no chore row lacks an owner
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*split*.csv')+glob.glob('*chore*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+python3 -c "
+import csv, glob
+for f in glob.glob('*split*.csv')+glob.glob('*chore*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 # Check spreadsheet/CSV for unbalanced split totals or formula errors
-rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|as needed)" *split* *chore* *budget* 2>/dev/null
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|as needed)" *split* *chore* *budget* 2>/dev/null || true
 ```
 
 ## Typical Failures

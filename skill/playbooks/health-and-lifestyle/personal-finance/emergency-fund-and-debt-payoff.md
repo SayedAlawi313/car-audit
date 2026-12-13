@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [emergency-fund, debt-payoff, avalanche, snowball, liquidity]
 file_types: ["*.csv", "*.xlsx", "*debt*", "*payoff*"]
+risk_domain: financial
 ---
 # Domain Playbook: Emergency Fund & Debt Payoff
 
@@ -34,8 +35,15 @@ Run quantitative interest-burn, runway, and promo-cliff checks:
 ## Verification Commands
 ```bash
 # Check debt payoff CSVs for formula errors, missing APRs, or unresolved placeholders
-rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *debt* *payoff* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*debt*.csv')+glob.glob('*payoff*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *debt* *payoff* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*debt*.csv')+glob.glob('*payoff*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

@@ -3,7 +3,7 @@ id: creative-and-media/visual-and-design/data-visualization-and-infographics
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [dataviz, infographics, charts, analytics, accessibility]
-file_types: ["*.svg", "*.vega", "*.vl.json", "*.csv", "*.html"]
+file_types: ["*.svg", "*.vega", "*.vl.json", "*.html"]
 ---
 # Domain Playbook: Data Visualization and Infographics
 
@@ -36,11 +36,16 @@ file_types: ["*.svg", "*.vega", "*.vl.json", "*.csv", "*.html"]
 jq empty charts/*.vl.json
 
 # Check CSV data columns for NaN, null, or negative values before plotting
-python3 -c "import csv, glob; [print(f, sum(1 for _ in csv.reader(open(f)))) for f in glob.glob('data/*.csv')]"
+python3 -c "
+import csv, glob
+for f in glob.glob('data/*.csv'):
+    with open(f) as fh:
+        print(f, sum(1 for _ in csv.reader(fh)))
+"
 
 # Scan SVG charts for tiny font sizes (< 11px) or missing <title>/<desc> accessibility tags
-rg -n 'font-size:\s*[0-9](\.[0-9]+)?px' charts/*.svg
-rg -L '<title>' charts/*.svg
+rg -n 'font-size:\s*[0-9](\.[0-9]+)?px' charts/*.svg 2>/dev/null || true
+rg -L '<title>' charts/*.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

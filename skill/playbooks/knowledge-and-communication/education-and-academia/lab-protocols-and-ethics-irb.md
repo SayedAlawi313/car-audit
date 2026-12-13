@@ -3,12 +3,14 @@ id: knowledge-and-communication/education-and-academia/lab-protocols-and-ethics-
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [irb, ethics, lab-protocols, informed-consent, reproducibility]
-file_types: ["*.md", "*.docx", "*.pdf", "*.csv"]
+file_types: ["*consent*", "*irb*", "*protocol*"]
+risk_domain: irb
 ---
 # Domain Playbook: Lab Protocols and Ethics IRB
 *Covers: Human-subjects IRB applications, informed consent forms, experimental SOPs, biosafety/chemical lab protocols, and data governance.*
 
 ## Map
+- **Scope Boundary**: Protocol-clarity and data-governance audit only—never replaces formal Institutional Review Board (IRB), Institutional Biosafety Committee (IBC), or EHS officer approval.
 - **Risk-Benefit & Minimized Harm**: Map physical, psychological, reputational, legal, and privacy risks to concrete safeguards and stopping rules.
 - **Informed Consent Clarity**: Verify purpose, procedures, duration, compensation, voluntary withdrawal without penalty, data retention, and contact details are plain-language (`<= 8th-grade` reading level).
 - **Step-by-Step Reproducible Protocol**: Ensure reagents/equipment, exact concentrations/settings, controls, randomization/blinding, and timing tolerances leave zero guesswork.
@@ -33,10 +35,16 @@ file_types: ["*.md", "*.docx", "*.pdf", "*.csv"]
 ## Verification Commands
 ```bash
 # 1. Flag ambiguous, non-reproducible phrasing in lab protocols
-rg -n -i "\b(briefly|room temp|standard buffer|as needed|several|TBD|TODO)\b" protocol.* sop.* *.md
+rg -n -i "\b(briefly 2>/dev/null |room temp|standard buffer|as needed|several|TBD|TODO)\b" protocol.* sop.* *.md || true
 
 # 2. Check data CSV headers for co-located PII columns
-python3 -c "import csv,re; cols=next(csv.reader(open('dataset_schema.csv'))); leaks=[c for c in cols if re.search(r'name|email|phone|ssn|dob|ip_addr',c,re.I)]; assert not leaks, f'PII columns found: {leaks}'"
+python3 -c "
+import csv, re
+with open('dataset_schema.csv') as fh:
+    cols = next(csv.reader(fh))
+leaks = [c for c in cols if re.search(r'name|email|phone|ssn|dob|ip_addr', c, re.I)]
+assert not leaks, f'PII columns found: {leaks}'
+"
 
 # 3. Estimate Flesch-Kincaid grade level of informed consent text (target <= 8.0)
 python3 -c "import re; t=open('consent.md').read(); s=max(1,len(re.findall(r'[.!?]+',t))); w=re.findall(r'[A-Za-z]+',t); syl=sum(max(1,len(re.findall(r'[aeiouy]+',x.lower()))) for x in w); fk=0.39*(len(w)/s)+11.8*(syl/max(1,len(w)))-15.59; print(f'FK Grade: {fk:.2f}')"

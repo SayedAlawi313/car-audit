@@ -9,8 +9,32 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const FIXTURES_DIR = path.join(__dirname, "fixtures");
 const TREE_PATH = path.join(REPO_ROOT, "skill", "tree.json");
 
+const FALLBACK_LEAF = "playbooks/_first-principles-fallback.md";
+
+function stripInlineComment(raw) {
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "\\" && inDouble) {
+      i++;
+      continue;
+    }
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+    } else if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+    } else if (ch === "#" && !inSingle && !inDouble) {
+      if (i === 0 || /\s/.test(raw[i - 1])) {
+        return raw.slice(0, i).trim();
+      }
+    }
+  }
+  return raw.trim();
+}
+
 function parseScalar(raw) {
-  const val = raw.trim();
+  const val = stripInlineComment(raw);
   if (val === "true") return true;
   if (val === "false") return false;
   if (
@@ -27,13 +51,14 @@ function parseFrontmatter(content) {
   if (!normalized.startsWith("---\n")) {
     return { error: "Missing leading YAML frontmatter delimiter (`---`)" };
   }
-  const endIdx = normalized.indexOf("\n---\n", 4);
-  if (endIdx === -1) {
+  const closeMatch = normalized.slice(4).match(/\n---(?:\n|$)/);
+  if (!closeMatch) {
     return { error: "Missing closing YAML frontmatter delimiter (`---`)" };
   }
 
+  const endIdx = 4 + closeMatch.index;
   const rawYaml = normalized.slice(4, endIdx);
-  const body = normalized.slice(endIdx + 5);
+  const body = normalized.slice(endIdx + closeMatch[0].length);
   const data = {};
   const lines = rawYaml.split("\n");
 
@@ -45,7 +70,7 @@ function parseFrontmatter(content) {
       return { error: `Malformed YAML frontmatter line: ${line}` };
     }
     const key = line.slice(0, colonIdx).trim();
-    const rest = line.slice(colonIdx + 1).trim();
+    const rest = stripInlineComment(line.slice(colonIdx + 1));
 
     if (rest.startsWith("[") && rest.endsWith("]")) {
       const inner = rest.slice(1, -1).trim();
@@ -71,6 +96,15 @@ function resolveLeaf(tree, expectedLeaf) {
   if (typeof expectedLeaf !== "string" || !expectedLeaf.trim()) return null;
   const raw = expectedLeaf.trim().replace(/^\/+/, "");
   const withPlaybooks = raw.startsWith("playbooks/") ? raw : `playbooks/${raw}`;
+  if (raw === FALLBACK_LEAF || withPlaybooks === FALLBACK_LEAF) {
+    return {
+      id: "_first-principles-fallback",
+      path: FALLBACK_LEAF,
+      pillar: null,
+      file_types: [],
+      isFallback: true,
+    };
+  }
   const asId = raw.replace(/^playbooks\//, "").replace(/\.md$/, "");
 
   return (
@@ -214,36 +248,85 @@ function main() {
     } else {
       const { data, body } = parsed;
 
-      if (typeof data.expected_pillar !== "string" || !data.expected_pillar) {
-        errs.push("Missing or invalid `expected_pillar` (string required)");
-      } else if (!validPillars.has(data.expected_pillar)) {
-        errs.push(`\`expected_pillar\` "${data.expected_pillar}" not found in skill/tree.json pillars`);
-      }
+      const hasExpectedLeaf = typeof data.expected_leaf === "string" && data.expected_leaf.trim().length > 0;
+      const hasExpectedLeaves = Array.isArray(data.expected_leaves);
+      const resolvedLeaves = [];
 
-      if (typeof data.expected_leaf !== "string" || !data.expected_leaf) {
-        errs.push("Missing or invalid `expected_leaf` (string required)");
-      } else {
+      if (!hasExpectedLeaf && !hasExpectedLeaves) {
+        errs.push("Missing or invalid `expected_leaf` (string) or `expected_leaves` (non-empty array)");
+      } else if (hasExpectedLeaf && hasExpectedLeaves) {
+        errs.push("Specify either `expected_leaf` or `expected_leaves`, not both");
+      } else if (hasExpectedLeaf) {
         const matchedLeaf = resolveLeaf(tree, data.expected_leaf);
         if (!matchedLeaf) {
           errs.push(`\`expected_leaf\` "${data.expected_leaf}" does not resolve to any leaf in skill/tree.json`);
         } else {
-          if (data.expected_pillar && matchedLeaf.pillar !== data.expected_pillar) {
-            errs.push(
-              `Pillar mismatch: \`expected_pillar\` is "${data.expected_pillar}" but leaf "${matchedLeaf.path}" belongs to "${matchedLeaf.pillar}"`
-            );
-          }
-          const leafOnDisk = path.join(REPO_ROOT, "skill", matchedLeaf.path);
-          if (!fs.existsSync(leafOnDisk)) {
-            errs.push(`Resolved leaf file missing on disk: skill/${matchedLeaf.path}`);
-          }
-          if (typeof data.expected_file === "string" && data.expected_file.trim()) {
-            const ftList = Array.isArray(matchedLeaf.file_types) ? matchedLeaf.file_types : [];
-            if (!ftList.some((pat) => matchesFileType(data.expected_file, pat))) {
-              errs.push(
-                `\`expected_file\` "${data.expected_file}" does not match any \`file_types\` pattern on "${matchedLeaf.path}": [${ftList.join(", ")}]`
-              );
+          resolvedLeaves.push(matchedLeaf);
+        }
+      } else {
+        if (
+          data.expected_leaves.length === 0 ||
+          data.expected_leaves.some((l) => typeof l !== "string" || !l.trim())
+        ) {
+          errs.push("`expected_leaves` must be a non-empty array of leaf path strings");
+        } else {
+          for (const leafSpec of data.expected_leaves) {
+            const matchedLeaf = resolveLeaf(tree, leafSpec);
+            if (!matchedLeaf) {
+              errs.push(`\`expected_leaves\` entry "${leafSpec}" does not resolve to any leaf in skill/tree.json`);
+            } else {
+              resolvedLeaves.push(matchedLeaf);
             }
           }
+        }
+      }
+
+      const allFallback = resolvedLeaves.length > 0 && resolvedLeaves.every((l) => l.isFallback);
+
+      if (typeof data.expected_pillar !== "string" || !data.expected_pillar) {
+        errs.push("Missing or invalid `expected_pillar` (string required)");
+      } else if (
+        !validPillars.has(data.expected_pillar) &&
+        !(allFallback && data.expected_pillar === "fallback")
+      ) {
+        errs.push(`\`expected_pillar\` "${data.expected_pillar}" not found in skill/tree.json pillars`);
+      }
+
+      for (const matchedLeaf of resolvedLeaves) {
+        const leafOnDisk = path.join(REPO_ROOT, "skill", matchedLeaf.path);
+        if (!fs.existsSync(leafOnDisk)) {
+          errs.push(`Resolved leaf file missing on disk: skill/${matchedLeaf.path}`);
+        }
+      }
+
+      if (resolvedLeaves.length > 0 && data.expected_pillar && !allFallback) {
+        if (hasExpectedLeaf) {
+          const single = resolvedLeaves[0];
+          if (!single.isFallback && single.pillar !== data.expected_pillar) {
+            errs.push(
+              `Pillar mismatch: \`expected_pillar\` is "${data.expected_pillar}" but leaf "${single.path}" belongs to "${single.pillar}"`
+            );
+          }
+        } else if (hasExpectedLeaves) {
+          const nonFallback = resolvedLeaves.filter((l) => !l.isFallback);
+          if (nonFallback.length > 0 && !nonFallback.some((l) => l.pillar === data.expected_pillar)) {
+            errs.push(
+              `Pillar mismatch: \`expected_pillar\` "${data.expected_pillar}" does not match any leaf in \`expected_leaves\``
+            );
+          }
+        }
+      }
+
+      if (typeof data.expected_file === "string" && data.expected_file.trim() && resolvedLeaves.length > 0 && !allFallback) {
+        const anyMatch = resolvedLeaves.some((leaf) => {
+          const ftList = Array.isArray(leaf.file_types) ? leaf.file_types : [];
+          return ftList.some((pat) => matchesFileType(data.expected_file, pat));
+        });
+        if (!anyMatch) {
+          const leavesDesc = resolvedLeaves.map((l) => l.path).join(", ");
+          errs.push(
+            `\`expected_file\` "${data.expected_file}" does not match any \`file_types\` pattern on [${leavesDesc}]`
+          );
         }
       }
 
@@ -279,7 +362,8 @@ function main() {
         console.error(`  - ${e}`);
       }
     } else {
-      console.log(`[PASS] ${file} -> ${parsed.data.expected_leaf} (blocker=${parsed.data.expected_blocker})`);
+      const targetDesc = parsed.data.expected_leaf || parsed.data.expected_leaves.join(", ");
+      console.log(`[PASS] ${file} -> ${targetDesc} (blocker=${parsed.data.expected_blocker})`);
     }
   }
 

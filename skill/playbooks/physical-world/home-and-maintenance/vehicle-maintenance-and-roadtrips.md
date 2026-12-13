@@ -4,6 +4,7 @@ pillar: physical-world
 subdomain: home-and-maintenance
 tags: [vehicle-maintenance, roadtrip, ev-charging, payload, roadside-safety]
 file_types: ["*.csv", "*.gpx", "*vehicle*", "*roadtrip*", "*checklist*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Vehicle Maintenance & Roadtrips
@@ -11,6 +12,7 @@ file_types: ["*.csv", "*.gpx", "*vehicle*", "*roadtrip*", "*checklist*"]
 *Covers: Pre-trip mechanical inspection (tires, brakes, fluids, 12V battery), payload/GVWR limits, realistic range/EV charging buffers, mountain/winter traction, and roadside recovery kits.*
 
 ## Map
+- **Scope Boundary**: Readiness and maintenance-log audit only—never replaces an ASE-certified mechanic or OEM safety-recall inspection for brakes, steering, or structural suspension work.
 - **Rolling & Braking Triangle**: Tire tread depth (`>= 3 mm` rain / `4–5 mm` snow), cold PSI + spare tire PSI, sidewall age (`<= 6 yr` DOT code), brake pad thickness, and lug-nut torque.
 - **Powertrain & Fluids**: Engine oil level/interval, coolant freeze point & hoses, transmission/diff fluid, wiper blades/washer fluid (`-30°C` winter mix), and 12V battery load health (`>3–5 yr` check).
 - **Load, Roof & Tow Limits**: Curb weight + passengers + cargo + tongue weight (`<= door-jamb payload sticker!`), roof-rack dynamic load limit (`often only 50–75 kg`), and sightline clearance.
@@ -37,7 +39,7 @@ file_types: ["*.csv", "*.gpx", "*vehicle*", "*roadtrip*", "*checklist*"]
 ## Verification Commands
 ```bash
 # Check vehicle/roadtrip CSVs for missing leg buffers or unresolved maintenance items
-rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *vehicle* *roadtrip* *checklist* 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *vehicle* *roadtrip* *checklist* 2>/dev/null || true
 # Validate GPX route files if present
 python3 -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) and print('OK:', f) for f in glob.glob('*.gpx')]"
 ```

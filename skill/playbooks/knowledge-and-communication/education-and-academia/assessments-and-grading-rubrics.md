@@ -3,7 +3,7 @@ id: knowledge-and-communication/education-and-academia/assessments-and-grading-r
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [assessments, rubrics, grading, psychometrics, academic-integrity]
-file_types: ["*.md", "*.csv", "*.xlsx", "*.tex", "*.pdf"]
+file_types: ["*.xlsx", "*.tex", "*rubric*"]
 ---
 # Domain Playbook: Assessments and Grading Rubrics
 *Covers: Exams, problem sets, open-ended project rubrics, calibration guides, and grading fairness/reliability audits.*
@@ -36,10 +36,10 @@ file_types: ["*.md", "*.csv", "*.xlsx", "*.tex", "*.pdf"]
 python3 -c "import csv; rows=list(csv.DictReader(open('rubric.csv'))); total=sum(float(r['weight']) for r in rows); assert abs(total-100.0)<1e-6, f'Weight sum={total}'"
 
 # 2. Flag vague adjective-only rubric descriptors and unfinished placeholders
-rg -n -i "\b(good|clear|thorough|adequate|nice|TBD|TODO)\b" rubric.* assessment.* *.md
+rg -n -i "\b(good 2>/dev/null |clear|thorough|adequate|nice|TBD|TODO)\b" rubric.* assessment.* *.md || true
 
 # 3. Scan MCQ banks for double-negative stems
-rg -n -i "\bNOT\b.*\b(un|in|dis|non-)\w+" exam.* quiz.* *.md
+rg -n -i "\bNOT\b.*\b(un 2>/dev/null |in|dis|non-)\w+" exam.* quiz.* *.md || true
 ```
 
 ## Typical Failures

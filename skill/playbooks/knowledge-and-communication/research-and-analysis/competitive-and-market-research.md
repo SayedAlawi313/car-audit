@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/competitive-and-market-res
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [market-research, competitive-analysis, tam-sam-som, positioning, intel]
-file_types: ["*.md", "*.csv", "*.xlsx", "*.yaml", "*.json"]
+file_types: ["*.xlsx", "*.yaml", "*.json"]
 ---
 # Domain Playbook: Competitive and Market Research
 *Covers: TAM/SAM/SOM sizing, competitor feature/pricing teardowns, win/loss analyses, buyer-landscape maps, and battlecards.*
@@ -56,7 +56,7 @@ file_types: ["*.md", "*.csv", "*.xlsx", "*.yaml", "*.json"]
 ## Verification Commands
 - `lychee --no-progress *.md` — verifies competitor pricing, docs, and filing URLs resolve without `404` or dead redirects.
 - `python3 -c "import csv, glob; [print(f, list(csv.DictReader(open(f)))) for f in glob.glob('*.csv')]"` — inspects market-sizing and competitor CSV exports for missing values or unit mismatches.
-- `rg -n "202[0-3]|TBD|TODO|Contact Sales" *.md *.csv` — flags stale pricing dates, unresolved placeholders, and hidden enterprise pricing gates.
+- `rg -n "202[0-3]|TBD|TODO|Contact Sales" *.md *.csv 2>/dev/null || true` — flags stale pricing dates, unresolved placeholders, and hidden enterprise pricing gates.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

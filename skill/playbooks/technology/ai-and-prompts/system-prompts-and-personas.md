@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/system-prompts-and-personas
 pillar: technology
 subdomain: ai-and-prompts
 tags: [system-prompts, personas, precedence, guardrails, prompt-design]
-file_types: ["*.md", "*.txt", "*.yaml", "*.yml", "*prompt*"]
+file_types: ["*.txt", "*.yaml", "*.yml", "*prompt*"]
 ---
 # Domain Playbook: System Prompts and Personas
 

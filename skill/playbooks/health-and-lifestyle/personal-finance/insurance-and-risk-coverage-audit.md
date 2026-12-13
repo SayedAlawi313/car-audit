@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [insurance, risk, disability, liability, deductibles]
 file_types: ["*.csv", "*.xlsx", "*.pdf", "*insurance*", "*policy*"]
+risk_domain: financial
 ---
 # Domain Playbook: Insurance & Risk Coverage Audit
 
@@ -34,8 +35,15 @@ Run quantitative deductible, replacement, and catastrophe-gap checks:
 ## Verification Commands
 ```bash
 # Check insurance schedule CSVs for missing limits, deductibles, or unresolved placeholders
-rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *insurance* *policy* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*insurance*.csv')+glob.glob('*policy*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *insurance* *policy* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*insurance*.csv')+glob.glob('*policy*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

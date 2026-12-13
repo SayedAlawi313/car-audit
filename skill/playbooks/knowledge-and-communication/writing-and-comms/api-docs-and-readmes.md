@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/api-docs-and-readmes
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [documentation, api-reference, readme, quickstart, developer-experience]
-file_types: ["*.md", "*.mdx", "openapi.*", "swagger.*"]
+file_types: ["*.mdx", "openapi.*", "swagger.*"]
 ---
 # Domain Playbook: API Docs and READMEs
 *Covers: Developer quickstarts, REST/GraphQL/RPC references, SDK READMEs, auth setup, error catalogs, and migration guides.*
@@ -55,7 +55,7 @@ file_types: ["*.md", "*.mdx", "openapi.*", "swagger.*"]
 - `spectral lint openapi.* swagger.*` — lints OpenAPI/Swagger specs for schema, auth, and response-code completeness.
 - `lychee --no-progress *.md *.mdx` — checks all internal anchors, relative file paths, and external URLs for broken links.
 - `markdownlint *.md *.mdx` — validates Markdown syntax, fenced code block languages, and heading hierarchy.
-- `rg -n "(sk_live_|ghp_|AKIA|http://localhost|TODO|FIXME)" *.md *.mdx` — catches leaked token prefixes, unreplaced local URLs, and draft markers.
+- `rg -n "(sk_live_|ghp_|AKIA|localhost:[0-9]+|TODO|FIXME)" *.md *.mdx 2>/dev/null || true` — catches leaked token prefixes, unreplaced local URLs, and draft markers.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

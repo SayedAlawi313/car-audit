@@ -3,7 +3,7 @@ id: knowledge-and-communication/learning-and-habits/exam-and-certification-prep
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [exam-prep, certifications, active-recall, spaced-repetition, study-plans]
-file_types: ["*.md", "*.csv", "*.xlsx"]
+file_types: ["*.xlsx", "*study-plan*", "*study_plan*", "*exam*"]
 ---
 # Domain Playbook: Exam and Certification Prep
 *Covers: Professional certifications, licensing boards, graduate entrance exams, mock-test schedules, and score-recovery plans.*
@@ -42,7 +42,7 @@ python3 -c "import csv; total=sum(float(r['weight_pct']) for r in csv.DictReader
 python3 -c "import csv; rows=list(csv.DictReader(open('study_plan.csv'))); tot=sum(float(r['hours']) for r in rows); act=sum(float(r['hours']) for r in rows if r['mode'] in ('practice','lab','mock','review')); print(f'Active={act/tot:.1%}'); assert act/tot>=0.55"
 
 # 3. Check error log and study plan for untagged misses or TBD placeholders
-rg -n -i "TBD|TODO|untagged" study_plan.* error_log.* *.md
+rg -n -i "TBD 2>/dev/null |TODO|untagged" study_plan.* error_log.* *.md || true
 ```
 
 ## Typical Failures

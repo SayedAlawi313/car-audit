@@ -42,61 +42,42 @@ No strict foundational blocker (the plan is executable if pace and prior knowled
 
 ## Final Report (Shown to User)
 
-#### 0. Grounding & Stress-Test Log
-- **Scope & Simulated Scenarios:** Mapped all 6 plan elements (`S1`–`S6`). Walked day-by-day as a first-time learner, a rushed learner (1 h/day), and a learner with 40% prior knowledge. Ran 8 scenarios: zero-baseline start, 2-hour reading+note-rewrite load per chapter, 2-day Week-2 interruption, 45% Mock 1 score, 30-day calendar arithmetic, 14-day retention gap on Week-1 chapters, skipped Week-3 session, and Days 29–30 pre-exam state. All hour and day totals were computed (`40 h` over 20 study days).
-- **Critical Friction or Failure Points Caught:** (1) First test of understanding occurs on Day 15 (`S4`), leaving no early feedback or spacing (see `C1`); (2) Full color-coded note rewrites consume ~40–50% of each 2-hour block on passive transcription without testing recall (see `R1`); (3) 20 study days leave Days 29–30 and all weekends unplanned with zero catch-up slack (see `C2`); (4) No remediation loop after a failing mock (`S5`, see `A2`); (5) No Day-1 baseline or exam topic-weight alignment (see `A1`). No foundational blocker found.
-- **Assumptions & Unverified Items:** Assumed Day 1 starts on a Monday and that textbook chapters match the exam syllabus (unstated). Mock exam duration and source are unspecified, so mock count per week was not evaluated.
+## CAR Audit Report — 30-Day Certification Study Plan
 
-#### 1. CHANGE (Refine, Fix & Optimize Existing Elements)
-- **[ID: C1] [Impact: High] — Interleave reading, same-day practice, and prior-day recall across Weeks 1–3**
-  - **Target:** `S2` ("Week 1: read chapters 1 to 5..."), `S3` ("Week 2: read chapters 6 to 10..."), and `S4` ("Week 3: do the practice problems for all chapters")
-  - **Observed Evidence / Repro:** Walkthrough, `S2` Mon through `S4` Tue: all 10 chapters are read passively before any problem is attempted; the first check on Chapter 3 occurs on Day 15, two weeks after reading it.
-  - **Current Problem:** Splitting reading and testing into separate multi-week phases hides weak topics for half the month and lets early chapters decay before first retrieval.
-  - **Proposed Change:** Replace the Week 1–3 phase split with a daily active-recall block across Days 1–20: `Read 1 chapter (60 min) → solve chapter practice problems closed-book (40 min) → active recall of yesterday's chapter without notes (20 min)`. Reserve Days 16–20 for targeted weak-chapter drills rather than first-pass problems.
-  - **Ripple Effects (Blast Radius):** Eliminates the standalone Week 3 problem phase and requires dropping full note rewrites (`R1`) so reading + practice fits inside 2 hours; integrates cleanly with the Day-1 topic map (`A1`).
-- **[ID: C2] [Impact: High] — Map the schedule to all 30 calendar days with built-in catch-up buffers**
-  - **Target:** `S1` ("Monday to Friday, 2 hours per day") and the Week 1–4 block boundaries
-  - **Observed Evidence / Repro:** Computed: 4 Mon–Fri weeks cover 20 study days ending Day 28, leaving Days 29–30 unplanned; Edge case (2-day interruption in Week 2): Chapters 9–10 remain unread when Week 3 begins because zero slack exists.
-  - **Current Problem:** Zero buffer makes any realistic disruption cascade into skipped exam topics, and the final 48 hours before the exam have no structure.
-  - **Proposed Change:** Rewrite the calendar as: 20 core weekday sessions + 4 weekend catch-up/review half-sessions (1 hour each Saturday; skipped if on track) + Days 29–30 fixed as light review only (error log + flashcards, zero new topics).
-  - **Ripple Effects (Blast Radius):** Total planned capacity shifts from `40 h` to `40–44 h` depending on buffer usage; protects `C1`'s daily sequence against 1–2 missed weekdays.
+- **Verdict:** `REVISE`
+- **Scope & Playbooks:** 30-day study plan (`S1`–`S6`, 6 elements); routed via `playbooks/knowledge-and-communication/` (learning/study plan) + `catalogs/stress-scenarios.md`.
+- **Top Risk:** Splitting passive reading across Weeks 1–2 (`S2`–`S3`) and deferring all practice problems to Week 3 (`S4`) delays first feedback until Day 15 while consuming 40–50% of study blocks on passive note transcription.
 
-#### 2. ADD (Missing Safeguards, Capabilities & Polish)
-- **[ID: A1] [Priority: Must-Have] — Day-1 diagnostic quiz and exam topic-weight map**
-  - **Where It Fits:** Day 1, before starting Chapter 1 (`S2`).
-  - **Gap Observed:** Persona run (40% prior knowledge): learner spends 8+ hours re-studying chapters they already know while high-weight weak chapters get the same 2-hour cap as low-weight ones.
-  - **Value Added:** Directs study hours to high-weight weak areas from Day 1 and cuts wasted review on already-mastered chapters.
-  - **Implementation Sketch:** Spend Day 1 (90 min) taking a diagnostic quiz mapped against the official exam blueprint (blueprint weights unverified here—pull from exam guide). Tag every chapter `Weak / Medium / Strong`; allocate 2 sessions to `Weak` high-weight chapters and practice-only verification to `Strong` chapters. *Cost:* 1 session on Day 1, offset by skipping passive reading on `Strong` chapters and cutting note rewrites (`R1`).
-- **[ID: A2] [Priority: High-Value] — Post-mock remediation loop and error log**
-  - **Where It Fits:** `S5` (Week 4, immediately after each mock exam).
-  - **Gap Observed:** Worst-case scenario (Mock 1 scores 45%): the plan only says "take mock exams" with no rule for reviewing misses or deciding what to do next.
-  - **Value Added:** Converts mocks from passive scoreboards into a closed correction loop that raises scores before Day 30.
-  - **Implementation Sketch:** After every mock, log each missed question's concept onto a 1-page running error log, spend the next 2-hour block drilling only those concepts, and re-test them with 10 fresh problems before taking the next mock. *Cost:* Cuts total mock count by 1–2, which improves retention per mock taken.
+**System Map / Quantitative Ledger:**
+- Planned capacity: 4 weeks × 5 weekdays × 2 h = `40 h` across 20 study days (Days 29–30 and 4 weekends unplanned).
+- `S2`–`S3`: 20 h / 10 chapters = `2 h/chapter` for both reading and full color-coded note rewrites (zero recall buffer).
 
-#### 3. REMOVE (Bloat, Redundancy & Friction)
-- **[ID: R1] [Risk: Needs Adjustment] — Remove full color-coded chapter note rewrites**
-  - **Target:** `S2` and `S3` ("and rewrite full color-coded summary notes for every chapter")
-  - **Why It Should Go:** Transcribing entire chapters in color consumes ~40–50% of each 2-hour block on low-retention passive copying, pushing reading over budget and leaving zero room for daily practice (`C1`).
-  - **Cleanup Notes:** *Chesterton's fence:* Full summary notes exist to create a quick-reference review aid before the exam. Preserve that benefit at a fraction of the cost by keeping only the 1-page missed-concept error log generated from wrong answers (`A2`) and brief margin cues during reading; delete the rewrite clause from both Week 1 and Week 2 lines.
+### C — Critical Blockers
+- **`C1` [Schedule & Retrieval Loop]** — *Location:* `S2`–`S4` (Weeks 1–3) | *Trigger:* First-time learner follows Weeks 1–2 reading + note rewrites before any Week 3 practice
+  - *Failure Path:* All 10 chapters are read passively before any problem is attempted; Chapter 3 is not tested until Day 15 (14-day retention gap), hiding weak topics until half the month is gone.
+  - *Fix:* Replace the Week 1–3 phase split with daily interleaved blocks across Days 1–20: `Read 1 chapter (60 min) -> closed-book chapter problems (40 min) -> prior-day recall without notes (20 min)`, reserving Days 16–20 for weak-chapter drills. | *Verify:* Every chapter is tested same-day and recalled next-day (`Confidence Level: INFERRED`).
+- **`C2` [30-Day Calendar Slack]** — *Location:* `S1` ("Monday to Friday, 2 hours per day") | *Trigger:* Any 2-day weekday interruption in Weeks 1–3
+  - *Failure Path:* 4 Mon–Fri weeks equal 20 study days ending Day 28; with zero catch-up slack, missing 2 days leaves Chapters 9–10 unread when Week 3 begins and leaves Days 29–30 unstructured.
+  - *Fix:* Map all 30 calendar days: 20 core weekday sessions + 4 optional 1-hour Saturday catch-up blocks (skipped if on track) + Days 29–30 fixed as light error-log/flashcard review only. | *Verify:* Calendar accounts for Days 1–30 with >= 4 h catch-up margin (`Confidence Level: INFERRED`).
 
-### Execution Summary Table
-| Rank | ID | Action | Category | Impact | Effort (Low/Med/High) | Key Target |
-|---|---|---|---|---|---|---|
-| 1 | C1 | Interleave reading, same-day practice, and prior-day recall | Change | High | Med | `S2`–`S4` (Weeks 1–3) |
-| 2 | R1 | Drop full color-coded chapter note rewrites | Remove | High | Low | `S2`–`S3` note clauses |
-| 3 | C2 | Map full 30-day calendar with weekend catch-up buffers | Change | High | Low | `S1` Mon–Fri schedule |
-| 4 | A1 | Add Day-1 diagnostic and exam topic-weight map | Add | High | Low | Before `S2` (Day 1) |
-| 5 | A2 | Add post-mock remediation loop and 1-page error log | Add | Medium | Low | `S5` (Week 4 mocks) |
+### A — Assumptions & Hidden Risks
+- **`A1` [Uniform Chapter Effort & Blueprint Fit]** — *Location:* `S2`–`S3` | *Implicit Assumption:* Learner has 0% prior knowledge and textbook chapters map 1:1 to exam weights
+  - *Stress Outcome:* A learner with 40% prior knowledge wastes 8+ hours transcribing known chapters while high-weight weak chapters get the same 2-hour cap as low-weight ones.
+  - *Mitigation:* Run a 90-min Day-1 diagnostic against the official exam blueprint; tag chapters `Weak / Medium / Strong`, allocate 2 sessions to `Weak` high-weight chapters, and use practice-only checks on `Strong` chapters (`Confidence Level: INFERRED`).
+- **`A2` [Post-Mock Dead End]** — *Location:* `S5` (Week 4: "take mock exams") | *Implicit Assumption:* Taking mocks alone raises scores without a remediation rule
+  - *Stress Outcome:* Scoring 45% on Mock 1 triggers no targeted review, causing repeated misses across subsequent mocks.
+  - *Mitigation:* After each mock, log missed concepts to a 1-page error log, drill only those concepts for the next 2-hour block, and pass 10 fresh problems before the next mock (`Confidence Level: INFERRED`).
 
-Tell me which IDs to apply, e.g., `C1, R1, C2`.
+### R — Refinements & Hardening
+- **`R1` [Study Plan]** — *Location:* `S2`–`S3` ("rewrite full color-coded summary notes for every chapter") | *Improvement:* Drop full color-coded note rewrites (consuming ~40–50% of each 2 h block on passive transcription) and preserve the quick-reference benefit via `A2`'s 1-page missed-concept error log (`Confidence Level: INFERRED`).
+
+Tell me which IDs to apply (e.g., C1, A2, R1) — or reply "apply all" / "apply blockers".
 
 ---
 
 ## Calibration Notes (Why This Example Works)
 
-- **No double-counting:** Replacing the Week 1–3 phase split lives solely in `C1`; `R1` removes a genuinely separate low-ROI activity (full note rewrites).
-- **Chesterton's fence honored:** `R1` identifies why notes existed (quick review) and replaces that function via `A2`'s 1-page error log.
+- **v3.0 Schema Alignment:** Uses `Verdict`, `Scope & Playbooks`, `Top Risk`, `System Map / Quantitative Ledger`, `### C`, `### A`, `### R`, `Confidence Level`, and the exact Step 6 footer.
+- **No double-counting:** Replacing the Week 1–3 phase split lives in `C1`; `R1` removes a separate low-ROI activity (full note rewrites) while honoring Chesterton's fence via `A2`'s 1-page error log.
 - **Computed arithmetic:** The 20-day vs. 30-day gap and 2 h/chapter load were calculated, not guessed.
-- **Adds pay their way:** `A1` and `C1` offset time via `R1` and skipping `Strong` chapters.
-- **Clean table mapping:** `A1` (`Must-Have`) maps to `High`; `R1` (`Needs Adjustment`) maps to `High` (benefit of removal, not risk).
-- **Stops cleanly at the table.**
+- **Clean stop:** Ends at the Step 6 footer without applying edits.

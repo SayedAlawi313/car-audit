@@ -6,87 +6,568 @@
   <title>CAR Audit — Universal Life &amp; Systems Atlas Explorer</title>
   <style>
     :root {
-      --bg:#0b0f17; --bg-elev:#111827; --bg-card:#161f30; --bg-hover:#1d283d;
-      --border:#263248; --text:#e5edf7; --muted:#93a3bc; --accent:#38bdf8;
-      --accent-soft:rgba(56,189,248,.14); --green:#34d399; --code-bg:#090d14;
-      --shadow:0 10px 30px rgba(0,0,0,.35);
-      --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
-      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+      --bg: #0b0f17;
+      --bg-elev: #111827;
+      --bg-card: #161f30;
+      --bg-hover: #1d283d;
+      --border: #263248;
+      --text: #e5edf7;
+      --muted: #93a3bc;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --code-bg: #090d14;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
     html[data-theme="light"] {
-      --bg:#f8fafc; --bg-elev:#fff; --bg-card:#fff; --bg-hover:#f1f5f9;
-      --border:#e2e8f0; --text:#0f172a; --muted:#475569; --accent:#0284c7;
-      --accent-soft:rgba(2,132,199,.1); --green:#059669; --code-bg:#f1f5f9;
-      --shadow:0 8px 24px rgba(15,23,42,.08);
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --green: #059669;
+      --code-bg: #f1f5f9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.5; }
-    a { color:var(--accent); text-decoration:none; }
-    a:hover { text-decoration:underline; }
-    header { position:sticky; top:0; z-index:20; background:var(--bg-elev); border-bottom:1px solid var(--border); padding:14px 20px; }
-    .header-inner { max-width:1440px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
-    .brand h1 { margin:0; font-size:1.15rem; }
-    .brand p { margin:2px 0 0; font-size:.82rem; color:var(--muted); }
-    .header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); color:var(--text); font-size:.82rem; font-weight:500; cursor:pointer; }
-    .btn:hover { background:var(--bg-hover); text-decoration:none; }
-    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .btn-primary:hover { opacity:.92; background:var(--accent); }
-    .controls { max-width:1440px; margin:16px auto 0; padding:0 20px; display:flex; flex-direction:column; gap:12px; }
-    .search-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-    .search-wrap { position:relative; flex:1; min-width:260px; }
-    .search-input { width:100%; padding:10px 44px 10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--bg-elev); color:var(--text); font-size:.95rem; outline:none; }
-    .search-input:focus { border-color:var(--accent); }
-    .kbd { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-family:var(--mono); font-size:.72rem; color:var(--muted); border:1px solid var(--border); border-radius:5px; padding:2px 6px; pointer-events:none; }
-    .stats-bar { font-size:.84rem; color:var(--muted); display:flex; gap:12px; align-items:center; }
-    .pills { display:flex; flex-wrap:wrap; gap:8px; }
-    .pill { padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg-elev); color:var(--muted); font-size:.8rem; font-weight:500; cursor:pointer; }
-    .pill:hover { background:var(--bg-hover); color:var(--text); }
-    .pill.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
-    .layout { max-width:1440px; margin:16px auto 32px; padding:0 20px; display:grid; grid-template-columns:290px 1fr; gap:18px; align-items:start; }
-    aside.sidebar { background:var(--bg-elev); border:1px solid var(--border); border-radius:12px; padding:12px; position:sticky; top:84px; max-height:calc(100vh - 104px); overflow-y:auto; }
-    .sidebar h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:4px 6px 10px; }
-    .tree-pillar { margin-bottom:10px; }
-    .tree-pillar-btn, .tree-sub-btn { width:100%; text-align:left; background:transparent; border:none; border-radius:6px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
-    .tree-pillar-btn { color:var(--text); font-weight:600; font-size:.86rem; padding:6px 8px; }
-    .tree-pillar-btn:hover, .tree-pillar-btn.active { background:var(--bg-hover); }
-    .tree-sub-list { list-style:none; margin:2px 0 4px 10px; padding:0 0 0 8px; border-left:1px solid var(--border); }
-    .tree-sub-btn { color:var(--muted); font-size:.8rem; padding:4px 8px; }
-    .tree-sub-btn:hover { background:var(--bg-hover); color:var(--text); }
-    .tree-sub-btn.active { background:var(--accent-soft); color:var(--accent); font-weight:600; }
-    .count-badge { font-family:var(--mono); font-size:.72rem; color:var(--muted); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
-    .card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; cursor:pointer; transition:border-color .15s,transform .1s; }
-    .card:hover { border-color:var(--accent); transform:translateY(-1px); }
-    .card-meta { font-family:var(--mono); font-size:.72rem; color:var(--accent); word-break:break-word; }
-    .card h3 { margin:4px 0 0; font-size:1rem; line-height:1.3; }
-    .card p { margin:6px 0 0; font-size:.84rem; color:var(--muted); }
-    .tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
-    .tag { font-size:.72rem; padding:2px 7px; border-radius:6px; background:var(--bg-hover); color:var(--muted); border:1px solid var(--border); }
-    .card-actions { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border); }
-    .card-actions .btn { padding:4px 9px; font-size:.76rem; }
-    .empty-state { grid-column:1/-1; padding:40px 20px; text-align:center; background:var(--bg-elev); border:1px dashed var(--border); border-radius:12px; color:var(--muted); }
-    .modal-backdrop { position:fixed; inset:0; z-index:50; background:rgba(2,6,23,.72); display:none; align-items:center; justify-content:center; padding:20px; }
-    .modal-backdrop.open { display:flex; }
-    .modal { width:min(980px,100%); max-height:90vh; background:var(--bg-elev); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden; }
-    .modal-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
-    .modal-title-group h2 { margin:0; font-size:1.1rem; }
-    .modal-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .modal-body { padding:18px 22px; overflow-y:auto; font-size:.92rem; }
-    .md-rendered h1, .md-rendered h2, .md-rendered h3 { margin:1em 0 .4em; }
-    .md-rendered h1 { font-size:1.35rem; margin-top:0; }
-    .md-rendered h2 { font-size:1.1rem; border-bottom:1px solid var(--border); padding-bottom:4px; }
-    .md-rendered ul { padding-left:20px; }
-    .md-rendered code { font-family:var(--mono); font-size:.84em; background:var(--code-bg); padding:2px 5px; border-radius:4px; }
-    .md-rendered pre { background:var(--code-bg); border:1px solid var(--border); padding:12px; border-radius:8px; overflow-x:auto; }
-    .md-rendered pre code { background:transparent; padding:0; }
-    .md-rendered table { width:100%; border-collapse:collapse; margin:10px 0; font-size:.84rem; }
-    .md-rendered th, .md-rendered td { border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top; }
-    .md-rendered th { background:var(--bg-hover); }
-    .raw-pre { white-space:pre-wrap; word-break:break-word; font-family:var(--mono); font-size:.82rem; background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:14px; margin:0; }
-    .toast { position:fixed; bottom:20px; right:20px; z-index:80; background:var(--green); color:#052e16; font-weight:600; font-size:.84rem; padding:9px 14px; border-radius:8px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .2s; }
-    .toast.show { opacity:1; }
-    @media (max-width:900px) { .layout { grid-template-columns:1fr; } aside.sidebar { position:static; max-height:280px; } }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+    }
+
+    html[data-theme="light"] .btn-primary {
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    .controls {
+      max-width: 1440px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 44px 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .kbd {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      pointer-events: none;
+    }
+
+    .stats-bar {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .layout {
+      max-width: 1440px;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    aside.sidebar {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 4px 6px 10px;
+    }
+
+    .tree-pillar {
+      margin-bottom: 10px;
+    }
+
+    .tree-pillar-btn,
+    .tree-sub-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tree-pillar-btn {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 6px 8px;
+    }
+
+    .tree-pillar-btn:hover,
+    .tree-pillar-btn.active {
+      background: var(--bg-hover);
+    }
+
+    .tree-sub-list {
+      list-style: none;
+      margin: 2px 0 4px 10px;
+      padding: 0 0 0 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    .tree-sub-btn {
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 4px 8px;
+    }
+
+    .tree-sub-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .tree-sub-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .count-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .card-meta {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    .card h3 {
+      margin: 4px 0 0;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .card p {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-hover);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-actions .btn {
+      padding: 4px 9px;
+      font-size: 0.76rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 40px 20px;
+      text-align: center;
+      background: var(--bg-elev);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(980px, 100%);
+      max-height: 90vh;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title-group h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .modal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+    }
+
+    .md-rendered h1,
+    .md-rendered h2,
+    .md-rendered h3,
+    .md-rendered h4,
+    .md-rendered h5,
+    .md-rendered h6 {
+      margin: 1em 0 0.4em;
+    }
+
+    .md-rendered h1 {
+      font-size: 1.35rem;
+      margin-top: 0;
+    }
+
+    .md-rendered h2 {
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .md-rendered ul,
+    .md-rendered ol {
+      padding-left: 22px;
+    }
+
+    .md-rendered blockquote {
+      margin: 10px 0;
+      padding: 6px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-hover);
+      color: var(--muted);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .md-rendered hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .md-rendered code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .md-rendered pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    .md-rendered pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    .md-rendered table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.84rem;
+    }
+
+    .md-rendered th,
+    .md-rendered td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .md-rendered th {
+      background: var(--bg-hover);
+    }
+
+    .raw-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 9px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside.sidebar {
+        position: static;
+        max-height: 280px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -105,28 +586,41 @@
       </div>
     </div>
   </header>
+
   <section class="controls">
     <div class="search-row">
       <div class="search-wrap">
-        <input id="searchInput" class="search-input" type="search" placeholder="Search playbooks by title, tag, ID, or topic (e.g. apis, pricing, marathon, kitchen)..." autocomplete="off" />
-        <span class="kbd">/</span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          aria-label="Search playbooks"
+          placeholder="Search playbooks by title, tag, file type, ID, or topic (e.g. *.ts, apis, pricing, marathon)..."
+          autocomplete="off"
+        />
+        <span class="kbd" aria-hidden="true">/</span>
       </div>
       <div class="stats-bar">
-        <span id="visibleCount">0 leaves shown</span>
+        <span id="visibleCount" aria-live="polite">0 leaves shown</span>
         <button class="btn" id="clearFiltersBtn" type="button">Reset Filters</button>
       </div>
     </div>
     <div class="pills" id="pillarPills"></div>
   </section>
+
   <main class="layout">
     <aside class="sidebar">
       <h2>Subdomain Tree</h2>
       <div id="subdomainTree"></div>
-      <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
-      <button class="tree-sub-btn" id="fallbackBtn" type="button"><span>_first-principles-fallback.md</span><span class="count-badge">fallback</span></button>
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 12px 0;" />
+      <button class="tree-sub-btn" id="fallbackBtn" type="button">
+        <span>_first-principles-fallback.md</span>
+        <span class="count-badge">fallback</span>
+      </button>
     </aside>
     <section class="grid" id="leafGrid"></section>
   </main>
+
   <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header">
@@ -145,32 +639,104 @@
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    const RAW_BASE = "https://raw.githubusercontent.com/Toroko0/car-audit/main";
-    const GH_REPO = "https://github.com/Toroko0/car-audit";
-    const state = { tree: null, baseSkill: "../skill", pillar: "all", sub: "all", q: "", leaf: null, md: "", raw: false };
+    const ghPagesRepo = (() => {
+      if (typeof location !== "undefined" && location.hostname && location.hostname.endsWith(".github.io")) {
+        const owner = location.hostname.split(".")[0];
+        const parts = location.pathname.split("/").filter(Boolean);
+        const repo = parts[0] || "car-audit";
+        if (owner && repo) {
+          return `${owner}/${repo}`;
+        }
+      }
+      return "Toroko0/car-audit";
+    })();
+
+    const RAW_BASE = `https://raw.githubusercontent.com/${ghPagesRepo}/main`;
+    const GH_REPO = `https://github.com/${ghPagesRepo}`;
+
+    const state = {
+      tree: null,
+      baseSkill: "../skill",
+      pillar: "all",
+      sub: "all",
+      q: "",
+      leaf: null,
+      md: "",
+      raw: false
+    };
+
+    let lastFocusedEl = null;
+
     const $ = (id) => document.getElementById(id);
     const el = {
-      subtitle: $("atlasSubtitle"), pills: $("pillarPills"), tree: $("subdomainTree"),
-      grid: $("leafGrid"), search: $("searchInput"), count: $("visibleCount"),
-      clear: $("clearFiltersBtn"), theme: $("themeToggleBtn"), copyAll: $("copyGlobalPromptBtn"),
-      fallback: $("fallbackBtn"), modal: $("previewModal"), mTitle: $("modalTitle"),
-      mPath: $("modalPath"), mBody: $("modalBody"), toggleRaw: $("toggleRawBtn"),
-      copyLeaf: $("copyLeafPromptBtn"), contrib: $("contributeLeafLink"),
-      ghLeaf: $("githubLeafLink"), close: $("closeModalBtn"), toast: $("toast")
+      subtitle: $("atlasSubtitle"),
+      pills: $("pillarPills"),
+      tree: $("subdomainTree"),
+      grid: $("leafGrid"),
+      search: $("searchInput"),
+      count: $("visibleCount"),
+      clear: $("clearFiltersBtn"),
+      theme: $("themeToggleBtn"),
+      copyAll: $("copyGlobalPromptBtn"),
+      fallback: $("fallbackBtn"),
+      modal: $("previewModal"),
+      mTitle: $("modalTitle"),
+      mPath: $("modalPath"),
+      mBody: $("modalBody"),
+      toggleRaw: $("toggleRawBtn"),
+      copyLeaf: $("copyLeafPromptBtn"),
+      contrib: $("contributeLeafLink"),
+      ghLeaf: $("githubLeafLink"),
+      close: $("closeModalBtn"),
+      toast: $("toast")
     };
-    const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-    const toast = (m) => { el.toast.textContent = m; el.toast.classList.add("show"); setTimeout(() => el.toast.classList.remove("show"), 2000); };
+
+    const esc = (s) =>
+      String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const fetchWithTimeout = (url) => {
+      const opts = { cache: "no-store" };
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        opts.signal = AbortSignal.timeout(8000);
+      }
+      return fetch(url, opts);
+    };
+
+    const toast = (m) => {
+      el.toast.textContent = m;
+      el.toast.classList.add("show");
+      setTimeout(() => el.toast.classList.remove("show"), 2000);
+    };
+
     async function copy(text, label) {
-      try { await navigator.clipboard.writeText(text); } catch {
-        const t = document.createElement("textarea"); t.value = text;
-        document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const t = document.createElement("textarea");
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand("copy");
+        t.remove();
       }
       toast(label || "Copied!");
     }
-    const globalPrompt = () => `Fetch ${RAW_BASE}/skill/SKILL.md and ${RAW_BASE}/skill/tree.json. Route to the 1-2 best-matching domain leaf playbooks for my artifact, load them from ${RAW_BASE}/skill/, and run a strict pre-execution CAR Audit.`;
-    const leafPrompt = (l) => `Fetch ${RAW_BASE}/skill/SKILL.md, ${RAW_BASE}/skill/modes/audit-pipeline.md, ${RAW_BASE}/skill/core/report-spec.md, and ${RAW_BASE}/skill/${l.path}. Audit the attached artifact strictly against "${l.title}" (${l.id}) and report blockers, fixes, and severity.`;
+
+    const globalPrompt = () =>
+      `Fetch ${RAW_BASE}/skill/SKILL.md and ${RAW_BASE}/skill/tree.json. Route to the 1-2 best-matching domain leaf playbooks for my artifact, load them from ${RAW_BASE}/skill/, and run a strict pre-execution CAR Audit.`;
+
+    const leafPrompt = (l) =>
+      `Fetch ${RAW_BASE}/skill/SKILL.md, ${RAW_BASE}/skill/modes/audit-pipeline.md, ${RAW_BASE}/skill/core/report-spec.md, and ${RAW_BASE}/skill/${l.path}. Audit the attached artifact strictly against "${l.title}" (${l.id}) and report blockers, fixes, and severity.`;
+
     function initTheme() {
       const saved = localStorage.getItem("car-audit-theme");
       const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
@@ -178,6 +744,7 @@
       document.documentElement.setAttribute("data-theme", t);
       el.theme.textContent = t === "light" ? "Dark Mode" : "Light Mode";
     }
+
     el.theme.onclick = () => {
       const cur = document.documentElement.getAttribute("data-theme") || "dark";
       const next = cur === "dark" ? "light" : "dark";
@@ -185,119 +752,530 @@
       localStorage.setItem("car-audit-theme", next);
       el.theme.textContent = next === "light" ? "Dark Mode" : "Light Mode";
     };
+
     el.copyAll.onclick = () => copy(globalPrompt(), "Copied Zero-Install Agent Prompt!");
+
     async function loadTree() {
-      for (const c of [{ t: "../skill/tree.json", b: "../skill" }, { t: `${RAW_BASE}/skill/tree.json`, b: `${RAW_BASE}/skill` }]) {
+      const candidates = [
+        { t: "./tree.json", b: "../skill" },
+        { t: "../skill/tree.json", b: "../skill" },
+        { t: `${RAW_BASE}/skill/tree.json`, b: `${RAW_BASE}/skill` }
+      ];
+      for (const c of candidates) {
         try {
-          const r = await fetch(c.t, { cache: "no-store" });
+          const r = await fetchWithTimeout(c.t);
           if (!r.ok) continue;
           const d = await r.json();
-          if (d && Array.isArray(d.pillars) && Array.isArray(d.leaves)) { state.tree = d; state.baseSkill = c.b; return; }
+          if (d && Array.isArray(d.pillars) && Array.isArray(d.leaves)) {
+            state.tree = d;
+            state.baseSkill = c.b;
+            return;
+          }
         } catch {}
       }
-      throw new Error("Unable to load skill/tree.json from ../skill/tree.json or GitHub raw fallback.");
+      if (typeof location !== "undefined" && location.protocol === "file:") {
+        throw new Error(
+          "Unable to load tree.json over file:// because browser CORS blocks local fetch(). Serve the repo with a local HTTP server (e.g. `python3 -m http.server 8000` or `npx serve .`) and open http://localhost:8000/docs/."
+        );
+      }
+      throw new Error("Unable to load tree.json from ./tree.json, ../skill/tree.json, or GitHub raw fallback.");
     }
+
+    function syncHash() {
+      const params = new URLSearchParams();
+      if (state.pillar !== "all") params.set("pillar", state.pillar);
+      if (state.sub !== "all") params.set("sub", state.sub);
+      if (state.q.trim()) params.set("q", state.q.trim());
+      if (state.leaf && el.modal.classList.contains("open")) {
+        params.set("leaf", state.leaf.id);
+      }
+      const next = params.toString();
+      const target = next ? `#${next}` : `${location.pathname}${location.search}`;
+      history.replaceState(null, "", target);
+    }
+
     function filtered() {
-      const q = state.q.trim().toLowerCase();
+      const tokens = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
       return state.tree.leaves.filter((l) => {
         if (state.pillar !== "all" && l.pillar !== state.pillar) return false;
         if (state.sub !== "all" && l.subdomain !== state.sub) return false;
-        if (!q) return true;
-        return [l.title, l.id, l.pillar, l.subdomain, l.covers, ...(l.tags || [])].join(" ").toLowerCase().includes(q);
+        if (!tokens.length) return true;
+        const hay = [
+          l.title,
+          l.id,
+          l.pillar,
+          l.subdomain,
+          l.covers,
+          ...(l.tags || []),
+          ...(l.file_types || [])
+        ]
+          .join(" ")
+          .toLowerCase();
+        return tokens.every((t) => hay.includes(t));
       });
     }
-    function renderPills() {
+
+    function buildPills() {
       const total = (state.tree.counts && state.tree.counts.leaves) || state.tree.leaves.length;
       el.pills.innerHTML = [
-        `<button class="pill ${state.pillar==="all"?"active":""}" data-p="all" type="button">All Pillars (${total})</button>`,
-        ...state.tree.pillars.map((p) => `<button class="pill ${state.pillar===p.id?"active":""}" data-p="${esc(p.id)}" type="button">${esc(p.title)} (${p.leaf_count})</button>`)
+        `<button class="pill" data-p="all" type="button" aria-pressed="false">All Pillars (${total})</button>`,
+        ...state.tree.pillars.map(
+          (p) =>
+            `<button class="pill" data-p="${esc(p.id)}" type="button" aria-pressed="false">${esc(p.title)} (${p.leaf_count})</button>`
+        )
       ].join("");
-      el.pills.querySelectorAll(".pill").forEach((b) => b.onclick = () => { state.pillar = b.dataset.p; state.sub = "all"; renderAll(); });
+
+      el.pills.querySelectorAll(".pill").forEach((b) => {
+        b.onclick = () => {
+          state.pillar = b.dataset.p;
+          state.sub = "all";
+          updateActiveStates();
+          renderGrid();
+          syncHash();
+        };
+      });
     }
-    function renderSidebar() {
-      el.tree.innerHTML = state.tree.pillars.map((p) => {
-        const subs = (p.subdomains || []).map((s) => `<li><button class="tree-sub-btn ${state.pillar===p.id&&state.sub===s.id?"active":""}" data-p="${esc(p.id)}" data-s="${esc(s.id)}" type="button"><span>${esc(s.title)}</span><span class="count-badge">${s.leaf_count}</span></button></li>`).join("");
-        return `<div class="tree-pillar"><button class="tree-pillar-btn ${state.pillar===p.id&&state.sub==="all"?"active":""}" data-p="${esc(p.id)}" type="button"><span>${esc(p.title)}</span><span class="count-badge">${p.leaf_count}</span></button><ul class="tree-sub-list">${subs}</ul></div>`;
-      }).join("");
-      el.tree.querySelectorAll(".tree-pillar-btn").forEach((b) => b.onclick = () => { state.pillar = b.dataset.p; state.sub = "all"; renderAll(); });
-      el.tree.querySelectorAll(".tree-sub-btn").forEach((b) => b.onclick = () => { state.pillar = b.dataset.p; state.sub = b.dataset.s; renderAll(); });
+
+    function buildSidebar() {
+      el.tree.innerHTML = state.tree.pillars
+        .map((p) => {
+          const subs = (p.subdomains || [])
+            .map(
+              (s) =>
+                `<li><button class="tree-sub-btn" data-p="${esc(p.id)}" data-s="${esc(s.id)}" type="button"><span>${esc(s.title)}</span><span class="count-badge">${s.leaf_count}</span></button></li>`
+            )
+            .join("");
+          return `<div class="tree-pillar"><button class="tree-pillar-btn" data-p="${esc(p.id)}" type="button"><span>${esc(p.title)}</span><span class="count-badge">${p.leaf_count}</span></button><ul class="tree-sub-list">${subs}</ul></div>`;
+        })
+        .join("");
+
+      el.tree.querySelectorAll(".tree-pillar-btn").forEach((b) => {
+        b.onclick = () => {
+          state.pillar = b.dataset.p;
+          state.sub = "all";
+          updateActiveStates();
+          renderGrid();
+          syncHash();
+        };
+      });
+
+      el.tree.querySelectorAll(".tree-sub-btn").forEach((b) => {
+        b.onclick = () => {
+          state.pillar = b.dataset.p;
+          state.sub = b.dataset.s;
+          updateActiveStates();
+          renderGrid();
+          syncHash();
+        };
+      });
     }
+
+    function updateActiveStates() {
+      el.pills.querySelectorAll(".pill").forEach((b) => {
+        const isActive = state.pillar === b.dataset.p;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+
+      el.tree.querySelectorAll(".tree-pillar-btn").forEach((b) => {
+        const isActive = state.pillar === b.dataset.p && state.sub === "all";
+        b.classList.toggle("active", isActive);
+      });
+
+      el.tree.querySelectorAll(".tree-sub-btn").forEach((b) => {
+        const isActive = state.pillar === b.dataset.p && state.sub === b.dataset.s;
+        b.classList.toggle("active", isActive);
+      });
+    }
+
     function renderGrid() {
       const list = filtered();
       el.count.textContent = `${list.length} of ${state.tree.leaves.length} leaves shown`;
-      if (!list.length) { el.grid.innerHTML = `<div class="empty-state">No playbooks matched your search/filter. Reset filters or open <code>_first-principles-fallback.md</code>.</div>`; return; }
-      el.grid.innerHTML = list.map((l) => `<article class="card" data-id="${esc(l.id)}"><div><div class="card-meta">${esc(l.id)}</div><h3>${esc(l.title)}</h3><p>${esc(l.covers||"")}</p></div><div><div class="tags">${(l.tags||[]).slice(0,5).map((t)=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="card-actions"><button class="btn cp-btn" data-id="${esc(l.id)}" type="button">Copy Prompt</button><span style="font-size:.76rem;color:var(--muted);">Preview &rarr;</span></div></div></article>`).join("");
-      el.grid.querySelectorAll(".cp-btn").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const l = state.tree.leaves.find((x)=>x.id===b.dataset.id); if (l) copy(leafPrompt(l), `Copied prompt for ${l.title}`); });
-      el.grid.querySelectorAll(".card").forEach((c) => c.onclick = () => { const l = state.tree.leaves.find((x)=>x.id===c.dataset.id); if (l) openPreview(l); });
+      if (!list.length) {
+        el.grid.innerHTML =
+          '<div class="empty-state">No playbooks matched your search/filter. Reset filters or open <code>_first-principles-fallback.md</code>.</div>';
+        return;
+      }
+
+      el.grid.innerHTML = list
+        .map(
+          (l) => `
+            <article class="card" tabindex="0" role="button" data-id="${esc(l.id)}">
+              <div>
+                <div class="card-meta">${esc(l.id)}</div>
+                <h3>${esc(l.title)}</h3>
+                <p>${esc(l.covers || "")}</p>
+              </div>
+              <div>
+                <div class="tags">${(l.tags || [])
+                  .slice(0, 5)
+                  .map((t) => `<span class="tag">${esc(t)}</span>`)
+                  .join("")}</div>
+                <div class="card-actions">
+                  <button class="btn cp-btn" data-id="${esc(l.id)}" type="button">Copy Prompt</button>
+                  <span style="font-size: 0.76rem; color: var(--muted);">Preview &rarr;</span>
+                </div>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+
+      el.grid.querySelectorAll(".cp-btn").forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const l = state.tree.leaves.find((x) => x.id === b.dataset.id);
+          if (l) copy(leafPrompt(l), `Copied prompt for ${l.title}`);
+        };
+      });
+
+      el.grid.querySelectorAll(".card").forEach((c) => {
+        const openCard = () => {
+          const l = state.tree.leaves.find((x) => x.id === c.dataset.id);
+          if (l) openPreview(l);
+        };
+        c.onclick = openCard;
+        c.onkeydown = (e) => {
+          if (e.target && e.target.closest("button, a")) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openCard();
+          }
+        };
+      });
     }
-    const fmtInline = (s) => s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>");
+
+    function fmtInline(s) {
+      const codeSpans = [];
+      let text = s.replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeSpans.length;
+        codeSpans.push(`<code>${code}</code>`);
+        return `\x00CODE${idx}\x00`;
+      });
+
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      });
+      text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+      return text.replace(/\x00CODE(\d+)\x00/g, (_, idx) => codeSpans[Number(idx)]);
+    }
+
     function renderMd(raw) {
       let body = raw.replace(/\r\n/g, "\n");
-      if (body.startsWith("---\n")) { const i = body.indexOf("\n---\n", 4); if (i !== -1) body = body.slice(i + 5); }
-      const out = []; let inCode = false, code = [], inList = false, inTbl = false, tbl = [];
-      const endList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+      if (body.startsWith("---\n")) {
+        const i = body.indexOf("\n---\n", 4);
+        if (i !== -1) body = body.slice(i + 5);
+      }
+
+      const out = [];
+      let inCode = false;
+      let code = [];
+      let listType = null;
+      let inTbl = false;
+      let tbl = [];
+      let inQuote = false;
+      let quoteLines = [];
+
+      const endList = () => {
+        if (listType) {
+          out.push(`</${listType}>`);
+          listType = null;
+        }
+      };
+
+      const endQuote = () => {
+        if (inQuote) {
+          out.push(`<blockquote>${quoteLines.map((q) => fmtInline(esc(q))).join("<br />")}</blockquote>`);
+          inQuote = false;
+          quoteLines = [];
+        }
+      };
+
       const endTbl = () => {
         if (!inTbl) return;
         const rows = tbl.filter((r) => !/^\|\s*[:\-| ]+\|\s*$/.test(r));
         if (rows.length) {
-          out.push("<table>" + rows.map((r, idx) => `<tr>${r.split("|").slice(1,-1).map((c)=>`<${idx===0?"th":"td"}>${fmtInline(esc(c.trim()))}</${idx===0?"th":"td"}>`).join("")}</tr>`).join("") + "</table>");
+          out.push(
+            "<table>" +
+              rows
+                .map(
+                  (r, idx) =>
+                    `<tr>${r
+                      .split("|")
+                      .slice(1, -1)
+                      .map((c) => `<${idx === 0 ? "th" : "td"}>${fmtInline(esc(c.trim()))}</${idx === 0 ? "th" : "td"}>`)
+                      .join("")}</tr>`
+                )
+                .join("") +
+              "</table>"
+          );
         }
-        inTbl = false; tbl = [];
+        inTbl = false;
+        tbl = [];
       };
+
       for (const ln of body.split("\n")) {
-        if (ln.startsWith("```")) { endList(); endTbl(); if (inCode) { out.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`); code=[]; inCode=false; } else inCode=true; continue; }
-        if (inCode) { code.push(ln); continue; }
-        if (/^\|.*\|\s*$/.test(ln.trim())) { endList(); inTbl = true; tbl.push(ln.trim()); continue; }
+        if (ln.startsWith("```")) {
+          endList();
+          endTbl();
+          endQuote();
+          if (inCode) {
+            out.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
+            code = [];
+            inCode = false;
+          } else {
+            inCode = true;
+          }
+          continue;
+        }
+        if (inCode) {
+          code.push(ln);
+          continue;
+        }
+
+        if (/^\|.*\|\s*$/.test(ln.trim())) {
+          endList();
+          endQuote();
+          inTbl = true;
+          tbl.push(ln.trim());
+          continue;
+        }
         endTbl();
-        const h = ln.match(/^(#{1,3})\s+(.*)$/);
-        if (h) { endList(); out.push(`<h${h[1].length}>${fmtInline(esc(h[2]))}</h${h[1].length}>`); continue; }
-        const li = ln.match(/^\s*[-*]\s+(.*)$/);
-        if (li) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${fmtInline(esc(li[1]))}</li>`); continue; }
+
+        const bq = ln.match(/^>\s?(.*)$/);
+        if (bq) {
+          endList();
+          inQuote = true;
+          quoteLines.push(bq[1]);
+          continue;
+        }
+        endQuote();
+
+        if (/^(?:-{3,}|\*{3,}|_{3,})\s*$/.test(ln.trim())) {
+          endList();
+          out.push("<hr />");
+          continue;
+        }
+
+        const h = ln.match(/^(#{1,6})\s+(.*)$/);
+        if (h) {
+          endList();
+          out.push(`<h${h[1].length}>${fmtInline(esc(h[2]))}</h${h[1].length}>`);
+          continue;
+        }
+
+        const oli = ln.match(/^\s*\d+\.\s+(.*)$/);
+        if (oli) {
+          if (listType !== "ol") {
+            endList();
+            out.push("<ol>");
+            listType = "ol";
+          }
+          out.push(`<li>${fmtInline(esc(oli[1]))}</li>`);
+          continue;
+        }
+
+        const uli = ln.match(/^\s*[-*]\s+(.*)$/);
+        if (uli) {
+          if (listType !== "ul") {
+            endList();
+            out.push("<ul>");
+            listType = "ul";
+          }
+          out.push(`<li>${fmtInline(esc(uli[1]))}</li>`);
+          continue;
+        }
+
         endList();
-        if (ln.trim()) out.push(`<p>${fmtInline(esc(ln))}</p>`);
+        if (ln.trim()) {
+          out.push(`<p>${fmtInline(esc(ln))}</p>`);
+        }
       }
-      endList(); endTbl();
+
+      endList();
+      endTbl();
+      endQuote();
       return `<div class="md-rendered">${out.join("\n")}</div>`;
     }
+
     function renderModal() {
-      el.mBody.innerHTML = state.raw ? `<pre class="raw-pre">${esc(state.md)}</pre>` : renderMd(state.md);
+      el.mBody.innerHTML = state.raw
+        ? `<pre class="raw-pre">${esc(state.md)}</pre>`
+        : renderMd(state.md);
       el.toggleRaw.textContent = state.raw ? "View Rendered" : "View Raw Markdown";
     }
+
+    function getModalFocusables() {
+      return Array.from(
+        el.modal.querySelectorAll(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((node) => node.offsetParent !== null);
+    }
+
+    function closeModal() {
+      if (!el.modal.classList.contains("open")) return;
+      el.modal.classList.remove("open");
+      state.leaf = null;
+      syncHash();
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
     async function openPreview(l) {
-      state.leaf = l; state.raw = false;
-      el.mTitle.textContent = l.title; el.mPath.textContent = `skill/${l.path}`;
+      if (!el.modal.classList.contains("open")) {
+        lastFocusedEl = document.activeElement;
+      }
+      state.leaf = l;
+      state.raw = false;
+      el.mTitle.textContent = l.title;
+      const ft =
+        Array.isArray(l.file_types) && l.file_types.length
+          ? ` · file_types: ${l.file_types.join(", ")}`
+          : "";
+      el.mPath.textContent = `skill/${l.path}${ft}`;
       el.ghLeaf.href = `${GH_REPO}/blob/main/skill/${l.path}`;
-      el.contrib.href = `${GH_REPO}/issues/new?template=learned-edge-case.yml&title=${encodeURIComponent(`[Learned Rule]: ${l.title}`)}`;
-      el.mBody.innerHTML = `<p style="color:var(--muted);">Loading ${esc(l.path)}...</p>`;
+      el.contrib.href = `${GH_REPO}/issues/new?template=learned-edge-case.yml&title=${encodeURIComponent(
+        `[Learned Rule]: ${l.title}`
+      )}`;
+      el.mBody.innerHTML = `<p style="color: var(--muted);">Loading ${esc(l.path)}...</p>`;
       el.modal.classList.add("open");
+      syncHash();
+      el.close.focus();
+
+      const urls = Array.from(new Set([`${state.baseSkill}/${l.path}`, `${RAW_BASE}/skill/${l.path}`]));
       let txt = null;
-      for (const u of [`${state.baseSkill}/${l.path}`, `${RAW_BASE}/skill/${l.path}`]) {
-        try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) { txt = await r.text(); break; } } catch {}
+      for (const u of urls) {
+        try {
+          const r = await fetchWithTimeout(u);
+          if (r.ok) {
+            txt = await r.text();
+            break;
+          }
+        } catch {}
       }
       state.md = txt ?? `Unable to fetch ${l.path}. Open on GitHub: ${GH_REPO}/blob/main/skill/${l.path}`;
       renderModal();
     }
-    el.toggleRaw.onclick = () => { state.raw = !state.raw; renderModal(); };
-    el.copyLeaf.onclick = () => state.leaf && copy(leafPrompt(state.leaf), `Copied prompt for ${state.leaf.title}`);
-    el.close.onclick = () => el.modal.classList.remove("open");
-    el.modal.onclick = (e) => { if (e.target === el.modal) el.modal.classList.remove("open"); };
-    el.fallback.onclick = () => openPreview({ id: "_first-principles-fallback", title: "First-Principles Fallback Playbook", path: (state.tree && state.tree.fallback) || "playbooks/_first-principles-fallback.md" });
-    el.search.oninput = () => { state.q = el.search.value; renderGrid(); };
-    el.clear.onclick = () => { state.pillar = "all"; state.sub = "all"; state.q = ""; el.search.value = ""; renderAll(); };
+
+    function applyHash() {
+      if (!state.tree) return;
+      const rawHash = location.hash.startsWith("#") ? location.hash.slice(1) : location.hash;
+      const params = new URLSearchParams(rawHash);
+      const p = params.get("pillar") || "all";
+      const s = params.get("sub") || "all";
+      const q = params.get("q") || "";
+      const leafId = params.get("leaf");
+
+      state.pillar = p === "all" || state.tree.pillars.some((x) => x.id === p) ? p : "all";
+      state.sub = s;
+      state.q = q;
+      el.search.value = q;
+
+      updateActiveStates();
+      renderGrid();
+
+      if (leafId) {
+        if (leafId === "_first-principles-fallback") {
+          openPreview({
+            id: "_first-principles-fallback",
+            title: "First-Principles Fallback Playbook",
+            path: (state.tree && state.tree.fallback) || "playbooks/_first-principles-fallback.md",
+            file_types: []
+          });
+        } else {
+          const match = state.tree.leaves.find((x) => x.id === leafId);
+          if (match) openPreview(match);
+        }
+      } else {
+        closeModal();
+      }
+    }
+
+    el.toggleRaw.onclick = () => {
+      state.raw = !state.raw;
+      renderModal();
+    };
+
+    el.copyLeaf.onclick = () =>
+      state.leaf && copy(leafPrompt(state.leaf), `Copied prompt for ${state.leaf.title}`);
+
+    el.close.onclick = closeModal;
+    el.modal.onclick = (e) => {
+      if (e.target === el.modal) closeModal();
+    };
+
+    el.fallback.onclick = () =>
+      openPreview({
+        id: "_first-principles-fallback",
+        title: "First-Principles Fallback Playbook",
+        path: (state.tree && state.tree.fallback) || "playbooks/_first-principles-fallback.md",
+        file_types: []
+      });
+
+    el.search.oninput = () => {
+      state.q = el.search.value;
+      renderGrid();
+      syncHash();
+    };
+
+    el.clear.onclick = () => {
+      state.pillar = "all";
+      state.sub = "all";
+      state.q = "";
+      el.search.value = "";
+      updateActiveStates();
+      renderGrid();
+      syncHash();
+    };
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== el.search) { e.preventDefault(); el.search.focus(); }
-      else if (e.key === "Escape") el.modal.classList.remove("open");
+      if (el.modal.classList.contains("open")) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeModal();
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusables = getModalFocusables();
+          if (focusables.length) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+      }
+
+      if (e.key === "/" && document.activeElement !== el.search && !el.modal.classList.contains("open")) {
+        e.preventDefault();
+        el.search.focus();
+      }
     });
-    function renderAll() { renderPills(); renderSidebar(); renderGrid(); }
+
+    window.addEventListener("hashchange", applyHash);
+
     (async () => {
       initTheme();
       try {
         await loadTree();
         const c = state.tree.counts || {};
-        el.subtitle.textContent = `${c.pillars||state.tree.pillars.length} Pillars · ${c.subdomains||30} Subdomains · ${c.routers||43} Routers · ${c.leaves||state.tree.leaves.length} Leaf Playbooks (schema v${state.tree.schema_version||"3.0.0"})`;
-        renderAll();
+        el.subtitle.textContent = `${c.pillars || state.tree.pillars.length} Pillars · ${c.subdomains || 30} Subdomains · ${c.routers || 43} Routers · ${c.leaves || state.tree.leaves.length} Leaf Playbooks (schema v${state.tree.schema_version || "3.0.0"})`;
+        buildPills();
+        buildSidebar();
+        applyHash();
       } catch (err) {
-        el.subtitle.textContent = "Failed to load skill/tree.json";
+        el.subtitle.textContent = "Failed to load tree.json";
         el.grid.innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
       }
     })();

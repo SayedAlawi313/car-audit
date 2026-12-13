@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/due-diligence-and-fact-che
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [due-diligence, fact-checking, verification, provenance, risk-audit]
-file_types: ["*.md", "*.csv", "*.xlsx", "*.pdf"]
+file_types: ["*.xlsx"]
 ---
 # Domain Playbook: Due Diligence and Fact-Checking
 *Covers: Vendor/investment/partner due diligence briefs, investigative fact-checking, claim-verification dossiers, and reputational/operational risk checks.*
@@ -53,7 +53,7 @@ file_types: ["*.md", "*.csv", "*.xlsx", "*.pdf"]
 
 ## Verification Commands
 - `lychee --no-progress *.md` — validates every registry, filing, and external evidence URL in the diligence dossier.
-- `rg -n "Unverified|TBD|Pending|pitch deck|press release" *.md *.csv` — surfaces unverified assertions and weak secondary citations before sign-off.
+- `rg -n "Unverified|TBD|Pending|pitch deck|press release" *.md *.csv 2>/dev/null || true` — surfaces unverified assertions and weak secondary citations before sign-off.
 - `python3 -c "import csv; r=list(csv.DictReader(open('claims.csv'))); print('Unverified:', sum(1 for x in r if x.get('status')!='Verified Primary'), '/', len(r))"` — quantifies primary-source verification coverage across the claim ledger.
 
 ## Learned Edge Cases

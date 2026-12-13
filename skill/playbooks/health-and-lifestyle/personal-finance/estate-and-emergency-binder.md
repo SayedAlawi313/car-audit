@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [estate, beneficiaries, power-of-attorney, will, emergency-binder]
 file_types: ["*.md", "*.csv", "*.pdf", "*estate*", "*binder*", "*beneficiar*"]
+risk_domain: financial
 ---
 # Domain Playbook: Estate & Emergency Binder
 
@@ -34,8 +35,15 @@ Run quantitative completeness, lock-out, and conflict-override checks:
 ## Verification Commands
 ```bash
 # Check estate binder files for unresolved placeholders or missing beneficiary fields
-rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *estate* *binder* *beneficiar* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*estate*.csv')+glob.glob('*beneficiar*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *estate* *binder* *beneficiar* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*estate*.csv')+glob.glob('*beneficiar*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

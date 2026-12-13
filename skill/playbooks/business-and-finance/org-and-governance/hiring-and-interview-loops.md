@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/hiring-and-interview-loops
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [hiring, interviewing, scorecards, calibration, recruiting]
-file_types: ["*.md", "*.csv", "*.xlsx", "*jd*", "*scorecard*", "*rubric*", "*interview*", "*hiring*"]
+file_types: ["*.xlsx", "*jd*", "*scorecard*", "*rubric*", "*interview*", "*hiring*"]
 ---
 # Domain Playbook: Hiring & Interview Loops
 

@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/startup-runway-and-burn-models
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [runway, burn-rate, cashflow, scenario-planning, hiring-plan]
-file_types: ["*.csv", "*.xlsx", "*runway*", "*burn*", "*cashflow*", "*financial*"]
+file_types: ["*.xlsx", "*runway*", "*burn*", "*cashflow*", "*financial*"]
 ---
 # Domain Playbook: Startup Runway & Burn Models
 

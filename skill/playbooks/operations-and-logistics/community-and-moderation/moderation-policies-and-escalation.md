@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/moderation-policies-and-es
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [moderation, policies, escalation, appeals, governance]
-file_types: ["*.md", "*policy*", "*conduct*", "*escalation*", "*runbook*"]
+file_types: ["*policy*", "*conduct*", "*escalation*", "*runbook*"]
 ---
 # Domain Playbook: Moderation Policies and Escalation
 
@@ -60,10 +60,10 @@ file_types: ["*.md", "*policy*", "*conduct*", "*escalation*", "*runbook*"]
 ## Verification Commands
 ```bash
 # Flag vague policy language or unfinished placeholders in CoC and escalation docs
-rg -ni "TBD|TODO|be nice|common sense|at our discretion" *policy* *conduct* *escalation* *.md
+rg -ni "TBD|TODO|be nice|common sense|at our discretion" *policy* *conduct* *escalation* *.md 2>/dev/null || true
 
 # Verify escalation runbooks define explicit SLA hours/minutes and independent appeal rules
-rg -n "SLA|hours|minutes|recus|appeal" *escalation* *runbook* *.md
+rg -n "SLA|hours|minutes|recus|appeal" *escalation* *runbook* *.md 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

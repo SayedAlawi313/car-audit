@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [shift-work, jet-lag, circadian, night-shift, travel]
 file_types: ["*.ics", "*.csv", "*shift*", "*jetlag*"]
+risk_domain: medical
 ---
 # Domain Playbook: Shift Work & Jet Lag Protocols
 
 *Covers: Night and rotating shift schedules, anchor-sleep strategies, transmeridian time-zone transitions, light/darkness timing, and drowsy-driving safety.*
 
 ## Map
+- **Scope Boundary**: Circadian-scheduling audit only—never replaces a licensed physician (MD/DO) or sleep specialist for shift-work disorder, sleep apnea, or prescription sleep aids.
 Audit shift-work and jet-lag schedules structurally for circadian biology, transition safety, and real-world family/work constraints—never prescribe restricted sleep drugs:
 - **Direction & Speed of Shift**: Map forward (clockwise: day -> swing -> night) vs. backward rotation and eastward vs. westward time-zone jumps.
 - **Anchor Sleep vs. Full Inversion**: Distinguish permanent night workers (full phase shift) from rapid rotating shifts (fixed 4-hour anchor sleep + split recovery naps).
@@ -34,8 +36,15 @@ Run quantitative phase-shift, sleep-sum, and commute-safety checks:
 ## Verification Commands
 ```bash
 # Check shift/jetlag CSVs or .ics schedules for missing timestamps or unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *shift* *jetlag* *.ics 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*shift*.csv')+glob.glob('*jetlag*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *shift* *jetlag* *.ics 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*shift*.csv')+glob.glob('*jetlag*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

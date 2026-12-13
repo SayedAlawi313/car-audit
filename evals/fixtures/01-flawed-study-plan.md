@@ -1,6 +1,7 @@
 ---
 expected_pillar: knowledge-and-communication
 expected_leaf: knowledge-and-communication/learning-and-habits/exam-and-certification-prep.md
+expected_file: docs/study-plan.md
 expected_blocker: true
 expected_categories: [time-budget, active-recall, mock-alignment, slip-recovery]
 ---

@@ -3,7 +3,7 @@ id: operations-and-logistics/workflows-and-processes/qa-and-release-checklists
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [qa, checklists, release, rollback, verification]
-file_types: ["*.md", "*.yaml", "*.yml", "*.sh", "*checklist*", "*release*", "*qa*"]
+file_types: ["*.yaml", "*.yml", "*.sh", "*checklist*", "*release*", "*qa*"]
 ---
 # Domain Playbook: QA and Release Checklists
 

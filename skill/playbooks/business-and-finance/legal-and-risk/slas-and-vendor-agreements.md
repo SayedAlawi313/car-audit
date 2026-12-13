@@ -3,7 +3,7 @@ id: business-and-finance/legal-and-risk/slas-and-vendor-agreements
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [sla, vendor-agreements, uptime, exit-rights, liability]
-file_types: ["*.pdf", "*.docx", "*.md", "*sla*", "*vendor*", "*msa*"]
+file_types: ["*.docx", "*sla*", "*vendor*", "*msa*"]
 ---
 # Domain Playbook: SLAs & Vendor Agreements
 
@@ -56,10 +56,10 @@ file_types: ["*.pdf", "*.docx", "*.md", "*sla*", "*vendor*", "*msa*"]
 ## Verification Commands
 ```bash
 # Scan SLA/MSA markdown or extracted contract text for ambiguous day/hour units, TBD markers, or uncapped remedies
-rg -ni "99\.9|business days|calendar days|sole and exclusive|unlimited|auto-renew|TBD|TODO" --glob "*.{md,txt}" .
+rg -ni "99\.9|business days|calendar days|sole and exclusive|unlimited|auto-renew|TBD|TODO" --glob "*.{md,txt}" . 2>/dev/null || true
 
 # Extract text from PDF/DOCX vendor agreements and search for notice periods and uplift caps
-python3 -c "import subprocess, sys; txt=subprocess.check_output(['pdftotext', sys.argv[1], '-']).decode(); import re; print(re.findall(r'.{0,60}(?:notice|uplift|99\.\d+|credit|terminat).{0,60}', txt, re.I)[:15])" agreement.pdf
+python3 -c "import subprocess, sys; txt=subprocess.check_output(['pdftotext', sys.argv[1], '-']).decode(); import re; print(re.findall(r'.{0,60}(?:notice|uplift|99\.\d+|credit|terminat).{0,60}', txt, re.I)[:15])" <target_file>
 ```
 
 ## Learned Edge Cases

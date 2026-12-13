@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/literature-reviews-and-evi
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [literature-review, evidence-synthesis, systematic-review, bias, meta-analysis]
-file_types: ["*.md", "*.tex", "*.bib", "*.csv"]
+file_types: ["*.tex", "*.bib"]
 ---
 # Domain Playbook: Literature Reviews and Evidence
 *Covers: Systematic/scoping reviews, evidence hierarchies, search strings, and methodological quality appraisals.*
@@ -54,7 +54,7 @@ file_types: ["*.md", "*.tex", "*.bib", "*.csv"]
 
 ## Verification Commands
 - `python3 -c "import csv; r=list(csv.DictReader(open('extraction.csv'))); print('Rows:', len(r), 'Missing DOI:', sum(1 for x in r if not x.get('doi')))"` — checks extraction table completeness and missing DOIs.
-- `rg -n "preprint|arXiv|medRxiv|bioRxiv" *.md *.bib` — ensures non-peer-reviewed preprints are explicitly tagged in synthesis tables.
+- `rg -n "preprint|arXiv|medRxiv|bioRxiv" *.md *.bib 2>/dev/null || true` — ensures non-peer-reviewed preprints are explicitly tagged in synthesis tables.
 - `lychee --no-progress *.md` — verifies all DOI and reference URLs resolve cleanly.
 
 ## Learned Edge Cases

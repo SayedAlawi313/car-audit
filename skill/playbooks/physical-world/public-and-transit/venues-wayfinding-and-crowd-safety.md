@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/venues-wayfinding-and-crowd-safety
 pillar: physical-world
 subdomain: public-and-transit
 tags: [crowd-safety, wayfinding, egress, venues, event-ops]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*venue*", "*egress*", "*layout*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*venue*", "*egress*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Venues, Wayfinding & Crowd Safety
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*venue*", "*egress*", "*layout
 *Covers: Ingress/egress throughput math, crowd density thresholds, pinch-point elimination, sightline wayfinding signage, emergency evacuation, and weather/power contingencies.*
 
 ## Map
+- **Scope Boundary**: Structural crowd-flow audit only—never replaces the Authority Having Jurisdiction (AHJ), fire marshal, or licensed crowd-safety/structural engineer signoff on occupant loads and egress.
 - **Perimeter & Arrival Screening**: Transit/parking drop-off -> ticket scan -> bag/security check -> plaza decompression before main doors.
 - **Circulation Spines & Cross-Flows**: Main concourses, stair/escalator landings, restroom/concession queues, and stage/field viewing bowls.
 - **Egress & Life-Safety Network**: Marked exit doors, crash-bar hardware, exterior assembly zones (`>= 30 m` clear of structure), and emergency vehicle fire lane (`>= 6 m` wide).
@@ -40,8 +42,15 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*venue*", "*egress*", "*layout
 ## Verification Commands
 ```bash
 # Check venue/egress CSVs and layout files for missing capacity/width calculations
-rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *venue* *egress* *layout* *.svg 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*venue*.csv')+glob.glob('*egress*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!)" *venue* *egress* *layout* *.svg 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*venue*.csv')+glob.glob('*egress*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

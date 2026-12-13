@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [relocation, moving, cost-of-living, lease, logistics]
 file_types: ["*.csv", "*.xlsx", "*.md", "*move*", "*relocation*", "*checklist*"]
+risk_domain: financial
 ---
 # Domain Playbook: Relocation & Moving Plans
 
 *Covers: Cross-city/country move budgeting, housing overlap timing, mover/broker vetting, administrative cutovers, and post-move social integration.*
 
 ## Map
+- **Scope Boundary**: Logistics and cost-comparison audit only—never replaces a licensed real-estate attorney or CPA for lease/purchase contracts or multi-state tax-nexus rules.
 Audit relocation plans as multi-week critical-path logistics, financial-buffer, and social-reconstruction projects:
 - **True Cost-of-Living & Tax Delta**: Compare rent/mortgage, state/local income taxes, auto insurance, childcare, utilities, and commute costs—not headline rent alone.
 - **Lease, Sale & Overlap Critical Path**: Map current notice deadlines, security-deposit return timelines, new lease/closing dates, and temporary gap housing if dates slip.
@@ -34,9 +36,16 @@ Run quantitative move-budget, critical-path slip, and housing-overlap checks:
 ## Verification Commands
 ```bash
 # Check move budget/checklist files for unresolved placeholders or missing dates
-rg -n "(TBD|TODO|PLACEHOLDER|#REF!|#VALUE!)" *move* *relocation* *checklist* 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!|#VALUE!)" *move* *relocation* *checklist* 2>/dev/null || true
 # Verify CSV move checklists have no empty owner/date columns
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*move*.csv')+glob.glob('*relocation*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+python3 -c "
+import csv, glob
+for f in glob.glob('*move*.csv')+glob.glob('*relocation*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

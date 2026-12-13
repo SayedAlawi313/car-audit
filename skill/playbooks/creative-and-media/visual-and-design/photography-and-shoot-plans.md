@@ -3,7 +3,7 @@ id: creative-and-media/visual-and-design/photography-and-shoot-plans
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [photography, shoot-plan, lighting, production, call-sheet]
-file_types: ["*.md", "*.csv", "*.xmp", "*call-sheet*", "*shot-list*"]
+file_types: ["*.xmp", "*call-sheet*", "*shot-list*"]
 ---
 # Domain Playbook: Photography and Shoot Plans
 
@@ -39,7 +39,7 @@ python3 -c "import csv; r=csv.DictReader(open('shot-list.csv')); print('Total mi
 exiftool -s -ImageSize -ColorSpace -WhiteBalance selects/*.jpg
 
 # Check for missing release flags or TBD contacts in call sheet
-rg -ni 'TBD|MISSING|UNCONFIRMED' call-sheet.md shot-list.csv
+rg -ni 'TBD 2>/dev/null |MISSING|UNCONFIRMED' call-sheet.md shot-list.csv || true
 ```
 
 ## Typical Failures

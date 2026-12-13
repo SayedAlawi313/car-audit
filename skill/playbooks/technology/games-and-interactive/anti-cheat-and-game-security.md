@@ -3,7 +3,7 @@ id: technology/games-and-interactive/anti-cheat-and-game-security
 pillar: technology
 subdomain: games-and-interactive
 tags: [anti-cheat, security, server-authority, telemetry, griefing]
-file_types: ["*.cs", "*.cpp", "*.h", "*.rs", "*.go", "*.ts", "*.lua"]
+file_types: ["*.cs", "*.cpp", "*.h", "*.rs", "*.go", "*.lua"]
 ---
 # Domain Playbook: Anti-Cheat and Game Security
 

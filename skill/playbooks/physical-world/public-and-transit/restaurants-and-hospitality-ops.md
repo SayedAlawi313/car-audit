@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/restaurants-and-hospitality-ops
 pillar: physical-world
 subdomain: public-and-transit
 tags: [restaurant, hospitality, kitchen-flow, seating, acoustics]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*kitchen*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*floorplan*", "*kitchen*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Restaurants & Hospitality Ops
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*kitchen*"]
 *Covers: Front-of-house seating density, FOH/BOH pass-through and dish-pit separation, delivery/takeout staging, service-station proximity, acoustic dBA control, and restroom queuing.*
 
 ## Map
+- **Scope Boundary**: Floor-flow and prep-ops audit only—never replaces the local health inspector, AHJ, or fire marshal for food-safety code, Type I hood suppression, or egress signoff.
 - **FOH Arrival & Waiting Zone**: Host stand, weather vestibule, wait bench, and separate third-party courier/takeout pickup rack outside dining sightlines.
 - **Dining Matrix & Service Aisles**: 2-top/4-top flexible tables, banquettes, server stations (water/silverware/POS), and ADA table distribution (`>= 5%`).
 - **The Pass & Kitchen Line**: Expo window, hot line, cold garde-manger, prep sink, walk-in cooler/dry storage path, and grease-trap cleanout access.
@@ -37,7 +39,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*kitchen*"]
 ## Verification Commands
 ```bash
 # Check restaurant/kitchen floorplans for unresolved placeholders or tight pinch aisles
-rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *floorplan* *kitchen* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *floorplan* *kitchen* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

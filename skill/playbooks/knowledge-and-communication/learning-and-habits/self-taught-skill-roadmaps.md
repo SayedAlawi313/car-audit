@@ -3,7 +3,7 @@ id: knowledge-and-communication/learning-and-habits/self-taught-skill-roadmaps
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [self-taught, skill-acquisition, roadmaps, deliberate-practice, projects]
-file_types: ["*.md", "*.csv"]
+file_types: []
 ---
 # Domain Playbook: Self-Taught Skill Roadmaps
 *Covers: Independent learning tracks for coding, design, data, trades, or creative skills without formal enrollment.*
@@ -36,7 +36,7 @@ file_types: ["*.md", "*.csv"]
 python3 -c "import csv; rows=list(csv.DictReader(open('roadmap.csv'))); tot=sum(float(r['hours']) for r in rows); build=sum(float(r['hours']) for r in rows if r['type']=='unguided-build'); print(f'Total={tot}h, Unguided={build/tot:.1%}'); assert build/tot>=0.50"
 
 # 2. Scan roadmap Markdown for TBD milestones or placeholder links
-rg -n -i "TBD|TODO|FIXME|example\.com" roadmap.md *.md
+rg -n -i "TBD 2>/dev/null |TODO|FIXME|example\.com" roadmap.md *.md || true
 
 # 3. Check external resource URLs in roadmap.md for link rot (HTTP >= 400)
 python3 -c "import re,urllib.request; urls=re.findall(r'https?://[^\s\)\>]+',open('roadmap.md').read()); [print(u, urllib.request.urlopen(urllib.request.Request(u,method='HEAD'),timeout=5).status) for u in urls]"

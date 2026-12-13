@@ -3,7 +3,7 @@ id: operations-and-logistics/workflows-and-processes/procurement-and-expense-wor
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [procurement, expenses, vendors, approvals, renewals]
-file_types: ["*.csv", "*.xlsx", "*.md", "*.yaml", "*.yml", "*procurement*", "*expense*", "*renewal*", "*po*"]
+file_types: ["*.xlsx", "*.yaml", "*.yml", "*procurement*", "*expense*", "*renewal*", "*po*"]
 ---
 # Domain Playbook: Procurement and Expense Workflows
 

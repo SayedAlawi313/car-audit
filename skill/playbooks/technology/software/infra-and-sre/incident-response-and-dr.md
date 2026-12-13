@@ -3,7 +3,7 @@ id: technology/software/infra-and-sre/incident-response-and-dr
 pillar: technology
 subdomain: software
 tags: [incident-response, disaster-recovery, runbooks, failover, postmortem]
-file_types: ["*.md", "*runbook*", "*postmortem*", "*.sh", "*.tf"]
+file_types: ["*runbook*", "*postmortem*", "*.sh", "*.tf"]
 ---
 # Domain Playbook: Incident Response & DR
 

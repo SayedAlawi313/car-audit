@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [stress, nervous-system, breathwork, vagal, regulation]
 file_types: []
+risk_domain: medical
 ---
 # Domain Playbook: Stress & Nervous System Routines
 

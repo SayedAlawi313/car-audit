@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/weddings-and-private-events
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [weddings, private-events, vendors, timeline, catering]
-file_types: ["*.csv", "*.xlsx", "*.md", "*timeline*", "*vendor*", "*seating*"]
+file_types: ["*.xlsx", "*timeline*", "*vendor*", "*seating*"]
 ---
 # Domain Playbook: Weddings and Private Events
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.md", "*timeline*", "*vendor*", "*seating*"]
 ## Verification Commands
 ```bash
 # Flag unconfirmed vendor details, missing phone numbers, or TBD timeline slots
-rg -n "TBD|TODO" *timeline* *vendor* *seating* *.md *.csv
+rg -n "TBD|TODO" *timeline* *vendor* *seating* *.md *.csv 2>/dev/null || true
 
 # Check vendor CSV for missing load_in_time, day_of_phone, or crew_meal_count
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["vendor"] for x in r if not x.get("load_in_time") or not x.get("day_of_phone") or not x.get("crew_meal_count")]; print("Incomplete vendor rows:", bad)' vendors.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["vendor"] for x in r if not x.get("load_in_time") or not x.get("day_of_phone") or not x.get("crew_meal_count")]; print("Incomplete vendor rows:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

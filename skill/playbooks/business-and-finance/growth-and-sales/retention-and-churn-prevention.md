@@ -3,7 +3,7 @@ id: business-and-finance/growth-and-sales/retention-and-churn-prevention
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [retention, churn, nrr, cohorts, customer-success]
-file_types: ["*.csv", "*.xlsx", "*.sql", "*.tsx", "*.md", "*churn*", "*retention*"]
+file_types: ["*.xlsx", "*.tsx", "*churn*", "*retention*"]
 ---
 # Domain Playbook: Retention & Churn Prevention
 
@@ -56,10 +56,10 @@ file_types: ["*.csv", "*.xlsx", "*.sql", "*.tsx", "*.md", "*churn*", "*retention
 ## Verification Commands
 ```bash
 # Search billing/cancel-flow code and SQL for dunning retries, save-offer cooldowns, and GRR/NRR formulas
-rg -n "GRR|NRR|cancel|dunning|cooldown|auto_renew|TBD|TODO" --glob "*.{sql,tsx,md,csv}" .
+rg -n "GRR|NRR|cancel|dunning|cooldown|auto_renew|TBD|TODO" --glob "*.{sql,tsx,md,csv}" . 2>/dev/null || true
 
 # Verify cohort retention CSV has no Month-N values > 100% for GRR or missing cohort_month keys
-python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r for r in rows if float(r.get('grr_pct',0)) > 100]; print('Invalid GRR > 100%:', len(bad))" cohorts.csv
+python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r for r in rows if float(r.get('grr_pct',0)) > 100]; print('Invalid GRR > 100%:', len(bad))" <target_file>
 ```
 
 ## Learned Edge Cases

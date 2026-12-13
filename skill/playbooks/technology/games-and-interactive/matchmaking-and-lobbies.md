@@ -3,7 +3,7 @@ id: technology/games-and-interactive/matchmaking-and-lobbies
 pillar: technology
 subdomain: games-and-interactive
 tags: [matchmaking, lobbies, mmr, queues, backfill]
-file_types: ["*.go", "*.rs", "*.ts", "*.cs", "*.cpp", "*.py"]
+file_types: ["*.go", "*.rs", "*.cs", "*.cpp"]
 ---
 # Domain Playbook: Matchmaking and Lobbies
 

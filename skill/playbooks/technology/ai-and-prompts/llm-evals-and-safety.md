@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/llm-evals-and-safety
 pillar: technology
 subdomain: ai-and-prompts
 tags: [evals, red-teaming, llm-as-judge, safety, regression-testing]
-file_types: ["*.py", "*.ts", "*.js", "*.jsonl", "*.yaml", "*.yml"]
+file_types: ["*.js", "*.jsonl", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: LLM Evals and Safety
 

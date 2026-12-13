@@ -3,7 +3,7 @@ id: business-and-finance/strategy-and-product/pricing-and-packaging
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [pricing, packaging, monetization, discounting, willingness-to-pay]
-file_types: ["*.csv", "*.xlsx", "*.md", "*pricing*", "*packaging*"]
+file_types: ["*.xlsx", "*pricing*", "*packaging*"]
 ---
 # Domain Playbook: Pricing & Packaging
 

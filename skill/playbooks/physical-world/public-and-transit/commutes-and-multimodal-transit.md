@@ -37,7 +37,7 @@ file_types: ["*.gpx", "*.csv", "*commute*", "*route*"]
 ## Verification Commands
 ```bash
 # Check commute/route CSVs for missing transfer buffers or unresolved leg durations
-rg -n "(TBD|TODO|PLACEHOLDER)" *commute* *route* 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER)" *commute* *route* 2>/dev/null || true
 # Validate GPX route files if present
 python3 -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) and print('OK:', f) for f in glob.glob('*.gpx')]"
 ```

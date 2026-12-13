@@ -38,7 +38,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*studio*", "*acoustic*", "*lighting*"]
 ## Verification Commands
 ```bash
 # Check studio/acoustic/lighting plans for unresolved placeholders or thin-foam anti-patterns
-rg -n "(TBD|TODO|PLACEHOLDER|egg-crate|2\.5 cm foam)" *studio* *acoustic* *lighting* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|egg-crate|2\.5 cm foam)" *studio* *acoustic* *lighting* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

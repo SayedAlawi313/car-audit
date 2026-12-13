@@ -3,7 +3,7 @@ id: technology/software/infra-and-sre/observability-and-alerting
 pillar: technology
 subdomain: software
 tags: [observability, slo, prometheus, tracing, alerting]
-file_types: ["*.yml", "*.yaml", "*.json", "*.promql", "*.tf", "*.py", "*.ts", "*.go"]
+file_types: ["*.yml", "*.yaml", "*.json", "*.promql", "*.tf", "*.go"]
 ---
 # Domain Playbook: Observability & Alerting
 

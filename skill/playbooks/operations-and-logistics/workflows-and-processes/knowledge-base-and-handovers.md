@@ -3,7 +3,7 @@ id: operations-and-logistics/workflows-and-processes/knowledge-base-and-handover
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [knowledge-base, runbooks, handover, documentation, continuity]
-file_types: ["*.md", "*runbook*", "*handover*", "*playbook*", "*wiki*"]
+file_types: ["*runbook*", "*handover*", "*playbook*", "*wiki*"]
 ---
 # Domain Playbook: Knowledge Base and Handovers
 

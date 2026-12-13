@@ -39,7 +39,7 @@ gltf_validator -r assets/*.glb assets/*.gltf
 usdchecker assets/hero.usdz
 
 # Scan ASCII glTF/USDA/scene manifests for hardcoded local user paths
-rg -n 'C:\\|/Users/|/home/' assets/*.gltf assets/*.usda
+rg -n 'C:\\ 2>/dev/null |/Users/|/home/' assets/*.gltf assets/*.usda || true
 ```
 
 ## Typical Failures

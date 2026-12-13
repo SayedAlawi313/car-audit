@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/board-updates-and-governance
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [board-updates, governance, investor-relations, reporting, fiduciary]
-file_types: ["*.pptx", "*.pdf", "*.md", "*.xlsx", "*board*", "*investor*", "*consent*"]
+file_types: ["*.pptx", "*.xlsx", "*board*", "*investor*", "*consent*"]
 ---
 # Domain Playbook: Board Updates & Governance
 

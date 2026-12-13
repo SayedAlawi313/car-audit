@@ -34,9 +34,16 @@ Run quantitative fragmentation, utilization, and fire-drill checks across a repr
 ## Verification Commands
 ```bash
 # Check .ics calendar exports for overlapping events or missing DTSTART/DTEND/SUMMARY
-rg -n "(BEGIN:VEVENT|DTSTART|DTEND|SUMMARY)" *.ics 2>/dev/null | head -n 40
+rg -n "(BEGIN:VEVENT|DTSTART|DTEND|SUMMARY)" *.ics 2>/dev/null | head -n 40 || true
 # Check schedule CSVs for empty time/duration fields or placeholders
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*calendar*.csv')+glob.glob('*schedule*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+python3 -c "
+import csv, glob
+for f in glob.glob('*calendar*.csv')+glob.glob('*schedule*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

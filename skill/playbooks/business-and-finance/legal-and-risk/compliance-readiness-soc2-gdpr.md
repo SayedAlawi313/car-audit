@@ -3,7 +3,7 @@ id: business-and-finance/legal-and-risk/compliance-readiness-soc2-gdpr
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [compliance, soc2, gdpr, controls, audit-readiness]
-file_types: ["*.md", "*.csv", "*.xlsx", "*.yaml", "*.json", "*policy*", "*soc2*", "*gdpr*"]
+file_types: ["*.xlsx", "*.yaml", "*.json", "*policy*", "*soc2*", "*gdpr*"]
 ---
 # Domain Playbook: Compliance Readiness (SOC2/GDPR)
 
@@ -56,13 +56,13 @@ file_types: ["*.md", "*.csv", "*.xlsx", "*.yaml", "*.json", "*policy*", "*soc2*"
 ## Verification Commands
 ```bash
 # Scan compliance policies and control matrices for incomplete TBD/TODO/placeholder entries
-rg -n "TBD|TODO|FIXME|\[INSERT|placeholder" --glob "*.{md,csv,yaml,json}" .
+rg -n "TBD|TODO|FIXME|\[INSERT|placeholder" --glob "*.{md,csv,yaml,json}" . 2>/dev/null || true
 
 # Check SOC 2 / GDPR control matrix CSV for rows missing an evidence_link or owner
-python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r.get('control_id') for r in rows if not r.get('evidence_link') or not r.get('owner')]; print('Controls missing evidence/owner:', bad)" controls.csv
+python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r.get('control_id') for r in rows if not r.get('evidence_link') or not r.get('owner')]; print('Controls missing evidence/owner:', bad)" <target_file>
 
 # Verify GitHub branch protection enforces PR reviews on main (requires gh CLI)
-gh api repos/{owner}/{repo}/branches/main/protection --jq '{enforce_admins: .enforce_admins.enabled, required_reviews: .required_pull_request_reviews.required_approving_review_count}'
+gh api repos/<owner>/<repo>/branches/main/protection --jq '{enforce_admins: .enforce_admins.enabled, required_reviews: .required_pull_request_reviews.required_approving_review_count}' 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

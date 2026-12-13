@@ -3,7 +3,7 @@ id: technology/hardware-and-robotics/iot-connectivity-and-ota
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [iot, ota, mqtt, battery-budget, fleet-management]
-file_types: ["*.c", "*.cpp", "*.rs", "*.py", "*.json", "*.bin"]
+file_types: ["*.c", "*.cpp", "*.rs", "*.json", "*.bin"]
 ---
 # Domain Playbook: IoT Connectivity and OTA
 

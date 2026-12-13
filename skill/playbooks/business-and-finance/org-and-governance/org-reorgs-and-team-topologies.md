@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/org-reorgs-and-team-topologies
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [org-design, reorgs, team-topologies, ownership, communication]
-file_types: ["*.md", "*.csv", "*.yaml", "*.yml", "*org*", "*topology*", "*ownership*"]
+file_types: ["*.yaml", "*.yml", "*org*", "*topology*", "*ownership*"]
 ---
 # Domain Playbook: Org Reorgs & Team Topologies
 

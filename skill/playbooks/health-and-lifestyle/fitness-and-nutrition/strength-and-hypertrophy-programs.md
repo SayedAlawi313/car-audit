@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [strength, hypertrophy, progressive-overload, volume, deload]
 file_types: ["*.csv", "*.xlsx", "*.json", "*workout*", "*program*", "*split*"]
+risk_domain: medical
 ---
 # Domain Playbook: Strength & Hypertrophy Programs
 
@@ -34,8 +35,15 @@ Run quantitative load, duration, and progression checks before week 1:
 ## Verification Commands
 ```bash
 # Validate workout CSV/JSON files for missing sets/reps/RPE fields or formula errors
-rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *workout* *program* *split* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*workout*.csv')+glob.glob('*program*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *workout* *program* *split* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*workout*.csv')+glob.glob('*program*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

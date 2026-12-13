@@ -3,7 +3,7 @@ id: creative-and-media/publishing/creator-sponsorships-and-media-kits
 pillar: creative-and-media
 subdomain: publishing
 tags: [sponsorships, media-kit, creator-economy, contracts, monetization]
-file_types: ["*.md", "*.pdf", "*.csv", "*.docx"]
+file_types: ["*media-kit*"]
 ---
 # Domain Playbook: Creator Sponsorships and Media Kits
 
@@ -55,11 +55,18 @@ file_types: ["*.md", "*.pdf", "*.csv", "*.docx"]
 ## Verification Commands
 ```bash
 # Flag high-risk contract clauses (perpetual rights, unlimited revisions) and placeholders
-rg -in "(perpetual|irrevocable|unlimited revisions|Net-60|Net-90|TBD|TODO)" *.md
+rg -in "(perpetual 2>/dev/null |irrevocable|unlimited revisions|Net-60|Net-90|TBD|TODO)" *.md || true
 # Verify sponsor tracking links include UTM parameters
-rg -n "https?://" *.md | rg -v "utm_"
+rg -n "https?://" *.md 2>/dev/null | rg -v "utm_" || true
 # Check CSV rate cards for missing fields or inconsistent CPM math
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+python3 -c "
+import csv, glob
+for f in glob.glob('*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() or 'TBD' in c.upper() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Learned Edge Cases

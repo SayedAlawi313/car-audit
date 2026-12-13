@@ -3,7 +3,7 @@ id: business-and-finance/growth-and-sales/referrals-and-viral-loops
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [referrals, viral-loops, k-factor, growth, fraud-prevention]
-file_types: ["*.md", "*.json", "*.ts", "*.tsx", "*.csv", "*referral*"]
+file_types: ["*.json", "*.tsx", "*referral*"]
 ---
 # Domain Playbook: Referrals & Viral Loops
 
@@ -55,10 +55,10 @@ file_types: ["*.md", "*.json", "*.ts", "*.tsx", "*.csv", "*referral*"]
 ## Verification Commands
 ```bash
 # Audit referral code/config for signup-only triggers, missing caps, or hardcoded promo values
-rg -n "user\.created|onSignup|max_rewards|referral_code|TBD|TODO" --glob "*.{ts,tsx,json,md}" .
+rg -n "user\.created|onSignup|max_rewards|referral_code|TBD|TODO" --glob "*.{ts,tsx,json,md}" . 2>/dev/null || true
 
 # Check referral ledger CSV for self-referrals (matching IP, domain, or +alias email)
-python3 -c "import csv, re, sys; norm=lambda e: re.sub(r'\+[^@]+','',e.lower().strip()); rows=list(csv.DictReader(open(sys.argv[1]))); dupes=[r for r in rows if norm(r.get('referrer_email',''))==norm(r.get('referee_email',''))]; print('Self-referrals:', len(dupes))" referrals.csv
+python3 -c "import csv, re, sys; norm=lambda e: re.sub(r'\+[^@]+','',e.lower().strip()); rows=list(csv.DictReader(open(sys.argv[1]))); dupes=[r for r in rows if norm(r.get('referrer_email',''))==norm(r.get('referee_email',''))]; print('Self-referrals:', len(dupes))" <target_file>
 ```
 
 ## Learned Edge Cases

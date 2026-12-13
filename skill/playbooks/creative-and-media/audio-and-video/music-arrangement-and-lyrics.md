@@ -3,7 +3,7 @@ id: creative-and-media/audio-and-video/music-arrangement-and-lyrics
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [music, songwriting, arrangement, lyrics, composition]
-file_types: ["*.md", "*.txt", "*.als", "*.rpp", "*.mid", "*.wav"]
+file_types: ["*.txt", "*.als", "*.rpp", "*.mid", "*.wav"]
 ---
 # Domain Playbook: Music Arrangement and Lyrics
 
@@ -55,7 +55,7 @@ file_types: ["*.md", "*.txt", "*.als", "*.rpp", "*.mid", "*.wav"]
 ## Verification Commands
 ```bash
 # Scan lyric and arrangement sheets for missing BPM/Key metadata or TBD markers
-rg -n "(BPM|Key|Time Signature|TBD|TODO|\[ \])" *.md *.txt
+rg -n "(BPM 2>/dev/null |Key|Time Signature|TBD|TODO|\[ \])" *.md *.txt || true
 # Compute chorus arrival time in seconds from BPM, beats-per-bar, and pre-chorus bars
 python3 -c "bpm, beats, bars = 120, 4, 24; print(f'Chorus 1 at {bars*beats*60/bpm:.1f}s')"
 # Verify demo/alt-mix WAV bounce durations and sample rates

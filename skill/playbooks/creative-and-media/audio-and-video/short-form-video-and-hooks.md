@@ -3,7 +3,7 @@ id: creative-and-media/audio-and-video/short-form-video-and-hooks
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [short-form, hooks, vertical-video, reels, retention]
-file_types: ["*.md", "*.srt", "*.vtt", "*.mp4", "*.mov"]
+file_types: ["*.srt", "*.vtt", "*.mp4", "*.mov"]
 ---
 # Domain Playbook: Short-Form Video and Hooks
 
@@ -57,7 +57,7 @@ file_types: ["*.md", "*.srt", "*.vtt", "*.mp4", "*.mov"]
 # Verify 9:16 (1080x1920) geometry and frame rate on rendered short-form clips
 for f in *.mp4 *.mov; do [ -f "$f" ] && ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$f"; done
 # Measure integrated loudness (LUFS) and true peak (dBTP)
-for f in *.mp4 *.mov; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done
+for f in *.mp4 *.mov; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done 2>/dev/null || true
 # Flag caption cues exceeding 5 words in SRT/VTT files
 python3 -c "import glob, re; [print(f, blk.splitlines()[0], len(blk.split())) for f in glob.glob('*.srt')+glob.glob('*.vtt') for blk in open(f).read().split('\n\n') if '-->' in blk and len(' '.join(blk.splitlines()[2:]).split()) > 5]"
 ```

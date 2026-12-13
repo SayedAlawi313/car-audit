@@ -3,7 +3,8 @@ id: physical-world/home-and-maintenance/home-renovation-and-contractor-plans
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [renovation, contractors, permits, critical-path, budgeting]
-file_types: ["*.csv", "*.xlsx", "*.dwg", "*.dxf", "*renovation*", "*schedule*", "*bom*"]
+file_types: ["*.csv", "*.xlsx", "*.dwg", "*.dxf", "*renovation*", "*schedule*"]
+risk_domain: structural
 ---
 
 # Domain Playbook: Home Renovation & Contractor Plans
@@ -11,6 +12,7 @@ file_types: ["*.csv", "*.xlsx", "*.dwg", "*.dxf", "*renovation*", "*schedule*", 
 *Covers: Permitting and inspection gates, trade dependency sequencing (demo -> structural -> MEP rough-in -> drywall -> finishes), long-lead procurement, contingency budgets, lien waivers, and site containment.*
 
 ## Map
+- **Scope Boundary**: Planning and bid-structure audit only—never replaces a licensed structural engineer (PE), architect, AHJ permit review, or licensed electrician/plumber for load-bearing, gas, or electrical work.
 - **Scope, Specs & Allowances**: Room-by-room finish schedule, fixture model numbers, realistic allowance budgets (vs builder-grade placeholders), and explicit exclusion list.
 - **Permits & Inspection Hold-Points**: Zoning/HOA approval, building/electrical/plumbing permits, and mandatory city inspections (footing, framing, rough MEP, insulation, final).
 - **Trade Dependency Chain**: Demolition -> structural framing -> HVAC/plumbing/electrical rough-in -> rough inspections -> insulation -> drywall -> tile/cabinets -> trim MEP -> punch list.
@@ -38,8 +40,15 @@ file_types: ["*.csv", "*.xlsx", "*.dwg", "*.dxf", "*renovation*", "*schedule*", 
 ## Verification Commands
 ```bash
 # Check renovation BOM/schedule CSVs for formula errors, missing SKUs, or unbalanced milestone percentages
-rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *renovation* *schedule* *bom* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*renovation*.csv')+glob.glob('*bom*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO)" *renovation* *schedule* *bom* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*renovation*.csv')+glob.glob('*bom*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

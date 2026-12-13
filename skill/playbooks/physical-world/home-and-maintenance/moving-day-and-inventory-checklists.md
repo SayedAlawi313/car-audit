@@ -37,8 +37,15 @@ file_types: ["*.csv", "*.md", "*inventory*", "*moving*", "*checklist*"]
 ## Verification Commands
 ```bash
 # Check moving inventory CSVs for missing room/weight/carry-mode fields
-rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *inventory* *moving* *checklist* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*inventory*.csv')+glob.glob('*moving*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *inventory* *moving* *checklist* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*inventory*.csv')+glob.glob('*moving*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

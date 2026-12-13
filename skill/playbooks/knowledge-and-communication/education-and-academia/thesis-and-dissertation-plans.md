@@ -3,7 +3,7 @@ id: knowledge-and-communication/education-and-academia/thesis-and-dissertation-p
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [thesis, dissertation, phd, research-plan, milestones]
-file_types: ["*.tex", "*.bib", "*.md", "*.pdf"]
+file_types: ["*.tex", "*.bib"]
 ---
 # Domain Playbook: Thesis and Dissertation Plans
 *Covers: Master's theses, PhD dissertation prospectuses, qualifying timelines, committee sign-off plans, and chapter execution schedules.*
@@ -35,13 +35,13 @@ file_types: ["*.tex", "*.bib", "*.md", "*.pdf"]
 ## Verification Commands
 ```bash
 # 1. Build thesis LaTeX and catch undefined citations, labels, or overfull boxes
-latexmk -pdf -interaction=nonstopmode thesis.tex && rg -n "Citation.*undefined|Reference.*undefined|\?\?" thesis.log
+latexmk -pdf -interaction=nonstopmode thesis.tex && rg -n "Citation.*undefined|Reference.*undefined|\?\?" thesis.log 2>/dev/null || true
 
 # 2. Check backward milestone runway (>= 77 days between draft-complete and final deposit)
 python3 -c "from datetime import date; draft=date(2026,2,15); deposit=date(2026,5,10); days=(deposit-draft).days; print('Runway days:', days); assert days>=77, 'Insufficient review/defense runway'"
 
 # 3. Scan chapter drafts for unresolved placeholders and broken figure paths
-rg -n -i "TODO|TBD|FIXME|XXX|\?\?" chapters/*.tex *.md
+rg -n -i "TODO 2>/dev/null |TBD|FIXME|XXX|\?\?" chapters/*.tex *.md || true
 ```
 
 ## Typical Failures

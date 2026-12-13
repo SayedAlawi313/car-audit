@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [nutrition, macros, calories, protein, hydration]
 file_types: ["*.csv", "*.xlsx", "*macro*", "*nutrition*", "*meal*"]
+risk_domain: medical
 ---
 # Domain Playbook: Macro & Nutrition Plans
 
@@ -34,8 +35,15 @@ Run quantitative energy, macro, and adherence math checks:
 ## Verification Commands
 ```bash
 # Check macro/nutrition CSVs for formula errors, missing values, or calorie-macro mismatches
-rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *macro* *nutrition* *meal* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*macro*.csv')+glob.glob('*nutrition*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *macro* *nutrition* *meal* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*macro*.csv')+glob.glob('*nutrition*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

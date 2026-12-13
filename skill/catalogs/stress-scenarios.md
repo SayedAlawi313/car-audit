@@ -1,6 +1,6 @@
 # Stress-Test Scenario Catalog
 
-Load in the Audit Mode batch for **Step 2c**. Select **4–6 scenarios (Small subjects)** or **8–15 scenarios (Medium/Large subjects)** that directly attack the subject's riskiest components. Running irrelevant scenarios is padding; running too few misses whole classes of failure.
+Load in the Audit Mode batch for **Step 2**. Select **4–6 scenarios (Small subjects)** or **8–15 scenarios (Medium/Large subjects)** that directly attack the subject's riskiest components. Running irrelevant scenarios is padding; running too few misses whole classes of failure.
 
 ---
 
@@ -14,7 +14,7 @@ Load in the Audit Mode batch for **Step 2c**. Select **4–6 scenarios (Small su
    - **1 interruption / handoff** scenario
    - **1 repetition-over-time** scenario
 4. Prefer *plausible* over *exotic*—a weekly failure beats a once-a-decade failure unless the rare event is catastrophic.
-5. Log executed scenarios using the telemetry template in `modes/audit-pipeline.md` (Step 2e), and summarize tested scenarios (including meaningful `pass` results) in Section 0 so coverage is verifiable.
+5. Record executed scenarios and observed outcomes during `modes/audit-pipeline.md` (Step 2), and summarize coverage in `Scope & Playbooks` / `System Map` when warranted.
 
 ---
 

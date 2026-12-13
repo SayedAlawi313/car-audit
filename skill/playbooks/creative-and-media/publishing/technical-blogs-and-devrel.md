@@ -3,7 +3,7 @@ id: creative-and-media/publishing/technical-blogs-and-devrel
 pillar: creative-and-media
 subdomain: publishing
 tags: [devrel, technical-blog, engineering, tutorials, code-samples]
-file_types: ["*.md", "*.mdx", "*.html"]
+file_types: ["*.mdx", "*.html"]
 ---
 # Domain Playbook: Technical Blogs and DevRel
 
@@ -55,10 +55,10 @@ file_types: ["*.md", "*.mdx", "*.html"]
 ## Verification Commands
 ```bash
 # Scan for leaked token prefixes, internal IPs, unsafe commands, or TODO/TBD markers
-rg -n "(sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{16}|chmod 777|TODO|TBD)" *.md *.mdx
+rg -n "(sk-[A-Za-z0-9]{10,} 2>/dev/null |ghp_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{16}|chmod 777|TODO|TBD)" *.md *.mdx || true
 # Check fenced code blocks for balanced fences and missing language tags + empty image alt text
 python3 -c "import glob, re; [print(f, 'unbalanced fences') for f in glob.glob('*.md')+glob.glob('*.mdx') if open(f).read().count('\`\`\`') % 2 != 0]"
-rg -n '!\[\]\(' *.md *.mdx
+rg -n '!\[\]\(' *.md *.mdx 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

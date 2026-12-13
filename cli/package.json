@@ -5,7 +5,12 @@
   "bin": {
     "car-audit": "./bin/car-audit.js"
   },
+  "files": [
+    "bin/",
+    "package.json"
+  ],
   "scripts": {
+    "test": "node --test test/*.test.js",
     "lint": "node ./bin/car-audit.js lint",
     "validate": "node ./bin/car-audit.js validate",
     "index": "node ./bin/car-audit.js index",

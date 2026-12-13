@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/mcp-and-tool-use
 pillar: technology
 subdomain: ai-and-prompts
 tags: [mcp, tool-calling, schemas, idempotency, sandboxing]
-file_types: ["*.ts", "*.js", "*.py", "*.go", "*.json"]
+file_types: ["*.js", "*.go", "*.json"]
 ---
 # Domain Playbook: MCP and Tool Use
 

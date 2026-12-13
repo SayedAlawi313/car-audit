@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/trust-and-safety-abuse-loo
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [trust-and-safety, anti-abuse, raids, phishing, security]
-file_types: ["*.json", "*.yaml", "*.yml", "*.md", "*automod*", "*rules*", "*runbook*"]
+file_types: ["*.json", "*.yaml", "*.yml", "*automod*", "*rules*", "*runbook*"]
 ---
 # Domain Playbook: Trust and Safety Abuse Loops
 
@@ -60,10 +60,10 @@ file_types: ["*.json", "*.yaml", "*.yml", "*.md", "*automod*", "*rules*", "*runb
 ## Verification Commands
 ```bash
 # Detect dangerous auto-ban-on-report rules or unfinished placeholders in automod configs
-rg -n "auto_ban|autoban|perm_ban|TBD|TODO" *automod* *rules* *runbook* *.json *.yaml
+rg -n "auto_ban|autoban|perm_ban|TBD|TODO" *automod* *rules* *runbook* *.json *.yaml 2>/dev/null || true
 
 # Verify regex/filter scripts apply Unicode NFKC normalization before matching
-rg -n "NFKC|unicodedata\.normalize" *automod* *rules* *.py *.js *.ts
+rg -n "NFKC|unicodedata\.normalize" *automod* *rules* *.py *.js *.ts 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

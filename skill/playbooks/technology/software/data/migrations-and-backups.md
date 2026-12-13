@@ -55,7 +55,7 @@ file_types: ["*.sql", "*.prisma", "*.py", "*.sh", "*.yaml", "*.yml"]
 
 ## Verification Commands
 - `sqlfluff lint migrations/` / `npx prisma migrate diff` — checks migration SQL safety and schema drift.
-- `rg -n "CREATE INDEX (?!CONCURRENTLY)" migrations/` — flags blocking non-concurrent index creations in production migrations.
+- `rg -n "CREATE INDEX (?!CONCURRENTLY)" migrations/ 2>/dev/null || true` — flags blocking non-concurrent index creations in production migrations.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

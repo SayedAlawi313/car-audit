@@ -3,7 +3,7 @@ id: creative-and-media/publishing/book-launches-and-distribution
 pillar: creative-and-media
 subdomain: publishing
 tags: [book-launch, distribution, publishing, metadata, marketing]
-file_types: ["*.md", "*.epub", "*.pdf", "*.csv", "*.yaml"]
+file_types: ["*.epub", "*.yaml"]
 ---
 # Domain Playbook: Book Launches and Distribution
 
@@ -64,7 +64,7 @@ python3 -c "import csv, glob; [print(f, r) for f in glob.glob('*.csv') for r in 
 # Check EPUB archive structure and OPF manifest integrity
 for f in *.epub; do [ -f "$f" ] && python3 -c "import zipfile, sys; z=zipfile.ZipFile(sys.argv[1]); assert 'META-INF/container.xml' in z.namelist(), 'Missing container.xml'; print(sys.argv[1], 'OK', len(z.namelist()), 'entries')" "$f"; done
 # Scan launch plans and metadata YAML/MD for unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER)" *.md *.yaml
+rg -n "(TBD 2>/dev/null |TODO|PLACEHOLDER)" *.md *.yaml || true
 ```
 
 ## Learned Edge Cases

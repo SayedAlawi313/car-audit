@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/multi-agent-orchestration
 pillar: technology
 subdomain: ai-and-prompts
 tags: [multi-agent, orchestration, handoffs, concurrency, deadlocks]
-file_types: ["*.py", "*.ts", "*.js", "*.yaml", "*.yml"]
+file_types: ["*.js", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: Multi-Agent Orchestration
 

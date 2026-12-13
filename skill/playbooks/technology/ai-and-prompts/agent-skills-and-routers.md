@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/agent-skills-and-routers
 pillar: technology
 subdomain: ai-and-prompts
 tags: [agents, skills, routing, progressive-disclosure, context-budget]
-file_types: ["SKILL.md", "_index.md", "tree.json", "*.md"]
+file_types: ["SKILL.md", "_index.md", "tree.json"]
 ---
 # Domain Playbook: Agent Skills and Routers
 
@@ -55,7 +55,7 @@ file_types: ["SKILL.md", "_index.md", "tree.json", "*.md"]
 ## Verification Commands
 - `node cli/bin/car-audit.js index --check` — verifies `skill/tree.json` and `llms.txt` parity and frontmatter parsing across all leaves without mutating files.
 - `node evals/validate-fixtures.mjs` — validates router schemas, mandatory headings, line caps, and fixture parity.
-- `rg -n "\\\\\\\\" skill/` — checks for accidental Windows path separators in markdown links or generated paths.
+- `rg -n "\\\\\\\\" skill/ 2>/dev/null || true` — checks for accidental Windows path separators in markdown links or generated paths.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

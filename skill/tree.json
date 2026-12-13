@@ -7,14 +7,14 @@
     "pillars": 7,
     "subdomains": 30,
     "routers": 43,
-    "leaves": 229
+    "leaves": 232
   },
   "pillars": [
     {
       "id": "technology",
       "title": "Technology",
       "index": "playbooks/technology/_index.md",
-      "leaf_count": 58,
+      "leaf_count": 60,
       "subdomains": [
         {
           "id": "ai-and-prompts",
@@ -44,7 +44,7 @@
           "id": "software",
           "title": "Software Engineering",
           "index": "playbooks/technology/software/_index.md",
-          "leaf_count": 30
+          "leaf_count": 32
         }
       ]
     },
@@ -52,13 +52,13 @@
       "id": "business-and-finance",
       "title": "Business and Finance",
       "index": "playbooks/business-and-finance/_index.md",
-      "leaf_count": 35,
+      "leaf_count": 36,
       "subdomains": [
         {
           "id": "finance-and-economics",
           "title": "Finance and Economics",
           "index": "playbooks/business-and-finance/finance-and-economics/_index.md",
-          "leaf_count": 7
+          "leaf_count": 8
         },
         {
           "id": "growth-and-sales",
@@ -294,6 +294,29 @@
   ],
   "leaves": [
     {
+      "id": "business-and-finance/finance-and-economics/accounting-tax-and-fintech-compliance",
+      "path": "playbooks/business-and-finance/finance-and-economics/accounting-tax-and-fintech-compliance.md",
+      "pillar": "business-and-finance",
+      "subdomain": "finance-and-economics",
+      "title": "Accounting, Tax & Fintech Compliance",
+      "covers": "Double-entry ledger invariants, payment reconciliation, revenue recognition (ASC 606), indirect tax/VAT/GST nexus, payout/escrow controls, and KYC/AML/PCI scope.",
+      "tags": [
+        "accounting",
+        "tax",
+        "fintech",
+        "reconciliation",
+        "compliance"
+      ],
+      "file_types": [
+        "*ledger*",
+        "*invoice*",
+        "*tax*",
+        "*reconcil*",
+        "*payout*",
+        "*kyc*"
+      ]
+    },
+    {
       "id": "business-and-finance/finance-and-economics/billing-and-dunning-flows",
       "path": "playbooks/business-and-finance/finance-and-economics/billing-and-dunning-flows.md",
       "pillar": "business-and-finance",
@@ -308,7 +331,6 @@
         "taxes"
       ],
       "file_types": [
-        "*.md",
         "*.json",
         "*.yaml",
         "*.yml",
@@ -332,7 +354,6 @@
         "procurement"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*budget*",
         "*finops*",
@@ -354,7 +375,6 @@
         "option-pool"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*cap-table*",
         "*captable*",
@@ -378,8 +398,6 @@
       ],
       "file_types": [
         "*.pptx",
-        "*.pdf",
-        "*.md",
         "*.xlsx",
         "*deck*",
         "*data-room*"
@@ -400,9 +418,7 @@
         "disintermediation"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*marketplace*",
         "*take-rate*",
         "*liquidity*"
@@ -423,7 +439,6 @@
         "hiring-plan"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*runway*",
         "*burn*",
@@ -446,9 +461,7 @@
         "arr"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*kpi*",
         "*metrics*",
         "*unit-economics*"
@@ -472,7 +485,6 @@
         "*.html",
         "*.tsx",
         "*.jsx",
-        "*.md",
         "*landing*",
         "*funnel*"
       ]
@@ -492,10 +504,8 @@
         "sequencing"
       ],
       "file_types": [
-        "*.md",
         "*.txt",
         "*.html",
-        "*.csv",
         "*.json",
         "*sequence*",
         "*outreach*"
@@ -516,9 +526,7 @@
         "roas"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.sql",
         "*.json",
         "*attribution*",
         "*utm*"
@@ -539,11 +547,8 @@
         "fraud-prevention"
       ],
       "file_types": [
-        "*.md",
         "*.json",
-        "*.ts",
         "*.tsx",
-        "*.csv",
         "*referral*"
       ]
     },
@@ -562,11 +567,8 @@
         "customer-success"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.sql",
         "*.tsx",
-        "*.md",
         "*churn*",
         "*retention*"
       ]
@@ -606,7 +608,6 @@
         "*.jsx",
         "*.html",
         "*.json",
-        "*.md",
         "*onboarding*",
         "*signup*"
       ]
@@ -626,8 +627,6 @@
         "audit-readiness"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*.yaml",
         "*.json",
@@ -651,9 +650,7 @@
         "indemnity"
       ],
       "file_types": [
-        "*.pdf",
         "*.docx",
-        "*.md",
         "*.json",
         "*.yaml",
         "*dpa*",
@@ -700,9 +697,7 @@
         "sub-processors"
       ],
       "file_types": [
-        "*.md",
         "*.html",
-        "*.pdf",
         "*.json",
         "*.yaml",
         "*privacy*",
@@ -724,9 +719,7 @@
         "liability"
       ],
       "file_types": [
-        "*.pdf",
         "*.docx",
-        "*.md",
         "*sla*",
         "*vendor*",
         "*msa*"
@@ -747,9 +740,7 @@
         "acceptance"
       ],
       "file_types": [
-        "*.pdf",
         "*.docx",
-        "*.md",
         "*sow*",
         "*contract*"
       ]
@@ -769,9 +760,7 @@
         "contract-clarity"
       ],
       "file_types": [
-        "*.md",
         "*.html",
-        "*.pdf",
         "*.docx",
         "*.tsx",
         "*terms*",
@@ -795,8 +784,6 @@
       ],
       "file_types": [
         "*.pptx",
-        "*.pdf",
-        "*.md",
         "*.xlsx",
         "*board*",
         "*investor*",
@@ -818,8 +805,6 @@
         "retention"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*onboarding*",
         "*ramp*",
@@ -841,8 +826,6 @@
         "recruiting"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*jd*",
         "*scorecard*",
@@ -866,9 +849,7 @@
         "alignment"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*okr*",
         "*kpi*",
         "*commission*",
@@ -890,8 +871,6 @@
         "communication"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.yaml",
         "*.yml",
         "*org*",
@@ -914,8 +893,6 @@
         "compensation"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*leveling*",
         "*rubric*",
@@ -939,9 +916,7 @@
         "due-diligence"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*rfp*",
         "*vendor*",
         "*tco*",
@@ -963,9 +938,7 @@
         "pre-mortem"
       ],
       "file_types": [
-        "*.md",
         "*.pptx",
-        "*.pdf",
         "*gtm*",
         "*business-plan*"
       ]
@@ -1017,8 +990,6 @@
         "incentives"
       ],
       "file_types": [
-        "*.md",
-        "*.pdf",
         "*.docx",
         "*partner*",
         "*reseller*",
@@ -1056,9 +1027,7 @@
         "willingness-to-pay"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*pricing*",
         "*packaging*"
       ]
@@ -1078,9 +1047,7 @@
         "scope-creep"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*roadmap*",
         "*prioritization*"
       ]
@@ -1100,8 +1067,6 @@
         "run-of-show"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.json",
         "*.yaml",
         "*run-of-show*"
@@ -1122,7 +1087,6 @@
         "composition"
       ],
       "file_types": [
-        "*.md",
         "*.txt",
         "*.als",
         "*.rpp",
@@ -1145,7 +1109,6 @@
         "production"
       ],
       "file_types": [
-        "*.md",
         "*.wav",
         "*.mp3",
         "*.xml",
@@ -1167,7 +1130,6 @@
         "retention"
       ],
       "file_types": [
-        "*.md",
         "*.srt",
         "*.vtt",
         "*.mp4",
@@ -1212,7 +1174,6 @@
         "storytelling"
       ],
       "file_types": [
-        "*.md",
         "*.srt",
         "*.vtt",
         "*script*"
@@ -1287,8 +1248,6 @@
         "structure"
       ],
       "file_types": [
-        "*.md",
-        "*.docx",
         "*outline*",
         "*proposal*"
       ]
@@ -1310,7 +1269,6 @@
       "file_types": [
         "*.fountain",
         "*.fdx",
-        "*.md",
         "*script*"
       ]
     },
@@ -1329,9 +1287,7 @@
         "retention"
       ],
       "file_types": [
-        "*.md",
         "*.txt",
-        "*.docx",
         "*.epub"
       ]
     },
@@ -1366,10 +1322,7 @@
         "marketing"
       ],
       "file_types": [
-        "*.md",
         "*.epub",
-        "*.pdf",
-        "*.csv",
         "*.yaml"
       ]
     },
@@ -1388,10 +1341,7 @@
         "monetization"
       ],
       "file_types": [
-        "*.md",
-        "*.pdf",
-        "*.csv",
-        "*.docx"
+        "*media-kit*"
       ]
     },
     {
@@ -1432,9 +1382,7 @@
         "retention"
       ],
       "file_types": [
-        "*.md",
         "*.html",
-        "*.csv",
         "*calendar*"
       ]
     },
@@ -1453,10 +1401,8 @@
         "storytelling"
       ],
       "file_types": [
-        "*.md",
         "*.mdx",
-        "*.html",
-        "*.pdf"
+        "*.html"
       ]
     },
     {
@@ -1474,7 +1420,6 @@
         "code-samples"
       ],
       "file_types": [
-        "*.md",
         "*.mdx",
         "*.html"
       ]
@@ -1521,8 +1466,7 @@
         "*.svg",
         "*.fig",
         "*.css",
-        "*.tokens.json",
-        "*.pdf"
+        "*.tokens.json"
       ]
     },
     {
@@ -1543,7 +1487,6 @@
         "*.svg",
         "*.vega",
         "*.vl.json",
-        "*.csv",
         "*.html"
       ]
     },
@@ -1562,7 +1505,6 @@
         "production"
       ],
       "file_types": [
-        "*.pdf",
         "*.ai",
         "*.indd",
         "*.svg"
@@ -1583,8 +1525,6 @@
         "call-sheet"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xmp",
         "*call-sheet*",
         "*shot-list*"
@@ -1607,8 +1547,7 @@
       "file_types": [
         "*.pptx",
         "*.key",
-        "*.slides.*",
-        "*.pdf"
+        "*.slides.*"
       ]
     },
     {
@@ -1628,8 +1567,7 @@
       "file_types": [
         "*.fig",
         "*.svg",
-        "*.html",
-        "*.md"
+        "*.html"
       ]
     },
     {
@@ -2236,9 +2174,7 @@
       ],
       "file_types": [
         "*.tex",
-        "*.bib",
-        "*.md",
-        "*.pdf"
+        "*.bib"
       ]
     },
     {
@@ -2256,11 +2192,9 @@
         "academic-integrity"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*.tex",
-        "*.pdf"
+        "*rubric*"
       ]
     },
     {
@@ -2278,9 +2212,6 @@
         "pacing"
       ],
       "file_types": [
-        "*.md",
-        "*.pdf",
-        "*.csv",
         "*.ics"
       ]
     },
@@ -2300,11 +2231,7 @@
       ],
       "file_types": [
         "*.tex",
-        "*.docx",
-        "*.pdf",
-        "*.xlsx",
-        "*.csv",
-        "*.md"
+        "*.xlsx"
       ]
     },
     {
@@ -2322,10 +2249,9 @@
         "reproducibility"
       ],
       "file_types": [
-        "*.md",
-        "*.docx",
-        "*.pdf",
-        "*.csv"
+        "*consent*",
+        "*irb*",
+        "*protocol*"
       ]
     },
     {
@@ -2344,9 +2270,7 @@
       ],
       "file_types": [
         "*.tex",
-        "*.bib",
-        "*.md",
-        "*.pdf"
+        "*.bib"
       ]
     },
     {
@@ -2364,7 +2288,6 @@
         "cohorts"
       ],
       "file_types": [
-        "*.md",
         "*.ipynb",
         "*.sh",
         "*.yml",
@@ -2386,9 +2309,10 @@
         "study-plans"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
-        "*.xlsx"
+        "*.xlsx",
+        "*study-plan*",
+        "*study_plan*",
+        "*exam*"
       ]
     },
     {
@@ -2421,9 +2345,7 @@
         "feedback",
         "1-on-1"
       ],
-      "file_types": [
-        "*.md"
-      ]
+      "file_types": []
     },
     {
       "id": "knowledge-and-communication/learning-and-habits/pkm-and-second-brains",
@@ -2440,7 +2362,6 @@
         "synthesis"
       ],
       "file_types": [
-        "*.md",
         "*.canvas"
       ]
     },
@@ -2474,10 +2395,7 @@
         "deliberate-practice",
         "projects"
       ],
-      "file_types": [
-        "*.md",
-        "*.csv"
-      ]
+      "file_types": []
     },
     {
       "id": "knowledge-and-communication/learning-and-habits/spaced-repetition-and-anki",
@@ -2495,9 +2413,7 @@
       ],
       "file_types": [
         "*.apkg",
-        "*.csv",
-        "*.tsv",
-        "*.md"
+        "*.tsv"
       ]
     },
     {
@@ -2515,11 +2431,9 @@
         "experimental-design"
       ],
       "file_types": [
-        "*.md",
         "*.py",
         "*.json",
-        "*.yaml",
-        "*.csv"
+        "*.yaml"
       ]
     },
     {
@@ -2537,8 +2451,6 @@
         "intel"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*.yaml",
         "*.json"
@@ -2559,8 +2471,6 @@
         "strategy"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx"
       ]
     },
@@ -2579,10 +2489,7 @@
         "risk-audit"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
-        "*.xlsx",
-        "*.pdf"
+        "*.xlsx"
       ]
     },
     {
@@ -2600,10 +2507,8 @@
         "meta-analysis"
       ],
       "file_types": [
-        "*.md",
         "*.tex",
-        "*.bib",
-        "*.csv"
+        "*.bib"
       ]
     },
     {
@@ -2621,10 +2526,7 @@
         "regulation"
       ],
       "file_types": [
-        "*.md",
-        "*.mdx",
-        "*.pdf",
-        "*.csv"
+        "*.mdx"
       ]
     },
     {
@@ -2642,8 +2544,6 @@
         "discovery"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.json",
         "*.yaml"
       ]
@@ -2663,7 +2563,6 @@
         "developer-experience"
       ],
       "file_types": [
-        "*.md",
         "*.mdx",
         "openapi.*",
         "swagger.*"
@@ -2684,9 +2583,7 @@
         "leadership"
       ],
       "file_types": [
-        "*.md",
-        "*.txt",
-        "*.docx"
+        "*.txt"
       ]
     },
     {
@@ -2704,7 +2601,6 @@
         "communication"
       ],
       "file_types": [
-        "*.md",
         "*.txt",
         "*.eml"
       ]
@@ -2724,7 +2620,6 @@
         "critical-thinking"
       ],
       "file_types": [
-        "*.md",
         "*.mdx",
         "*.txt"
       ]
@@ -2744,9 +2639,6 @@
         "procurement"
       ],
       "file_types": [
-        "*.md",
-        "*.docx",
-        "*.csv",
         "*.xlsx"
       ]
     },
@@ -2765,7 +2657,6 @@
         "technical-writing"
       ],
       "file_types": [
-        "*.md",
         "*.mdx",
         "*.mmd"
       ]
@@ -2785,7 +2676,6 @@
         "rca"
       ],
       "file_types": [
-        "*.md",
         "*.mdx",
         "*.yaml",
         "*.sh"
@@ -2806,8 +2696,6 @@
         "advocacy"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*charter*",
         "*cohort*",
@@ -2829,8 +2717,6 @@
         "logistics"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.json",
         "*rubric*",
         "*rules*",
@@ -2856,8 +2742,7 @@
         "CODEOWNERS",
         "SECURITY.md",
         "*.yml",
-        "*.yaml",
-        "*.md"
+        "*.yaml"
       ]
     },
     {
@@ -2878,7 +2763,6 @@
         "*.json",
         "*.yaml",
         "*.yml",
-        "*.md",
         "*permissions*",
         "*channels*"
       ]
@@ -2898,9 +2782,7 @@
         "product-ops"
       ],
       "file_types": [
-        "*.csv",
         "*.json",
-        "*.md",
         "*triage*",
         "*roadmap*",
         "*template*"
@@ -2921,7 +2803,6 @@
         "governance"
       ],
       "file_types": [
-        "*.md",
         "*policy*",
         "*conduct*",
         "*escalation*",
@@ -2946,7 +2827,6 @@
         "*.json",
         "*.yaml",
         "*.yml",
-        "*.md",
         "*automod*",
         "*rules*",
         "*runbook*"
@@ -2967,11 +2847,8 @@
         "disruptions"
       ],
       "file_types": [
-        "*.csv",
         "*.json",
         "*.ics",
-        "*.md",
-        "*.pdf",
         "*itinerary*"
       ]
     },
@@ -2990,10 +2867,8 @@
         "logistics"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*.ics",
-        "*.md",
         "*ros*",
         "*run-of-show*",
         "*schedule*"
@@ -3014,10 +2889,8 @@
         "safety"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*.gpx",
-        "*.md",
         "*itinerary*",
         "*budget*",
         "*packing*"
@@ -3041,7 +2914,6 @@
         "*.json",
         "*.yaml",
         "*.ics",
-        "*.md",
         "*runbook*",
         "*av*",
         "*stream*"
@@ -3062,9 +2934,7 @@
         "border"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*checklist*",
         "*packing*",
         "*customs*",
@@ -3086,9 +2956,7 @@
         "catering"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*timeline*",
         "*vendor*",
         "*seating*"
@@ -3109,10 +2977,8 @@
         "agenda"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*.ics",
-        "*.md",
         "*agenda*",
         "*offsite*",
         "*workshop*"
@@ -3133,8 +2999,6 @@
         "governance"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*.xlsx",
         "*rollout*",
         "*enablement*",
@@ -3156,9 +3020,6 @@
         "tabletop"
       ],
       "file_types": [
-        "*.md",
-        "*.pdf",
-        "*.csv",
         "*bcp*",
         "*runbook*",
         "*crisis*"
@@ -3179,9 +3040,7 @@
         "sla"
       ],
       "file_types": [
-        "*.csv",
         "*.json",
-        "*.md",
         "*dispatch*",
         "*route*",
         "*schedule*"
@@ -3202,7 +3061,6 @@
         "sku"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*.json",
         "*inventory*",
@@ -3226,9 +3084,7 @@
         "scheduling"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*milestone*",
         "*launch*",
         "*raid*",
@@ -3250,9 +3106,7 @@
         "quality"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*supplier*",
         "*bom*",
         "*po*",
@@ -3274,11 +3128,8 @@
         "downtime"
       ],
       "file_types": [
-        "*.csv",
-        "*.sql",
         "*.json",
         "*.yaml",
-        "*.md",
         "*cutover*",
         "*runbook*",
         "*migration*"
@@ -3299,7 +3150,6 @@
         "ticketing"
       ],
       "file_types": [
-        "*.md",
         "*.yaml",
         "*.yml",
         "*.json",
@@ -3324,7 +3174,6 @@
         "continuity"
       ],
       "file_types": [
-        "*.md",
         "*runbook*",
         "*handover*",
         "*playbook*",
@@ -3346,8 +3195,6 @@
         "decisions"
       ],
       "file_types": [
-        "*.md",
-        "*.csv",
         "*rfc*",
         "*decision*",
         "*agenda*",
@@ -3394,9 +3241,7 @@
         "renewals"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
-        "*.md",
         "*.yaml",
         "*.yml",
         "*procurement*",
@@ -3420,7 +3265,6 @@
         "verification"
       ],
       "file_types": [
-        "*.md",
         "*.yaml",
         "*.yml",
         "*.sh",
@@ -3444,10 +3288,8 @@
         "bottleneck"
       ],
       "file_types": [
-        "*.md",
         "*.yaml",
         "*.yml",
-        "*.csv",
         "*sop*",
         "*approval*",
         "*raci*"
@@ -3495,8 +3337,7 @@
         "*.dwg",
         "*.dxf",
         "*renovation*",
-        "*schedule*",
-        "*bom*"
+        "*schedule*"
       ]
     },
     {
@@ -3539,8 +3380,7 @@
         "*.csv",
         "*.xlsx",
         "*solar*",
-        "*load*",
-        "*bom*"
+        "*load*"
       ]
     },
     {
@@ -3647,7 +3487,6 @@
         "*.dwg",
         "*.dxf",
         "*.svg",
-        "*layout*",
         "*accessibility*",
         "*plan*"
       ]
@@ -3670,7 +3509,6 @@
         "*.dwg",
         "*.dxf",
         "*.svg",
-        "*layout*",
         "*classroom*",
         "*av*"
       ]
@@ -3714,7 +3552,6 @@
         "*.dwg",
         "*.dxf",
         "*.svg",
-        "*layout*",
         "*office*",
         "*floorplan*"
       ]
@@ -3739,8 +3576,7 @@
         "*.svg",
         "*.csv",
         "*booth*",
-        "*loadin*",
-        "*layout*"
+        "*loadin*"
       ]
     },
     {
@@ -3761,7 +3597,6 @@
         "*.dwg",
         "*.dxf",
         "*.svg",
-        "*layout*",
         "*floorplan*",
         "*kitchen*"
       ]
@@ -3784,7 +3619,6 @@
         "*.dwg",
         "*.dxf",
         "*.svg",
-        "*layout*",
         "*floorplan*",
         "*merch*"
       ]
@@ -3809,8 +3643,7 @@
         "*.svg",
         "*.csv",
         "*venue*",
-        "*egress*",
-        "*layout*"
+        "*egress*"
       ]
     },
     {
@@ -3832,8 +3665,7 @@
         "*.dwg",
         "*.dxf",
         "*desk*",
-        "*ergonomic*",
-        "*layout*"
+        "*ergonomic*"
       ]
     },
     {
@@ -3855,8 +3687,7 @@
         "*.dxf",
         "*.svg",
         "*garden*",
-        "*irrigation*",
-        "*layout*"
+        "*irrigation*"
       ]
     },
     {
@@ -3877,8 +3708,7 @@
         "*.dwg",
         "*.dxf",
         "*.svg",
-        "*floorplan*",
-        "*layout*"
+        "*floorplan*"
       ]
     },
     {
@@ -3900,7 +3730,6 @@
         "*.dxf",
         "*.svg",
         "*kitchen*",
-        "*layout*",
         "*floorplan*"
       ]
     },
@@ -3923,7 +3752,6 @@
         "*.dxf",
         "*.svg",
         "*studio*",
-        "*layout*",
         "*floorplan*"
       ]
     },
@@ -3992,8 +3820,7 @@
         "*.svg",
         "*.csv",
         "*workshop*",
-        "*garage*",
-        "*layout*"
+        "*garage*"
       ]
     },
     {
@@ -4013,8 +3840,7 @@
       "file_types": [
         "SKILL.md",
         "_index.md",
-        "tree.json",
-        "*.md"
+        "tree.json"
       ]
     },
     {
@@ -4032,8 +3858,6 @@
         "regression-testing"
       ],
       "file_types": [
-        "*.py",
-        "*.ts",
         "*.js",
         "*.jsonl",
         "*.yaml",
@@ -4055,9 +3879,7 @@
         "sandboxing"
       ],
       "file_types": [
-        "*.ts",
         "*.js",
-        "*.py",
         "*.go",
         "*.json"
       ]
@@ -4077,8 +3899,6 @@
         "deadlocks"
       ],
       "file_types": [
-        "*.py",
-        "*.ts",
         "*.js",
         "*.yaml",
         "*.yml"
@@ -4099,7 +3919,6 @@
         "acceptance-criteria"
       ],
       "file_types": [
-        "*.md",
         "*prd*",
         "*spec*",
         "*rfc*"
@@ -4120,10 +3939,7 @@
         "context-engineering"
       ],
       "file_types": [
-        "*.py",
-        "*.ts",
         "*.js",
-        "*.sql",
         "*.yaml",
         "*.yml"
       ]
@@ -4143,8 +3959,6 @@
         "retries"
       ],
       "file_types": [
-        "*.py",
-        "*.ts",
         "*.js",
         "*.json",
         "*.schema.json"
@@ -4165,7 +3979,6 @@
         "prompt-design"
       ],
       "file_types": [
-        "*.md",
         "*.txt",
         "*.yaml",
         "*.yml",
@@ -4330,7 +4143,6 @@
         "*.h",
         "*.rs",
         "*.go",
-        "*.ts",
         "*.lua"
       ]
     },
@@ -4365,10 +4177,8 @@
         "progression-math"
       ],
       "file_types": [
-        "*.csv",
         "*.json",
-        "*.xlsx",
-        "*.py"
+        "*.xlsx"
       ]
     },
     {
@@ -4404,10 +4214,8 @@
       "file_types": [
         "*.go",
         "*.rs",
-        "*.ts",
         "*.cs",
-        "*.cpp",
-        "*.py"
+        "*.cpp"
       ]
     },
     {
@@ -4429,8 +4237,7 @@
         "*.cpp",
         "*.h",
         "*.rs",
-        "*.go",
-        "*.ts"
+        "*.go"
       ]
     },
     {
@@ -4480,7 +4287,6 @@
         "supply-chain"
       ],
       "file_types": [
-        "*.csv",
         "*.xlsx",
         "*bom*",
         "*.gerber",
@@ -4555,7 +4361,6 @@
         "*.c",
         "*.cpp",
         "*.rs",
-        "*.py",
         "*.json",
         "*.bin"
       ]
@@ -4578,8 +4383,7 @@
         "*.kicad_pcb",
         "*.kicad_sch",
         "*.sch",
-        "*.brd",
-        "*.csv"
+        "*.brd"
       ]
     },
     {
@@ -4599,7 +4403,6 @@
       "file_types": [
         "*.cpp",
         "*.hpp",
-        "*.py",
         "*.urdf",
         "*.xacro",
         "*.launch.py",
@@ -4992,26 +4795,49 @@
       ]
     },
     {
+      "id": "technology/software/infra-and-sre/automated-testing-and-qa",
+      "path": "playbooks/technology/software/infra-and-sre/automated-testing-and-qa.md",
+      "pillar": "technology",
+      "subdomain": "software",
+      "title": "Automated Testing & QA",
+      "covers": "Unit/integration/E2E test suites, test isolation and determinism, mocking boundaries, contract/snapshot tests, coverage theater, and flaky test elimination.",
+      "tags": [
+        "testing",
+        "qa",
+        "playwright",
+        "pytest",
+        "ci"
+      ],
+      "file_types": [
+        "*.test.*",
+        "*.spec.*",
+        "test_*.py",
+        "*_test.go",
+        "playwright.config.*",
+        "vitest.config.*",
+        "jest.config.*"
+      ]
+    },
+    {
       "id": "technology/software/infra-and-sre/build-systems-and-packaging",
       "path": "playbooks/technology/software/infra-and-sre/build-systems-and-packaging.md",
       "pillar": "technology",
       "subdomain": "software",
       "title": "Build Systems & Packaging",
-      "covers": "Gradle/Maven, npm/pnpm/yarn, Python `pyproject.toml`, Cargo, Make/CMake configs, dependency resolution, ABI/SDK target matrices, and reproducible build caching.",
+      "covers": "Gradle/Maven, `libs.versions.toml` version catalogs, npm/pnpm/yarn, Python `pyproject.toml`, Cargo, Make/CMake configs, dependency resolution, ABI/SDK target matrices, and reproducible build caching.",
       "tags": [
         "gradle",
-        "maven",
         "npm",
         "pyproject",
         "cargo",
-        "build-systems",
-        "packaging"
+        "build-systems"
       ],
       "file_types": [
         "build.gradle",
         "build.gradle.kts",
         "settings.gradle.kts",
         "gradle.properties",
+        "*.versions.toml",
         "pom.xml",
         "package.json",
         "pyproject.toml",
@@ -5045,6 +4871,29 @@
       ]
     },
     {
+      "id": "technology/software/infra-and-sre/cloud-iac-and-finops",
+      "path": "playbooks/technology/software/infra-and-sre/cloud-iac-and-finops.md",
+      "pillar": "technology",
+      "subdomain": "software",
+      "title": "Cloud IaC & FinOps",
+      "covers": "Terraform/OpenTofu/Pulumi/CDK infrastructure-as-code, remote state locking, least-privilege IAM, network blast radius, drift detection, and cloud cost/FinOps controls.",
+      "tags": [
+        "terraform",
+        "iac",
+        "cloud",
+        "finops",
+        "iam"
+      ],
+      "file_types": [
+        "*.tf",
+        "*.tfvars",
+        "*.hcl",
+        "*terragrunt*",
+        "*pulumi*",
+        "*cdk*"
+      ]
+    },
+    {
       "id": "technology/software/infra-and-sre/containers-and-k8s",
       "path": "playbooks/technology/software/infra-and-sre/containers-and-k8s.md",
       "pillar": "technology",
@@ -5069,24 +4918,6 @@
       ]
     },
     {
-      "id": "technology/software/infra-and-sre/gradle-version-catalog",
-      "path": "playbooks/technology/software/infra-and-sre/gradle-version-catalog.md",
-      "pillar": "technology",
-      "subdomain": "infra-and-sre",
-      "title": "Gradle Version Catalog",
-      "covers": "`libs.versions.toml` dependency declarations, version alignment, plugin aliases, and catalog drift against Gradle build scripts.",
-      "tags": [
-        "gradle",
-        "version-catalog",
-        "toml",
-        "dependencies",
-        "build-systems"
-      ],
-      "file_types": [
-        "*.versions.toml"
-      ]
-    },
-    {
       "id": "technology/software/infra-and-sre/incident-response-and-dr",
       "path": "playbooks/technology/software/infra-and-sre/incident-response-and-dr.md",
       "pillar": "technology",
@@ -5101,11 +4932,33 @@
         "postmortem"
       ],
       "file_types": [
-        "*.md",
         "*runbook*",
         "*postmortem*",
         "*.sh",
         "*.tf"
+      ]
+    },
+    {
+      "id": "technology/software/infra-and-sre/networking-dns-and-tls",
+      "path": "playbooks/technology/software/infra-and-sre/networking-dns-and-tls.md",
+      "pillar": "technology",
+      "subdomain": "software",
+      "title": "Networking, DNS & TLS",
+      "covers": "DNS records and TTLs, TLS termination and certificate rotation, reverse proxies/ingress, CORS/HSTS headers, mTLS, and IPv4/IPv6 dual-stack routing.",
+      "tags": [
+        "networking",
+        "dns",
+        "tls",
+        "certificates",
+        "ingress"
+      ],
+      "file_types": [
+        "*nginx*",
+        "*caddy*",
+        "*envoy*",
+        "*traefik*",
+        "*haproxy*",
+        "*ingress*"
       ]
     },
     {
@@ -5128,55 +4981,28 @@
         "*.json",
         "*.promql",
         "*.tf",
-        "*.py",
-        "*.ts",
         "*.go"
       ]
     },
     {
-      "id": "technology/software/mobile/android-embedded-runtimes",
-      "path": "playbooks/technology/software/mobile/android-embedded-runtimes.md",
-      "pillar": "technology",
-      "subdomain": "mobile",
-      "title": "Android Embedded Runtimes & Hybrid Bridges",
-      "covers": "Security, lifecycle management, and architectural hardening for mobile apps embedding interpreted runtimes (such as Python via Chaquopy, JavaScript V8, or Lua) and JNI/Bridge layers.",
-      "tags": [
-        "chaquopy",
-        "jni",
-        "python",
-        "sandbox",
-        "security"
-      ],
-      "file_types": [
-        "*.py",
-        "*.whl",
-        "*.kts"
-      ]
-    },
-    {
-      "id": "android-security-and-runtime-code",
+      "id": "technology/software/mobile/android-security-and-runtime-code",
       "path": "playbooks/technology/software/mobile/android-security-and-runtime-code.md",
       "pillar": "technology",
-      "subdomain": "mobile",
+      "subdomain": "software",
       "title": "Android Security & Runtime Code Loading",
-      "covers": "Dynamic runtime code loading (DEX, Chaquopy Python wheels, script engines, dynamic feature modules), HTTPS pinning, signature validation, and mobile sandbox boundary enforcement.",
+      "covers": "Dynamic runtime code loading (DEX, Chaquopy Python wheels, script engines, dynamic feature modules), JNI/hybrid bridges, HTTPS pinning, WebView/Intent/ContentProvider hardening, and mobile sandbox boundary enforcement.",
       "tags": [
         "android",
         "security",
         "dynamic-code",
         "chaquopy",
-        "python",
-        "dex",
-        "sandbox",
-        "checksum"
+        "sandbox"
       ],
       "file_types": [
         "*.kt",
         "*.java",
         "AndroidManifest.xml",
-        "*.py",
-        "build.gradle.kts",
-        "build.gradle"
+        "*.whl"
       ]
     },
     {
@@ -5200,8 +5026,6 @@
         "*.m",
         "*.mm",
         "*.dart",
-        "*.tsx",
-        "*.ts",
         "AndroidManifest.xml",
         "Info.plist"
       ]
@@ -5225,16 +5049,14 @@
         "*.java",
         "*.swift",
         "*.dart",
-        "*.ts",
-        "*.tsx",
-        "*.sql"
+        "*.tsx"
       ]
     },
     {
       "id": "technology/software/mobile/proguard-r8-rules",
       "path": "playbooks/technology/software/mobile/proguard-r8-rules.md",
       "pillar": "technology",
-      "subdomain": "mobile",
+      "subdomain": "software",
       "title": "ProGuard & R8 Rules",
       "covers": "Android R8/ProGuard keep rules, `-dontwarn` suppressions, reflection/JNI/serialization entrypoints, and strict full-mode compatibility.",
       "tags": [
@@ -5268,9 +5090,30 @@
         "*.java",
         "*.swift",
         "*.dart",
-        "*.ts",
         "AndroidManifest.xml",
         "Info.plist"
+      ]
+    },
+    {
+      "id": "technology/software/security/ai-and-agent-security",
+      "path": "playbooks/technology/software/security/ai-and-agent-security.md",
+      "pillar": "technology",
+      "subdomain": "software",
+      "title": "AI & Agent Security",
+      "covers": "Prompt injection (direct/indirect), tool-calling authorization, MCP server trust boundaries, RAG data poisoning, PII/secret exfiltration, and model output sandboxing.",
+      "tags": [
+        "llm-security",
+        "prompt-injection",
+        "mcp",
+        "tool-calling",
+        "guardrails"
+      ],
+      "file_types": [
+        "*prompt*",
+        "*agent*",
+        "*mcp*",
+        "*guardrail*",
+        "*.rego"
       ]
     },
     {

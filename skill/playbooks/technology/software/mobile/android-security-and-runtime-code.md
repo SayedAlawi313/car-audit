@@ -1,28 +1,29 @@
 ---
-id: android-security-and-runtime-code
+id: technology/software/mobile/android-security-and-runtime-code
 pillar: technology
-subdomain: mobile
-tags: [android, security, dynamic-code, chaquopy, python, dex, sandbox, checksum]
-file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts", "build.gradle"]
+subdomain: software
+tags: [android, security, dynamic-code, chaquopy, sandbox]
+file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.whl"]
 ---
 
 # Domain Playbook: Android Security & Runtime Code Loading
 
-*Covers: Dynamic runtime code loading (DEX, Chaquopy Python wheels, script engines, dynamic feature modules), HTTPS pinning, signature validation, and mobile sandbox boundary enforcement.*
+*Covers: Dynamic runtime code loading (DEX, Chaquopy Python wheels, script engines, dynamic feature modules), JNI/hybrid bridges, HTTPS pinning, WebView/Intent/ContentProvider hardening, and mobile sandbox boundary enforcement.*
 
 ## Map
 
 * **Dynamic Execution Surface**: App runtime fetches, extracts, or loads executable assets (Python `.whl`/`.py`, DEX bytecode, native `.so` libraries, or JavaScript scripts) at runtime.
+* **Bridge Boundary & Marshaling**: Data conversion and callback lifecycles between Java/Kotlin and guest runtimes (Python/JS/JNI), preventing global ref leaks and R8 symbol stripping.
 * **Integrity & Origin Verification**: Remote code providers (PyPI, CDN, remote servers) require cryptographic SHA-256 hash validation and HTTPS TLS certificate pinning before extraction.
-* **Sandbox & Storage Boundaries**: Unverified code execution occurs within app process memory space (`filesDir`, `codeCacheDir`). Untrusted code has full access to internal app storage and network sockets unless isolated.
+* **Sandbox & IPC Boundaries**: Unverified code execution occurs within app process memory space (`filesDir`, `codeCacheDir`); IPC (`Intent`, `ContentProvider`, `WebView`, `FileProvider`, embedded local servers) must enforce explicit origin, path, and permission boundaries.
 * **Update & Fallback Lifecycles**: Failure or corruption during dynamic engine updates must trigger atomic fallback to pre-compiled bundled binaries without leaving corrupted active version flags.
 
 ## Simulate
 
-1. **Malicious Package Injection**: Intercept dynamic code update HTTP responses (e.g., PyPI JSON release metadata) with a modified ZIP payload missing matching SHA-256 hashes. Confirm runtime rejects payload before extraction.
-2. **Atomic Engine Fallback**: Corrupt or truncate a dynamically downloaded code archive mid-extraction. Verify engine detects file mismatch and atomically falls back to bundled asset.
-3. **Sandbox Storage Isolation**: Verify dynamic script engines run without access to sensitive KeyStore credentials or un-scrubbed API tokens.
-4. **Path Traversal Extraction Probe**: Attempt archive extraction containing relative paths (`../`). Verify canonical path validation (`Zip Slip`) rejects extraction outside target directory.
+1. **Malicious Package Injection**: Intercept dynamic code update HTTP responses (e.g., PyPI JSON release metadata) with a modified ZIP/wheel payload missing matching SHA-256 hashes. Confirm runtime rejects payload before extraction.
+2. **Atomic Engine Fallback**: Corrupt or truncate a dynamically downloaded code archive mid-extraction (or simulate `am kill` / coroutine cancellation). Verify engine detects mismatch and atomically falls back to bundled asset without partial `.tmp` state.
+3. **Sandbox & IPC Boundary Probe**: Verify dynamic script engines cannot access KeyStore credentials, un-scrubbed tokens, or unexported `ContentProvider` / `WebView` `@JavascriptInterface` bridges.
+4. **Path Traversal Extraction Probe**: Attempt archive or `ContentProvider.openFile` extraction containing relative paths (`../`). Verify canonical path validation (`Zip Slip`) rejects extraction outside target directory.
 
 ## Typical Failures
 
@@ -30,54 +31,55 @@ file_types: ["*.kt", "*.java", "AndroidManifest.xml", "*.py", "build.gradle.kts"
 | :--- | :--- | :--- |
 | **Unverified Package Extraction** | Fetching PyPI wheels or script archives without SHA-256 matching. | Arbitrary code execution in app sandbox if mirror or transit is compromised. |
 | **Non-Atomic Engine Switch** | Writing active version marker before ZIP extraction finishes. | App startup crashes in crash loop if update fails mid-download. |
-| **Cleartext HTTP Downloads** | Fetching dynamic engine binaries over `http://` instead of `https://`. | Man-in-the-Middle (MitM) code injection and silent executable substitution. |
-| **Unrestricted Script Scoping** | Exposing raw Android `Context` or native bindings to dynamic scripts. | Dynamic script engine exfiltrates app private databases or shared preferences. |
-| **Missing Zip Slip Check** | Extracting ZIP archives using entry names directly without canonical path validation. | Directory traversal overwrites internal application files or libraries. |
+| **Cleartext HTTP / Trust-All TLS** | `usesCleartextTraffic="true"`, custom `X509TrustManager`, or `handler.proceed()` in `WebView`. | Man-in-the-Middle (MitM) code injection and silent executable substitution. |
+| **Unrestricted Script / Bridge Scoping** | Exposing raw Android `Context`, `@JavascriptInterface`, or JNI refs without origin/lifecycle bounds. | Script exfiltrates private DBs or leaks `JNI local/global reference table overflow`. |
+| **Missing Zip Slip / Provider Path Check** | Extracting ZIPs or serving `ContentProvider.openFile` using raw entry/`lastPathSegment` names. | Directory traversal overwrites or reads internal application files. |
 
 ## Edge Cases
 
-* **PyPI Metadata Mismatches**: PyPI wheel releases occasionally include multiple architecture targets or pre-release tags; parsing must strictly match expected target ABI (`arm64-v8a`) and verify digests.
+* **PyPI Metadata & ABI Mismatches**: PyPI wheel releases occasionally include multiple architecture targets or pre-release tags; parsing must strictly match expected target ABI (`arm64-v8a`) and verify digests.
 * **Native Library Loading Interop**: Loading dynamic `.so` libraries on Android 10+ (API 29+) requires files to reside in executable app-private storage (`context.applicationInfo.nativeLibraryDir` or `codeCacheDir`).
-* **Coroutine Cancellation Mid-Extraction**: Aborting update downloads during file stream copy leaves partial `.tmp` files; cleanup handlers must delete incomplete archives on cancellation.
-* **TLS Certificate Pinning Failures**: Updating dynamic scripts behind middleboxes or corporate proxies can fail TLS handshakes unless explicit fallback notifications alert users.
+* **Coroutine Cancellation Mid-Extraction**: Aborting update downloads during file stream copy leaves partial `.tmp` files; cleanup handlers must delete incomplete archives inside `withContext(NonCancellable)` before rethrowing `CancellationException`.
+* **ProGuard/R8 Stripping of Bridge Signatures**: Aggressive minification strips methods called across JNI or Python/JS bridges unless explicitly preserved with `-keep` rules.
+* **TLS Certificate Pinning & Corporate Proxies**: Updating dynamic scripts behind middleboxes can fail TLS handshakes unless explicit fallback notifications alert users (never bypass via `handler.proceed()`).
 
 ## Personas
 
-* **Hostile Network Injector**: Attempts MitM attacks on dynamic script engine updates to execute arbitrary payload in app context.
-* **Novice Developer**: Implements dynamic engine updater without hash checking or atomic file writes, creating crash loops on poor network connections.
-* **Privacy Auditor**: Verifies no sensitive user data or credentials leak to third-party dynamic execution environments.
+* **Hostile Network Injector**: Attempts MitM attacks on dynamic script engine updates or WebView/TLS handshakes to execute arbitrary payloads in app context.
+* **Novice Developer**: Implements dynamic engine updater without hash checking, atomic file writes, or JNI/ProGuard `-keep` rules, creating crash loops on poor networks or release builds.
+* **Privacy & IPC Auditor**: Probes `AndroidManifest.xml`, `ContentProvider`, `WebView`, `Intent.parseUri`, and embedded HTTP servers for sandbox and credential leaks.
+* **Play Store Policy Reviewer**: Flags `QUERY_ALL_PACKAGES`, `USE_EXACT_ALARM`, `MANAGE_EXTERNAL_STORAGE`, and `usesCleartextTraffic="true"` violations.
 
 ## Line-Level & Implementation Checks
-- **Zip Slip canonical path boundary**: Verify archive extraction checks `entryFile.canonicalPath.startsWith(targetDir.canonicalPath + File.separator)` (including the trailing separator!) before creating parent dirs or writing bytes.
-- **SHA-256 verification before extraction & atomic flag**: Confirm downloaded wheel/DEX archives verify `MessageDigest.getInstance("SHA-256")` against expected digest *before* unzipping, and `active_version` marker is written last via temp file + `renameTo()`.
-- **Stream cleanup & `NonCancellable` teardown**: Check `ZipInputStream`, `InputStream`, and `HttpURLConnection` use Kotlin `.use { }` blocks, and `catch (e: CancellationException)` cleans up `.tmp` files inside `withContext(NonCancellable)` before rethrowing `e`.
-- **TLS & cleartext enforcement**: Verify `AndroidManifest.xml` sets `android:usesCleartextTraffic="false"` and dynamic download URLs enforce `https://` with exact host equality (`url.host == expectedHost`), never `url.contains(...)`.
+
+- **Zip Slip & `ContentProvider` canonical path boundary**: Verify archive extraction and `ContentProvider.openFile` check `entryFile.canonicalPath.startsWith(targetDir.canonicalPath + File.separator)` (including the trailing separator!) before creating parent dirs or opening `ParcelFileDescriptor`.
+- **SHA-256 verification before extraction & atomic flag**: Confirm downloaded wheel/DEX archives verify `MessageDigest.getInstance("SHA-256")` against expected digest *before* unzipping, and `active_version` marker is written last via temp file + `File.renameTo()`.
+- **Stream cleanup, JNI refs & ProGuard `-keep`**: Check `ZipInputStream`, `InputStream`, and `HttpURLConnection` use `.use { }`, `CancellationException` cleans up `.tmp` in `NonCancellable`, JNI global refs are freed, and `proguard-rules.pro` has `-keep` rules for JNI/bridge classes.
+- **TLS, WebView & Manifest hardening**: Verify `network_security_config.xml` sets `cleartextTrafficPermitted="false"`, `WebView` sets `setAllowFileAccess(false)` / `setAllowUniversalAccessFromFileURLs(false)` and never calls `handler.proceed()`, `ContentProvider` sets `exported="false"`, and embedded servers bind `127.0.0.1` with auth.
+- **Trust-All `X509TrustManager` & `onReceivedSslError`**: Never use empty `checkServerTrusted`, `HostnameVerifier` returning `true`, or `handler?.proceed()`; use system defaults, custom CAs in `network_security_config.xml`, and `handler?.cancel()`.
+- **Exported `ContentProvider` without permission**: Set `android:exported="false"` and `android:grantUriPermissions="true"` on sensitive `ContentProvider`s so `openFile()` is not exposed to any app.
+- **Encrypted backup Keystore tag crash**: Exclude Keystore-encrypted files (`EncryptedSharedPreferences`/`SQLCipher`) in `fullBackupContent` or set `allowBackup="false"` so new devices do not restore unreadable ciphertext.
 
 ## Verification Commands
+
 - `./gradlew testDebugUnitTest` — runs Zip Slip, SHA-256 mismatch, and atomic-fallback unit tests.
 - `./gradlew lintDebug` — checks `AndroidManifest.xml` security flags, cleartext traffic, and resource leaks.
+- `rg -n "-keep class" app/proguard-rules.pro 2>/dev/null || true` — verifies ProGuard keep rules cover JNI/guest runtime bridge entry points.
+- `rg -n "chaquopy|packaging" app/build.gradle.kts 2>/dev/null || true` — scans Gradle configuration for embedded runtime packaging flags.
 - `python3 -m py_compile assets/**/*.py` / `ruff check .` — validates bundled/dynamic Python script syntax.
 
 ## Learned Edge Cases
 
-* **[Dynamic Wheel SHA-256 Bypass]**: Extracting downloaded Python wheels directly without verifying `expectedSha256` digest against PyPI release metadata allows execution of modified archives -> Enforce SHA-256 check before unzipping.
-* **[Non-Atomic Active Version Flag]**: Writing `active_version.txt` before verifying extracted script integrity corrupts engine state on network drop -> Write version flag only after hash verification and directory extraction complete.
-* **[API 34+ Internal Implicit Intent Drop]**: Sending an implicit `Intent` to an unexported component within the same app on `targetSdk >= 34` throws `IllegalArgumentException` and drops IPC -> Make internal intents explicit via `setPackage(context.packageName)` or `setComponent(...)`.
-* **[WebView `shouldOverrideUrlLoading` Open Redirect]**: Blindly forwarding intercepted WebView URLs to `Intent(Intent.ACTION_VIEW)` lets malicious pages launch `intent://` or custom deep links -> Enforce a strict scheme (`http`/`https`) and domain allowlist before firing external intents.
-* **[Encrypted Backup Keystore Tag Crash]**: Leaving `allowBackup="true"` with Keystore-encrypted blobs (`EncryptedSharedPreferences`/`SQLCipher`) restores unreadable ciphertext on new devices without hardware-bound keys -> Exclude encrypted files in `fullBackupContent` or set `allowBackup="false"`.
-* **[`USE_EXACT_ALARM` Play Store Policy Rejection]**: Declaring `USE_EXACT_ALARM` for non-clock/non-calendar apps triggers automated Play Store rejection -> Use `SCHEDULE_EXACT_ALARM` with explicit user consent or `WorkManager`.
-* **[`FileProvider` ClipData URI Read Denial]**: Setting `FLAG_GRANT_READ_URI_PERMISSION` only on the root `ACTION_SEND` intent can fail to propagate to chooser targets -> Set `intent.clipData = ClipData.newRawUri("", uri)` alongside `FLAG_GRANT_READ_URI_PERMISSION`.
-* **[`MANAGE_EXTERNAL_STORAGE` Play Store Rejection]**: Declaring `MANAGE_EXTERNAL_STORAGE` for general photo/document access triggers Play Store rejection -> Remove it and use the Android Photo Picker (`PickVisualMedia`) or SAF (`ACTION_OPEN_DOCUMENT`).
-* **[Global `usesCleartextTraffic="true"` MitM Exposure]**: Setting `android:usesCleartextTraffic="true"` in `AndroidManifest.xml` disables Android 9+ HTTPS enforcement app-wide, exposing app and SDK traffic to MitM interception -> Remove it and use `network_security_config.xml` with `cleartextTrafficPermitted="false"`.
+*(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[API 34+ Internal Implicit Intent & `PendingIntent` Crash]**: Sending an implicit `Intent` to an unexported component or creating a `PendingIntent.FLAG_MUTABLE` with an implicit `Intent` on `targetSdk >= 34` throws `IllegalArgumentException`/`SecurityException` -> Make internal intents explicit (`setPackage`/`setComponent`) and default `PendingIntent` to `FLAG_IMMUTABLE`.
+* **[WebView `shouldOverrideUrlLoading` & `Intent.parseUri` Hijack]**: Forwarding intercepted WebView URLs or `Intent.parseUri(url, URI_INTENT_SCHEME)` directly to `startActivity()` lets pages launch `intent://` or internal components -> Enforce an `http`/`https` domain allowlist, clear `component`/`selector`, strip URI grant flags, and add `CATEGORY_BROWSABLE`.
+* **[Unauthenticated `@JavascriptInterface` Without Origin Check]**: Exposing `@JavascriptInterface` methods to any URL loaded in a `WebView` lets untrusted pages trigger privileged actions -> Restrict bridge methods to an explicit HTTPS origin allowlist and require user confirmation.
 * **[Biometric Keystore `InvalidKeyException` OEM Quirk]**: Catching only `KeyPermanentlyInvalidatedException` when initializing a biometric `Cipher` crashes on OEM devices that throw a plain `InvalidKeyException` -> Catch `InvalidKeyException` as well and prompt re-authentication/re-enrollment.
-* **[`FLAG_SECURE` Missing on `Dialog` Windows]**: Setting `WindowManager.LayoutParams.FLAG_SECURE` on an `Activity` does not protect `Dialog` windows, which use separate `Window` instances and leak sensitive content in screenshots -> Apply `FLAG_SECURE` explicitly on every sensitive `Dialog.getWindow()`.
-* **[WebView `setAllowFileAccess(true)` + JS on Untrusted Content]**: Enabling `setJavaScriptEnabled(true)` alongside `setAllowFileAccess(true)` when rendering external Markdown/HTML allows untrusted scripts to probe local files or JS bridges -> Set `setAllowFileAccess(false)`, use `WebViewAssetLoader` for local assets, and sanitize untrusted HTML.
-* **[`PendingIntent.FLAG_MUTABLE` Implicit Intent Crash (Android 14+)]**: Creating a mutable `PendingIntent` with an implicit `Intent` on `targetSdk >= 34` throws `SecurityException` and risks intent hijacking -> Default to `FLAG_IMMUTABLE`, and use `FLAG_MUTABLE` only with explicit intents when mutation is required.
-* **[Unauthenticated `@JavascriptInterface` Without Origin Check]**: Exposing `@JavascriptInterface` methods (e.g., repo/plugin installers) to any URL loaded in a `WebView` lets untrusted pages trigger privileged actions -> Restrict bridge methods to an explicit HTTPS origin allowlist and require user confirmation.
-* **[`WebViewClient.onReceivedSslError` Calling `handler.proceed()`]**: Unconditionally invoking `handler?.proceed()` inside `onReceivedSslError` disables TLS certificate validation for all `WebView` requests and enables MitM -> Call `handler?.cancel()` (or `super.onReceivedSslError`) so invalid certificates are rejected.
-* **[`ContentProvider.openFile` `lastPathSegment` Path Traversal]**: Passing `uri.lastPathSegment` directly to `File(cacheDir, ...)` in `ContentProvider.openFile()` allows `..` segments to read arbitrary app files -> Validate `file.canonicalPath.startsWith(baseDir.canonicalPath + File.separator)` before opening `ParcelFileDescriptor`.
-* **[Exported `ContentProvider` Without Permission]**: Declaring a sensitive `ContentProvider` (e.g., temporary decrypted file provider) with `android:exported="true"` and no `android:permission` exposes `openFile()` to any app -> Set `android:exported="false"` and `android:grantUriPermissions="true"` for per-URI grants only.
-* **[Trust-All `X509TrustManager` & `HostnameVerifier`]**: Using a custom `X509TrustManager` with empty `checkServerTrusted` and a `HostnameVerifier` returning `true` disables TLS verification app-wide and enables MitM -> Use system default `TrustManager`/`HostnameVerifier` and enroll custom CAs via `network_security_config.xml`.
-* **[WebView `setAllowUniversalAccessFromFileURLs(true)`]**: Enabling `setAllowFileAccessFromFileURLs(true)` or `setAllowUniversalAccessFromFileURLs(true)` with JS lets `file://` pages read arbitrary local files cross-origin -> Keep both `false` and serve local assets via `WebViewAssetLoader`.
-* **[`Intent.parseUri` Redirection Without Sanitization]**: Passing `Intent.parseUri(url, URI_INTENT_SCHEME)` directly to `startActivity()` allows crafted `intent://` links to launch internal/non-exported components -> Clear `component = null`, `selector = null`, strip URI grant flags, and add `CATEGORY_BROWSABLE`.
-* **[Unauthenticated Embedded Server Binding `0.0.0.0`]**: Starting an embedded HTTP/WebSocket server (e.g., Ktor/NanoHTTPD) without specifying `127.0.0.1` or auth exposes write/control endpoints to the entire LAN -> Bind `127.0.0.1` for local-only use or enforce token authentication on all routes.
+* **[`FLAG_SECURE` Missing on `Dialog` Windows]**: Setting `FLAG_SECURE` on an `Activity` does not protect `Dialog` windows, which use separate `Window` instances -> Apply `FLAG_SECURE` explicitly on every sensitive `Dialog.getWindow()`.
+* **[`FileProvider` ClipData URI Read Denial]**: Setting `FLAG_GRANT_READ_URI_PERMISSION` only on the root `ACTION_SEND` intent can fail to propagate to chooser targets -> Set `intent.clipData = ClipData.newRawUri("", uri)` alongside `FLAG_GRANT_READ_URI_PERMISSION`.
+* **[Play Store Restricted Permissions (`USE_EXACT_ALARM` / `MANAGE_EXTERNAL_STORAGE`)]**: Declaring `USE_EXACT_ALARM` (non-clock/calendar) or `MANAGE_EXTERNAL_STORAGE` (general file/photo access) triggers automated Play Store rejection -> Use `SCHEDULE_EXACT_ALARM`/`WorkManager` and Android Photo Picker (`PickVisualMedia`) or SAF.
+* **[Unauthenticated Embedded Server Binding `0.0.0.0`]**: Starting an embedded HTTP/WebSocket server (Ktor/NanoHTTPD) without specifying `127.0.0.1` or auth exposes control endpoints to the LAN -> Bind `127.0.0.1` for local-only use or enforce token authentication on all routes.
+* **[JNI Global Reference Table Overflow]**: Retaining JNI global refs across native-to-managed callback loops without freeing them causes `JNI local/global reference table overflow` OOM crashes -> Release global refs deterministically in `finally`/cleanup hooks.
+* **[Default `taskAffinity` Enabling StrandHogg Task Hijacking]**: Leaving default `taskAffinity` on exported `Activity` components lets malicious apps overlay phishing screens onto the app's task stack -> Set `android:taskAffinity=""` in `<application>` or on sensitive `Activity` declarations.
+* **[`FileProvider` `<root-path>` Filesystem Exposure]**: Configuring `<root-path name="..." path="." />` in `file_paths.xml` exposes the entire device/app filesystem (including `shared_prefs` and databases) if a URI path is attacker-controlled -> Use narrow subdirectories like `<files-path name="exports" path="exports/" />` or `<cache-path>` and validate filenames before building URIs.
+* **[`SharedPreferences` `MODE_WORLD_READABLE` / `MODE_WORLD_WRITEABLE`]**: Passing `MODE_WORLD_READABLE` or `MODE_WORLD_WRITEABLE` to `getSharedPreferences()` throws `SecurityException` on `targetSdk >= 24` and exposes app data on older APIs -> Always use `Context.MODE_PRIVATE` (and `EncryptedSharedPreferences` for sensitive tokens) and share data via `FileProvider` or `ContentProvider`.

@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/vendor-selection-and-rfps
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [vendor-selection, rfp, procurement, tco, due-diligence]
-file_types: ["*.csv", "*.xlsx", "*.md", "*rfp*", "*vendor*", "*tco*", "*scoring*"]
+file_types: ["*.xlsx", "*rfp*", "*vendor*", "*tco*", "*scoring*"]
 ---
 # Domain Playbook: Vendor Selection & RFPs
 

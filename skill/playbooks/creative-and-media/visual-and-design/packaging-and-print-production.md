@@ -3,7 +3,7 @@ id: creative-and-media/visual-and-design/packaging-and-print-production
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [print, packaging, cmyk, preflight, production]
-file_types: ["*.pdf", "*.ai", "*.indd", "*.svg"]
+file_types: ["*.ai", "*.indd", "*.svg"]
 ---
 # Domain Playbook: Packaging and Print Production
 

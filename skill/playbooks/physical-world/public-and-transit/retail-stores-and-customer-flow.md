@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/retail-stores-and-customer-flow
 pillar: physical-world
 subdomain: public-and-transit
 tags: [retail, store-layout, customer-flow, pos-queue, merchandising]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*merch*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*floorplan*", "*merch*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Retail Stores & Customer Flow
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*merch*"]
 *Covers: Entrance decompression zones, right-hand drift paths, gondola aisle widths, checkout queue spill, fitting-room sightlines, restocking access, and shrinkage control.*
 
 ## Map
+- **Scope Boundary**: Merchandising and circulation audit only—never replaces the AHJ or fire marshal for fire-exit clearances, ADA aisle widths, or occupancy limits.
 - **Threshold & Decompression Zone**: First `1.5–4.5 m` inside entrance where shoppers adjust from outdoor light/speed; avoid critical promo signs or narrow bottlenecks here.
 - **Primary Loop & Power Walls**: Counter-clockwise right-hand drift aisle (`>= 120–150 cm` clear) leading past focal walls, feature tables, and high-margin impulse zones.
 - **Checkout & Queue Buffer**: POS counter, impulse bay, bagging/wrapping surface, and serpentine/linear queue lane clear of main aisles and entry doors.
@@ -36,7 +38,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*floorplan*", "*merch*"]
 ## Verification Commands
 ```bash
 # Check retail floorplans/merchandising files for unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *floorplan* *merch* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *floorplan* *merch* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

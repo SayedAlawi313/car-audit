@@ -3,7 +3,7 @@ id: physical-world/spaces-and-interiors/home-layouts-and-circulation
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [floorplan, circulation, clearances, furniture-layout, sightlines]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*floorplan*", "*layout*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*floorplan*"]
 ---
 
 # Domain Playbook: Home Layouts & Circulation
@@ -39,7 +39,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*floorplan*", "*layout*"]
 ## Verification Commands
 ```bash
 # Check floorplan/layout files for unresolved placeholders or missing clearance dimensions
-rg -n "(TBD|TODO|PLACEHOLDER)" *floorplan* *layout* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER)" *floorplan* *layout* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

@@ -3,7 +3,7 @@ id: knowledge-and-communication/learning-and-habits/spaced-repetition-and-anki
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [spaced-repetition, anki, flashcards, memory, retention]
-file_types: ["*.apkg", "*.csv", "*.tsv", "*.md"]
+file_types: ["*.apkg", "*.tsv"]
 ---
 # Domain Playbook: Spaced Repetition and Anki
 *Covers: Flashcard deck architectures, FSRS/SM-2 settings, card-writing rules, daily review budgets, and backlog recovery.*
@@ -41,7 +41,13 @@ file_types: ["*.apkg", "*.csv", "*.tsv", "*.md"]
 python3 -c "import re,glob; lines=[l for f in glob.glob('*.tsv')+glob.glob('*.csv') for l in open(f)]; bad=[l for l in lines if ('{{c' in l and not re.search(r'\{\{c\d+::[^}:]+(::[^}]+)?\}\}',l)) or l.count('{{')!=l.count('}}')]; print('Malformed cloze lines:', len(bad))"
 
 # 2. Check TSV/CSV deck for duplicate prompts or empty front/back fields
-python3 -c "import csv; rows=list(csv.reader(open('deck.tsv'),delimiter='\t')); fronts=[r[0].strip() for r in rows if r]; print('Empty:', sum(1 for r in rows if len(r)<2 or not r[0].strip() or not r[1].strip()), 'Dupes:', len(fronts)-len(set(fronts)))"
+python3 -c "
+import csv
+with open('deck.tsv') as fh:
+    rows = list(csv.reader(fh, delimiter='\t'))
+fronts = [r[0].strip() for r in rows if r]
+print('Empty:', sum(1 for r in rows if len(r)<2 or not r[0].strip() or not r[1].strip()), 'Dupes:', len(fronts)-len(set(fronts)))
+"
 
 # 3. Verify steady-state daily review load (new_cards * 10 * 10s / 60 <= daily_budget_min)
 python3 -c "new_cards=12; budget_min=20; est_min=new_cards*10*10/60; print(f'Est steady-state: {est_min:.1f} min/day'); assert est_min<=budget_min"

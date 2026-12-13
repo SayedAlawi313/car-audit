@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/marketplace-liquidity-and-take-ra
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [marketplace, liquidity, take-rate, gmv, disintermediation]
-file_types: ["*.csv", "*.xlsx", "*.md", "*marketplace*", "*take-rate*", "*liquidity*"]
+file_types: ["*.xlsx", "*marketplace*", "*take-rate*", "*liquidity*"]
 ---
 # Domain Playbook: Marketplace Liquidity & Take Rates
 

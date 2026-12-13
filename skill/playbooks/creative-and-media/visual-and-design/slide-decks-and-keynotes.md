@@ -3,7 +3,7 @@ id: creative-and-media/visual-and-design/slide-decks-and-keynotes
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [presentations, keynote, pitch-deck, storytelling, slides]
-file_types: ["*.pptx", "*.key", "*.slides.*", "*.pdf"]
+file_types: ["*.pptx", "*.key", "*.slides.*"]
 ---
 # Domain Playbook: Slide Decks and Keynotes
 

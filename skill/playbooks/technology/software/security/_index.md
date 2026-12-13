@@ -6,3 +6,4 @@ Routes audits of application security, threat modeling, secrets management, IAM 
 | :--- | :--- | :--- |
 | AppSec & Threat Modeling | STRIDE, injection, SSRF, XSS/CSRF, file uploads, crypto hygiene | `playbooks/technology/software/security/appsec-and-threat-modeling.md` |
 | Secrets, IAM & Supply Chain | KMS/Vault, rotation, least-privilege IAM, SBOM, lockfiles, CI trust | `playbooks/technology/software/security/secrets-iam-and-supply-chain.md` |
+| AI & Agent Security | Prompt injection, tool-calling authZ, MCP trust, RAG tenant isolation | `playbooks/technology/software/security/ai-and-agent-security.md` |

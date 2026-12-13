@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/ambassador-and-beta-progra
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [ambassadors, beta-testing, cohorts, incentives, advocacy]
-file_types: ["*.md", "*.csv", "*.xlsx", "*charter*", "*cohort*", "*nda*"]
+file_types: ["*.xlsx", "*charter*", "*cohort*", "*nda*"]
 ---
 # Domain Playbook: Ambassador and Beta Programs
 
@@ -59,10 +59,10 @@ file_types: ["*.md", "*.csv", "*.xlsx", "*charter*", "*cohort*", "*nda*"]
 ## Verification Commands
 ```bash
 # Check program charters and cohort docs for vague terms or missing embargo/term dates
-rg -n "TBD|TODO|lifetime|unlimited" *charter* *cohort* *nda* *.md
+rg -n "TBD|TODO|lifetime|unlimited" *charter* *cohort* *nda* *.md 2>/dev/null || true
 
 # Audit cohort roster CSV for missing term_end, country, or tax_form_status
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[i+2 for i,x in enumerate(r) if not x.get("term_end") or not x.get("country") or not x.get("tax_form_status")]; print("Missing fields at rows:", bad)' cohort_roster.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[i+2 for i,x in enumerate(r) if not x.get("term_end") or not x.get("country") or not x.get("tax_form_status")]; print("Missing fields at rows:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

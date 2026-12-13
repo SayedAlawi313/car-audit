@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/persuasive-essays-and-argument
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [essays, argumentation, rhetoric, persuasion, critical-thinking]
-file_types: ["*.md", "*.mdx", "*.txt"]
+file_types: ["*.mdx", "*.txt"]
 ---
 # Domain Playbook: Persuasive Essays and Arguments
 *Covers: Op-eds, long-form analytical essays, thought-leadership posts, policy arguments, and thesis-driven narratives.*
@@ -53,7 +53,7 @@ file_types: ["*.md", "*.mdx", "*.txt"]
 
 ## Verification Commands
 - `lychee --no-progress *.md *.mdx` — verifies all cited studies, articles, and reference URLs resolve without `404`s.
-- `rg -ni "\b(studies show|experts agree|most teams|always|never|obviously|dawn of)\b" *.md *.mdx *.txt` — surfaces unbacked generalizations, truisms, and throat-clearing phrases.
+- `rg -ni "\b(studies show|experts agree|most teams|always|never|obviously|dawn of)\b" *.md *.mdx *.txt 2>/dev/null || true` — surfaces unbacked generalizations, truisms, and throat-clearing phrases.
 - `markdownlint *.md *.mdx` — checks heading structure and formatting consistency.
 
 ## Learned Edge Cases

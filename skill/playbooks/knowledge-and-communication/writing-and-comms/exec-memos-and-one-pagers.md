@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/exec-memos-and-one-pagers
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [exec-memo, one-pager, bluf, decision-making, leadership]
-file_types: ["*.md", "*.txt", "*.docx"]
+file_types: ["*.txt"]
 ---
 # Domain Playbook: Exec Memos and One-Pagers
 *Covers: Executive decision memos, narrative six-pagers/one-pagers, board updates, quarterly business reviews, and strategic asks.*
@@ -54,7 +54,7 @@ file_types: ["*.md", "*.txt", "*.docx"]
 ## Verification Commands
 - `python3 -c "import sys; txt=open('memo.md').read().split('## Appendix')[0]; print('Core words:', len(txt.split()))"` — verifies one-pager (`<= 550`) or exec-memo (`<= 1500`) length budget before appendix.
 - `markdownlint *.md` — checks heading structure and table formatting.
-- `rg -n "\b(TBD|TODO|for discussion|execute well|significantly)\b" *.md *.txt` — flags vague qualifiers, missing decisions, and unresolved placeholders.
+- `rg -n "\b(TBD|TODO|for discussion|execute well|significantly)\b" *.md *.txt 2>/dev/null || true` — flags vague qualifiers, missing decisions, and unresolved placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

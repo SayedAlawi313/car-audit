@@ -3,7 +3,7 @@ id: technology/hardware-and-robotics/bom-and-dfm-manufacturing
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [bom, dfm, dfa, manufacturing, supply-chain]
-file_types: ["*.csv", "*.xlsx", "*bom*", "*.gerber", "*.gbr", "*.step", "*.stp"]
+file_types: ["*.xlsx", "*bom*", "*.gerber", "*.gbr", "*.step", "*.stp"]
 ---
 # Domain Playbook: BOM and DFM Manufacturing
 

@@ -3,7 +3,7 @@ id: technology/software/mobile/offline-first-and-sync
 pillar: technology
 subdomain: software
 tags: [offline-first, mobile-sync, crdt, sqlite, idempotency]
-file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
+file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.tsx"]
 ---
 # Domain Playbook: Offline-First & Sync
 
@@ -61,3 +61,5 @@ file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "*.tsx", "*.sql"]
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **Room + Paging 3 infinite invalidation loop**: Updating metadata columns (e.g., read status) on the same Room table backing a `PagingSource` triggers table-level invalidation and endless UI refresh loops; normalize high-frequency metadata into a separate table.
 - **DataStore `CorruptionException` permanent lockout**: Unhandled `.preferences_pb` corruption on disk causes `DataStore` to throw `CorruptionException` on every launch; initialize `DataStore` with a `ReplaceFileCorruptionHandler` returning a clean default state.
+- **WorkManager `setInitialDelay` Lost on App Force-Stop**: Scheduling a `OneTimeWorkRequest` with `setInitialDelay()` does not survive user-initiated Force Stop (which cancels all `JobScheduler` jobs until next launch); re-verify and re-enqueue pending scheduled work on app startup (`Application.onCreate` / `AppInitializer`) using `ExistingWorkPolicy.KEEP`.
+- **Room `OnConflictStrategy.REPLACE` vs `@Upsert` Rowid/Cascade**: Using `@Insert(onConflict = OnConflictStrategy.REPLACE)` on an `@Entity` with `autoGenerate = true` or foreign-key children deletes and re-inserts the row, bumping the rowid and cascading deletes; prefer `@Upsert` (Room 2.5+) to perform `INSERT ... ON CONFLICT DO UPDATE` without deleting existing rows.

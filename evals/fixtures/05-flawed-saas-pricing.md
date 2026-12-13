@@ -1,6 +1,7 @@
 ---
 expected_pillar: business-and-finance
 expected_leaf: business-and-finance/strategy-and-product/pricing-and-packaging.md
+expected_file: docs/pricing-overhaul.md
 expected_blocker: true
 expected_categories: [unit-economics, cannibalization, value-metric-mismatch, grandfathering-and-migration, abuse-and-overage-controls]
 ---

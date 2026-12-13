@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/rag-and-context-engineering
 pillar: technology
 subdomain: ai-and-prompts
 tags: [rag, retrieval, chunking, embeddings, context-engineering]
-file_types: ["*.py", "*.ts", "*.js", "*.sql", "*.yaml", "*.yml"]
+file_types: ["*.js", "*.yaml", "*.yml"]
 ---
 # Domain Playbook: RAG and Context Engineering
 

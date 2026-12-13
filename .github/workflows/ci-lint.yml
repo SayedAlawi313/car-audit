@@ -7,22 +7,34 @@ on:
       - "feat/**"
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   pull-requests: write
 
 jobs:
   validate:
-    name: Lint, Index Parity, Evals & Status
+    name: Lint, Index Parity, Evals & Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node-version }}
 
       - name: Run quality gate checks
         id: checks
@@ -32,10 +44,23 @@ jobs:
           const fs = require("fs");
           const { spawnSync } = require("child_process");
 
+          const explorerSyntaxScript = [
+            'const fs = require("fs");',
+            'const vm = require("vm");',
+            'const html = fs.readFileSync("docs/index.html", "utf8");',
+            'const m = html.match(/<script>([\\s\\S]*?)<\\/script>/);',
+            'if (!m) throw new Error("No inline <script> found in docs/index.html");',
+            'new vm.Script(m[1], { filename: "docs/index.html" });',
+            'console.log("docs/index.html inline script syntax OK");'
+          ].join(" ");
+
           const checks = [
             { name: "Skill Lint", cmd: "node", args: ["cli/bin/car-audit.js", "lint"] },
             { name: "Index Parity (--check)", cmd: "node", args: ["cli/bin/car-audit.js", "index", "--check"] },
+            { name: "CLI Unit Tests", cmd: "npm", args: ["test", "--prefix", "cli"] },
             { name: "Eval Fixtures Validation", cmd: "node", args: ["evals/validate-fixtures.mjs"] },
+            { name: "Routing Recall@K Eval", cmd: "node", args: ["evals/test-routing.mjs"] },
+            { name: "Explorer Script Syntax", cmd: "node", args: ["-e", explorerSyntaxScript], displayCmd: "node -e \"new vm.Script(...)\" (docs/index.html)" },
             { name: "Atlas Status", cmd: "node", args: ["cli/bin/car-audit.js", "status"] }
           ];
 
@@ -44,7 +69,7 @@ jobs:
           const logs = [];
 
           for (const check of checks) {
-            const fullCmd = `${check.cmd} ${check.args.join(" ")}`;
+            const fullCmd = check.displayCmd || `${check.cmd} ${check.args.join(" ")}`;
             const res = spawnSync(check.cmd, check.args, { encoding: "utf8" });
             const code = res.status === null ? 1 : res.status;
             const ok = code === 0;
@@ -86,7 +111,8 @@ jobs:
           EOF
 
       - name: Post or update PR summary comment
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false && matrix.node-version == 20
+        continue-on-error: true
         uses: actions/github-script@v7
         with:
           script: |

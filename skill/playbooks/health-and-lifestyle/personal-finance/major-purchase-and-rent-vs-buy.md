@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [rent-vs-buy, housing, major-purchase, amortization, opportunity-cost]
 file_types: ["*.csv", "*.xlsx", "*rent*", "*buy*", "*tco*"]
+risk_domain: financial
 ---
 # Domain Playbook: Major Purchase & Rent vs. Buy
 
 *Covers: Home rent-vs-buy modeling, vehicle and large-asset TCO, closing/transaction drag, maintenance reserves, liquidity post-close, and break-even horizons.*
 
 ## Map
+- **Scope Boundary**: Cashflow and TCO model audit only—never acts as a licensed CPA, fiduciary financial advisor, or real-estate attorney for tax, mortgage, or title decisions.
 Audit major-purchase and rent-vs-buy models structurally for total ownership cost, balance-sheet liquidity, and holding-period realism—never provide personalized real-estate or investment advice:
 - **Unrecoverable Cost Comparison**: Compare unrecoverable renting costs (rent + renter's insurance) against *all* unrecoverable buying costs (mortgage interest, property tax, HOA, homeowner's insurance, maintenance, closing/selling friction, and down-payment opportunity cost).
 - **Upfront & Exit Transaction Drag**: Include buyer closing costs (2–5%), immediate move-in/repair outlays, and eventual realtor/seller closing costs (6–8% on exit).
@@ -34,8 +36,15 @@ Run quantitative total-cost-of-ownership (TCO), break-even, and shock checks:
 ## Verification Commands
 ```bash
 # Check rent-vs-buy / TCO spreadsheets for formula errors or missing assumption cells
-rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *rent* *buy* *tco* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*rent*.csv')+glob.glob('*tco*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *rent* *buy* *tco* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*rent*.csv')+glob.glob('*tco*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

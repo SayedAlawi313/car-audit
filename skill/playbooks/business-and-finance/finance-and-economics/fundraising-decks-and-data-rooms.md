@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/fundraising-decks-and-data-rooms
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [fundraising, pitch-deck, data-room, due-diligence, narrative]
-file_types: ["*.pptx", "*.pdf", "*.md", "*.xlsx", "*deck*", "*data-room*"]
+file_types: ["*.pptx", "*.xlsx", "*deck*", "*data-room*"]
 ---
 # Domain Playbook: Fundraising Decks & Data Rooms
 

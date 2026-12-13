@@ -3,7 +3,7 @@ id: business-and-finance/growth-and-sales/outbound-and-cold-outreach
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [outbound, cold-email, deliverability, sdr, sequencing]
-file_types: ["*.md", "*.txt", "*.html", "*.csv", "*.json", "*sequence*", "*outreach*"]
+file_types: ["*.txt", "*.html", "*.json", "*sequence*", "*outreach*"]
 ---
 # Domain Playbook: Outbound & Cold Outreach
 
@@ -56,13 +56,13 @@ file_types: ["*.md", "*.txt", "*.html", "*.csv", "*.json", "*sequence*", "*outre
 ## Verification Commands
 ```bash
 # Scan outbound templates for unresolved placeholders, URL shorteners, or missing unsubscribe text
-rg -n "TBD|TODO|bit\.ly|tinyurl\.com|\{\{.*\}\}" --glob "*.{md,txt,html,json}" .
+rg -n "TBD|TODO|bit\.ly|tinyurl\.com|\{\{.*\}\}" --glob "*.{md,txt,html,json}" . 2>/dev/null || true
 
 # Verify SPF/DKIM/DMARC DNS records for a secondary sending domain
 dig +short TXT example-outreach.com _dmarc.example-outreach.com
 
 # Audit lead CSV for role-based addresses, duplicate emails, and malformed rows
-python3 -c "import csv, re, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r['email'] for r in rows if re.match(r'^(info|sales|admin|support|noreply)@', r.get('email',''), re.I)]; print('Role emails:', len(bad), bad[:10])" leads.csv
+python3 -c "import csv, re, sys; rows=list(csv.DictReader(open(sys.argv[1]))); bad=[r['email'] for r in rows if re.match(r'^(info|sales|admin|support|noreply)@', r.get('email',''), re.I)]; print('Role emails:', len(bad), bad[:10])" <target_file>
 ```
 
 ## Learned Edge Cases

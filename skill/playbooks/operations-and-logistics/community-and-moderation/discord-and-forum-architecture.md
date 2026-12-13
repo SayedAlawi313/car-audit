@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/discord-and-forum-architec
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [discord, forums, community, permissions, onboarding]
-file_types: ["*.json", "*.yaml", "*.yml", "*.md", "*permissions*", "*channels*"]
+file_types: ["*.json", "*.yaml", "*.yml", "*permissions*", "*channels*"]
 ---
 # Domain Playbook: Discord and Forum Architecture
 
@@ -59,10 +59,10 @@ file_types: ["*.json", "*.yaml", "*.yml", "*.md", "*permissions*", "*channels*"]
 ## Verification Commands
 ```bash
 # Flag over-privileged bot/role permissions in server config exports
-rg -n "Administrator|MentionEveryone|mention_everyone|ManageServer" *permissions* *channels* *.json *.yaml
+rg -n "Administrator|MentionEveryone|mention_everyone|ManageServer" *permissions* *channels* *.json *.yaml 2>/dev/null || true
 
 # Check channel definitions for non-ASCII stylized Unicode characters
-python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); bad=[c["name"] for c in d.get("channels",[]) if not c["name"].isascii()]; print("Non-ASCII channels:", bad)' channels.json
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); bad=[c["name"] for c in d.get("channels",[]) if not c["name"].isascii()]; print("Non-ASCII channels:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

@@ -3,7 +3,7 @@ id: technology/hardware-and-robotics/robotics-control-and-safety
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [robotics, control-loops, safety, e-stop, sensor-fusion]
-file_types: ["*.cpp", "*.hpp", "*.py", "*.urdf", "*.xacro", "*.launch.py", "*.yaml"]
+file_types: ["*.cpp", "*.hpp", "*.urdf", "*.xacro", "*.launch.py", "*.yaml"]
 ---
 # Domain Playbook: Robotics Control and Safety
 

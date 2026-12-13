@@ -3,7 +3,7 @@ id: business-and-finance/legal-and-risk/terms-and-acceptable-use
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [terms-of-service, acceptable-use, liability, abuse, contract-clarity]
-file_types: ["*.md", "*.html", "*.pdf", "*.docx", "*.tsx", "*terms*", "*tos*", "*aup*"]
+file_types: ["*.html", "*.docx", "*.tsx", "*terms*", "*tos*", "*aup*"]
 ---
 # Domain Playbook: Terms & Acceptable Use
 
@@ -54,10 +54,10 @@ file_types: ["*.md", "*.html", "*.pdf", "*.docx", "*.tsx", "*terms*", "*tos*", "
 ## Verification Commands
 ```bash
 # Check signup/checkout TSX/HTML components for active clickwrap checkbox and auto-renewal disclosure
-rg -n "Terms of Service|auto-renew|cancel anytime|defaultChecked|tos_version|TBD|TODO" --glob "*.{tsx,html,md}" .
+rg -n "Terms of Service|auto-renew|cancel anytime|defaultChecked|tos_version|TBD|TODO" --glob "*.{tsx,html,md}" . 2>/dev/null || true
 
 # Scan ToS/AUP markdown for contradictory governing law, liability cap, or cure-period clauses
-rg -ni "governing law|limitation of liability|12 months|30 days|immediate suspension|supersede" --glob "*.{md,txt}" .
+rg -ni "governing law|limitation of liability|12 months|30 days|immediate suspension|supersede" --glob "*.{md,txt}" . 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

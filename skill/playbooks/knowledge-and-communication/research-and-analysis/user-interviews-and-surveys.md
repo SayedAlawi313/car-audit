@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/user-interviews-and-survey
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [user-research, interviews, surveys, sampling-bias, discovery]
-file_types: ["*.md", "*.csv", "*.json", "*.yaml"]
+file_types: ["*.json", "*.yaml"]
 ---
 # Domain Playbook: User Interviews and Surveys
 *Covers: Customer discovery scripts, usability test guides, quantitative survey instruments, screener criteria, and synthesis plans.*
@@ -56,7 +56,7 @@ file_types: ["*.md", "*.csv", "*.json", "*.yaml"]
 ## Verification Commands
 - `python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('*.json')]"` — validates survey schema JSON syntax.
 - `yq '.' *.yaml > /dev/null` — validates YAML interview/survey configs.
-- `rg -n "would you (pay|use|buy)|how frustrated|and (pricing|support|quality)" *.md *.json *.yaml` — flags hypothetical willingness-to-pay prompts, leading wording, and double-barreled items.
+- `rg -n "would you (pay|use|buy)|how frustrated|and (pricing|support|quality)" *.md *.json *.yaml 2>/dev/null || true` — flags hypothetical willingness-to-pay prompts, leading wording, and double-barreled items.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

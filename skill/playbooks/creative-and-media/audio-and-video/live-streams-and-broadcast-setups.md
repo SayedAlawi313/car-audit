@@ -3,7 +3,7 @@ id: creative-and-media/audio-and-video/live-streams-and-broadcast-setups
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [livestream, broadcast, obs, redundancy, run-of-show]
-file_types: ["*.md", "*.csv", "*.json", "*.yaml", "*run-of-show*"]
+file_types: ["*.json", "*.yaml", "*run-of-show*"]
 ---
 # Domain Playbook: Live Streams and Broadcast Setups
 
@@ -57,8 +57,15 @@ file_types: ["*.md", "*.csv", "*.json", "*.yaml", "*run-of-show*"]
 # Inspect OBS scene collection JSON for scenes, audio sources, and hotkey bindings
 for f in *.json; do [ -f "$f" ] && jq -r '.scenes[]?.name // empty' "$f"; done
 # Check CSV run-of-show files for empty cells or TBD/TODO entries
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*run-of-show*.csv')+glob.glob('*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
-rg -n "(TBD|TODO|PLACEHOLDER|\[ \])" *run-of-show*.md *.md *.yaml
+python3 -c "
+import csv, glob
+for f in glob.glob('*run-of-show*.csv')+glob.glob('*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() or 'TBD' in c.upper() for c in r):
+                print(f, i, r)
+"
+rg -n "(TBD 2>/dev/null |TODO|PLACEHOLDER|\[ \])" *run-of-show*.md *.md *.yaml || true
 ```
 
 ## Learned Edge Cases

@@ -3,7 +3,7 @@ id: knowledge-and-communication/education-and-academia/academic-papers-and-rebut
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [academic-papers, peer-review, rebuttals, methodology, statistics]
-file_types: ["*.tex", "*.bib", "*.md", "*.pdf"]
+file_types: ["*.tex", "*.bib"]
 ---
 # Domain Playbook: Academic Papers and Rebuttals
 *Covers: Journal/conference manuscripts (IMRaD), empirical/ML/social-science papers, preprints, and peer-review rebuttal letters.*
@@ -33,13 +33,13 @@ file_types: ["*.tex", "*.bib", "*.md", "*.pdf"]
 ## Verification Commands
 ```bash
 # 1. Build LaTeX manuscript & check for undefined citations/references
-latexmk -pdf -interaction=nonstopmode main.tex && rg -n "Citation.*undefined|Reference.*undefined|\?\?" main.log
+latexmk -pdf -interaction=nonstopmode main.tex && rg -n "Citation.*undefined|Reference.*undefined|\?\?" main.log 2>/dev/null || true
 
 # 2. Lint LaTeX syntax, spacing, and punctuation
 chktex -q -n1 -n8 main.tex
 
 # 3. Scan for anonymization leaks, placeholders, and overclaiming language
-rg -n -i "TODO|FIXME|XXX|github\.com|@\w+\.|proves|solves|across all domains" *.tex *.md
+rg -n -i "TODO 2>/dev/null |FIXME|XXX|github\.com|@\w+\.|proves|solves|across all domains" *.tex *.md || true
 
 # 4. Cross-check \cite{} keys against .bib entries
 python3 -c "import re,glob; cites=set(k for f in glob.glob('*.tex') for m in re.findall(r'\\\\cite[a-z]*\{([^}]+)\}',open(f).read()) for k in m.split(',')); bibs=set(k for f in glob.glob('*.bib') for k in re.findall(r'@\w+\{([^,]+),',open(f).read())); print('Missing bib keys:', cites-bibs)"

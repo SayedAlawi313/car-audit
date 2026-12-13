@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/supplier-and-lead-time-risk
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [suppliers, lead-time, sourcing, risk, quality]
-file_types: ["*.csv", "*.xlsx", "*.md", "*supplier*", "*bom*", "*po*", "*qc*"]
+file_types: ["*.xlsx", "*supplier*", "*bom*", "*po*", "*qc*"]
 ---
 # Domain Playbook: Supplier and Lead-Time Risk
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.md", "*supplier*", "*bom*", "*po*", "*qc*"]
 ## Verification Commands
 ```bash
 # Flag bare EXW lead-time assumptions, missing PSI gates, or TBD items in PO/BOM docs
-rg -n "TBD|TODO|EXW" *supplier* *bom* *po* *qc* *.md *.csv
+rg -n "TBD|TODO|EXW" *supplier* *bom* *po* *qc* *.md *.csv 2>/dev/null || true
 
 # Check supplier/BOM CSV for missing landed_lead_days, psi_required, or unbacked single-source SKUs
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["sku"] for x in r if not x.get("landed_lead_days") or x.get("psi_required")!="true" or not x.get("backup_supplier")]; print("Supplier risk rows:", bad)' supplier_bom.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["sku"] for x in r if not x.get("landed_lead_days") or x.get("psi_required")!="true" or not x.get("backup_supplier")]; print("Supplier risk rows:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

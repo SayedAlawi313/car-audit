@@ -3,7 +3,7 @@ id: business-and-finance/legal-and-risk/ip-and-ai-data-rights
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [ip-rights, ai-governance, data-rights, training-data, indemnity]
-file_types: ["*.pdf", "*.docx", "*.md", "*.json", "*.yaml", "*dpa*", "*ip*"]
+file_types: ["*.docx", "*.json", "*.yaml", "*dpa*", "*ip*"]
 ---
 # Domain Playbook: IP & AI Data Rights
 
@@ -55,10 +55,10 @@ file_types: ["*.pdf", "*.docx", "*.md", "*.json", "*.yaml", "*dpa*", "*ip*"]
 ## Verification Commands
 ```bash
 # Scan codebase and AI configs for consumer/non-ZDR endpoints or missing tenant_id filters
-rg -n "openai|anthropic|training|zero_retention|tenant_id|TBD|TODO" --glob "*.{json,yaml,md,py,ts}" .
+rg -n "openai|anthropic|training|zero_retention|tenant_id|TBD|TODO" --glob "*.{json,yaml,md,py,ts}" . 2>/dev/null || true
 
 # Check DPA/contract markdown or extracted text for uncapped AI indemnity vs liability cap clauses
-rg -ni "indemnif|unlimited liability|work made for hire|hereby assigns|train(ing)? on customer" --glob "*.{md,txt}" .
+rg -ni "indemnif|unlimited liability|work made for hire|hereby assigns|train(ing)? on customer" --glob "*.{md,txt}" . 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

@@ -3,7 +3,7 @@ id: creative-and-media/audio-and-video/podcasts-and-interview-shows
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [podcasts, interviews, audio, rss, production]
-file_types: ["*.md", "*.wav", "*.mp3", "*.xml", "*.rss"]
+file_types: ["*.wav", "*.mp3", "*.xml", "*.rss"]
 ---
 # Domain Playbook: Podcasts and Interview Shows
 
@@ -57,10 +57,10 @@ file_types: ["*.md", "*.wav", "*.mp3", "*.xml", "*.rss"]
 # Check sample rate, bit depth, and channels on WAV/MP3 masters and stems
 for f in *.wav *.mp3; do [ -f "$f" ] && ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate,bits_per_sample,channels -of csv=p=0 "$f"; done
 # Measure integrated loudness (-16 LUFS stereo / -19 LUFS mono) and true peak (<= -1.5 dBTP)
-for f in *.wav *.mp3; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done
+for f in *.wav *.mp3; do [ -f "$f" ] && ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | rg "(I:|Peak:)"; done 2>/dev/null || true
 # Validate RSS XML enclosure and duration tags + scan show notes for placeholders
 python3 -c "import glob, xml.etree.ElementTree as ET; [print(f, i.findtext('title'), i.find('enclosure') is not None) for f in glob.glob('*.xml')+glob.glob('*.rss') for i in ET.parse(f).findall('.//item')]"
-rg -n "(TBD|TODO|PLACEHOLDER)" *.md
+rg -n "(TBD 2>/dev/null |TODO|PLACEHOLDER)" *.md || true
 ```
 
 ## Learned Edge Cases

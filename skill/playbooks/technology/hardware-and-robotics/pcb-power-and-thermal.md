@@ -3,7 +3,7 @@ id: technology/hardware-and-robotics/pcb-power-and-thermal
 pillar: technology
 subdomain: hardware-and-robotics
 tags: [pcb, power-integrity, thermal, esd, emc]
-file_types: ["*.kicad_pcb", "*.kicad_sch", "*.sch", "*.brd", "*.csv"]
+file_types: ["*.kicad_pcb", "*.kicad_sch", "*.sch", "*.brd"]
 ---
 # Domain Playbook: PCB Power and Thermal
 

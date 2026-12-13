@@ -37,7 +37,7 @@ file_types: ["*.md", "*.csv", "*pet*", "*boarding*", "*handover*"]
 ## Verification Commands
 ```bash
 # Check pet handover sheets for vague scoop units or unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|1 scoop|\[ \])" *pet* *boarding* *handover* 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|1 scoop|\[ \])" *pet* *boarding* *handover* 2>/dev/null || true
 ```
 
 ## Typical Failures

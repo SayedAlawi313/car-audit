@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/change-management-and-rollouts
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [change-management, rollouts, adoption, training, governance]
-file_types: ["*.md", "*.csv", "*.xlsx", "*rollout*", "*enablement*", "*comms*"]
+file_types: ["*.xlsx", "*rollout*", "*enablement*", "*comms*"]
 ---
 # Domain Playbook: Change Management and Rollouts
 
@@ -59,10 +59,10 @@ file_types: ["*.md", "*.csv", "*.xlsx", "*rollout*", "*enablement*", "*comms*"]
 ## Verification Commands
 ```bash
 # Flag missing sunset dates, TBD milestones, or unowned rollout waves
-rg -n "TBD|TODO|voluntary sunset" *rollout* *enablement* *comms* *.md
+rg -n "TBD|TODO|voluntary sunset" *rollout* *enablement* *comms* *.md 2>/dev/null || true
 
 # Verify pilot roster CSV includes skeptic/frontline segments and rollout plan has sunset dates
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); segs={x.get("segment") for x in r}; assert "skeptic" in segs or "frontline" in segs, f"Pilot missing skeptics: {segs}"' pilot_roster.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); segs={x.get("segment") for x in r}; assert "skeptic" in segs or "frontline" in segs, f"Pilot missing skeptics: {segs}"' <target_file>
 ```
 
 ## Learned Edge Cases

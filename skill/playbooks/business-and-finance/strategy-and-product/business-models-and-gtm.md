@@ -3,7 +3,7 @@ id: business-and-finance/strategy-and-product/business-models-and-gtm
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [business-model, go-to-market, assumptions, unit-economics, pre-mortem]
-file_types: ["*.md", "*.pptx", "*.pdf", "*gtm*", "*business-plan*"]
+file_types: ["*.pptx", "*gtm*", "*business-plan*"]
 ---
 # Domain Playbook: Business Models & GTM
 

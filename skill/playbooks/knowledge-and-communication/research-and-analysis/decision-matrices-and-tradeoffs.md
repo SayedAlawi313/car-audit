@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/decision-matrices-and-trad
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [decision-matrix, tradeoffs, weighted-scoring, risk-analysis, strategy]
-file_types: ["*.md", "*.csv", "*.xlsx"]
+file_types: ["*.xlsx"]
 ---
 # Domain Playbook: Decision Matrices and Tradeoffs
 *Covers: Vendor selection matrices, build-vs-buy analyses, strategic option evaluations, weighted scorecards, and scenario planning.*
@@ -55,7 +55,7 @@ file_types: ["*.md", "*.csv", "*.xlsx"]
 ## Verification Commands
 - `python3 -c "import csv; rows=list(csv.DictReader(open('matrix.csv'))); w=sum(float(r['weight']) for r in rows); assert abs(w-1.0)<1e-6 or abs(w-100.0)<1e-6, f'Bad weight sum: {w}'"` — verifies decision-matrix weights sum to `1.0` or `100%`.
 - `markdownlint *.md` — checks Markdown table alignment and heading structure in tradeoff memos.
-- `rg -n "TBD|\?\?\?|0\.00" *.md *.csv` — flags unpopulated criterion scores or placeholder weights.
+- `rg -n "TBD|\?\?\?|0\.00" *.md *.csv 2>/dev/null || true` — flags unpopulated criterion scores or placeholder weights.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

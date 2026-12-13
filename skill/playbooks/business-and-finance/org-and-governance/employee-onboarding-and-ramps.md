@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/employee-onboarding-and-ramps
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [employee-onboarding, ramp-plan, enablement, provisioning, retention]
-file_types: ["*.md", "*.csv", "*.xlsx", "*onboarding*", "*ramp*", "*checklist*"]
+file_types: ["*.xlsx", "*onboarding*", "*ramp*", "*checklist*"]
 ---
 # Domain Playbook: Employee Onboarding & Ramps
 

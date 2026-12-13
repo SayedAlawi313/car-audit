@@ -3,7 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/serialized-fiction-and-webnov
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [webnovel, serialization, cadence, cliffhangers, retention]
-file_types: ["*.md", "*.txt", "*.docx", "*.epub"]
+file_types: ["*.txt", "*.epub"]
 ---
 # Domain Playbook: Serialized Fiction and Webnovels
 
@@ -39,7 +39,7 @@ wc -w chapters/*.md
 epubcheck volume-1.epub
 
 # Scan for leftover draft markers, TODOs, or unformatted template tags
-rg -n 'TODO|TBD|\[\[|\]\]|\{\{' chapters/
+rg -n 'TODO 2>/dev/null |TBD|\[\[|\]\]|\{\{' chapters/ || true
 ```
 
 ## Typical Failures

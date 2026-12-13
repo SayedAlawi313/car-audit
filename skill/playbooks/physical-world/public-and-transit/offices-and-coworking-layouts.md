@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/offices-and-coworking-layouts
 pillar: physical-world
 subdomain: public-and-transit
 tags: [office-layout, coworking, acoustics, conference-rooms, hybrid-work]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*office*", "*floorplan*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*office*", "*floorplan*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Offices & Coworking Layouts
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*office*", "*floorplan*"]
 *Covers: Quiet vs collaborative zoning, phone-booth density, conference-room AV and acoustics, circulation buffers, HVAC thermal microclimates, and hybrid hot-desking.*
 
 ## Map
+- **Scope Boundary**: Workspace-layout audit only—never replaces a licensed architect, AHJ, or fire marshal for egress travel distances, sprinkler clearances, or ADA code signoff.
 - **Acoustic Gradient Zones**: Quiet focus library -> individual/team desk banks -> phone booths -> collaboration lounges -> kitchen/cafe social hub (never place social hub next to quiet focus without doors).
 - **Meeting & Call Infrastructure**: 1-person acoustic pods, 2–4 person huddle rooms, 6–12 person hybrid VC rooms, and shared printer/supply alcoves.
 - **Circulation & Desk Spacing**: Primary aisles (`>= 120–150 cm`), chair-to-chair back-to-back row clearance (`>= 150 cm`), and locker/coat landing zones at entry.
@@ -37,7 +39,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*layout*", "*office*", "*floorplan*"]
 ## Verification Commands
 ```bash
 # Check office floorplan/layout specs for unresolved placeholders or missing acoustic/clearance notes
-rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *office* *floorplan* *.svg 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER)" *layout* *office* *floorplan* *.svg 2>/dev/null || true
 ```
 
 ## Typical Failures

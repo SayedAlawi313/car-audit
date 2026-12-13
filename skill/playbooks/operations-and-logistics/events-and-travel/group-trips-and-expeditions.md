@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/group-trips-and-expeditions
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [group-travel, expeditions, budgeting, coordination, safety]
-file_types: ["*.csv", "*.xlsx", "*.gpx", "*.md", "*itinerary*", "*budget*", "*packing*"]
+file_types: ["*.xlsx", "*.gpx", "*itinerary*", "*budget*", "*packing*"]
 ---
 # Domain Playbook: Group Trips and Expeditions
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.gpx", "*.md", "*itinerary*", "*budget*", "*pa
 ## Verification Commands
 ```bash
 # Check group trip docs and budgets for unconfirmed bookings or TBD items
-rg -n "TBD|TODO|wing it|unconfirmed" *itinerary* *budget* *.md
+rg -n "TBD|TODO|wing it|unconfirmed" *itinerary* *budget* *.md 2>/dev/null || true
 
 # Verify participant roster CSV has deposit_paid, dietary, and ice_contact populated
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["name"] for x in r if not x.get("deposit_paid") or not x.get("ice_contact")]; print("Incomplete participant rows:", bad)' roster.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["name"] for x in r if not x.get("deposit_paid") or not x.get("ice_contact")]; print("Incomplete participant rows:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

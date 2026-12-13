@@ -3,7 +3,7 @@ id: creative-and-media/visual-and-design/ui-wireframes-and-user-flows
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [wireframes, ux-flows, states, responsive, handoff]
-file_types: ["*.fig", "*.svg", "*.html", "*.md"]
+file_types: ["*.fig", "*.svg", "*.html"]
 ---
 # Domain Playbook: UI Wireframes and User Flows
 
@@ -33,8 +33,8 @@ file_types: ["*.fig", "*.svg", "*.html", "*.md"]
 ## Verification Commands
 ```bash
 # Scan HTML/SVG/MD wireframe specs for placeholder Lorem Ipsum or missing alt/aria labels
-rg -ni 'lorem ipsum|placeholder text|tbd' wireframes/
-rg -n '<button[^>]*>' wireframes/*.html
+rg -ni 'lorem ipsum 2>/dev/null |placeholder text|tbd' wireframes/ || true
+rg -n '<button[^>]*>' wireframes/*.html 2>/dev/null || true
 
 # Run HTML accessibility/link checks if interactive prototypes exist
 npx html-validate wireframes/*.html

@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/prds-and-technical-specs
 pillar: technology
 subdomain: ai-and-prompts
 tags: [prd, specs, requirements, traceability, acceptance-criteria]
-file_types: ["*.md", "*prd*", "*spec*", "*rfc*"]
+file_types: ["*prd*", "*spec*", "*rfc*"]
 ---
 # Domain Playbook: PRDs and Technical Specs
 
@@ -55,7 +55,7 @@ file_types: ["*.md", "*prd*", "*spec*", "*rfc*"]
 
 ## Verification Commands
 - `npx markdownlint-cli2 "**/*.md"` — checks spec markdown formatting, heading hierarchy, and broken table syntax.
-- `rg -n -i "\\b(fast|scalable|gracefully|user-friendly|appropriate|reasonable|etc\\.)\\b" docs/` — flags subjective/untestable spec phrasing for refinement.
+- `rg -n -i "\\b(fast|scalable|gracefully|user-friendly|appropriate|reasonable|etc\\.)\\b" docs/ 2>/dev/null || true` — flags subjective/untestable spec phrasing for refinement.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

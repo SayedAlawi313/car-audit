@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [endurance, marathon, pacing, taper, fueling]
 file_types: ["*.fit", "*.gpx", "*.tcx", "*.csv", "*training*", "*plan*"]
+risk_domain: medical
 ---
 # Domain Playbook: Endurance & Race Training
 
@@ -35,7 +36,7 @@ Run quantitative volume, ramp, and fueling checks across the full training block
 ## Verification Commands
 ```bash
 # Check CSV training logs for week-over-week mileage spikes >15% or missing pace/zone fields
-rg -n "(TBD|TODO|#REF!|#VALUE!)" *training* *plan* 2>/dev/null
+rg -n "(TBD|TODO|#REF!|#VALUE!)" *training* *plan* 2>/dev/null || true
 # Validate GPX/TCX XML structure if route files are present
 python3 -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) and print('OK:', f) for f in glob.glob('*.gpx')+glob.glob('*.tcx')]"
 ```

@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/livestreamed-and-hybrid-events
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [livestream, hybrid, broadcast, moderation, av]
-file_types: ["*.json", "*.yaml", "*.ics", "*.md", "*runbook*", "*av*", "*stream*"]
+file_types: ["*.json", "*.yaml", "*.ics", "*runbook*", "*av*", "*stream*"]
 ---
 # Domain Playbook: Livestreamed and Hybrid Events
 
@@ -59,10 +59,10 @@ file_types: ["*.json", "*.yaml", "*.ics", "*.md", "*runbook*", "*av*", "*stream*
 ## Verification Commands
 ```bash
 # Flag risky broadcast configs (guest Wi-Fi, uncleared music, TBD)
-rg -ni "TBD|TODO|guest wifi|spotify|apple music" *runbook* *av* *stream* *.md *.json *.yaml
+rg -ni "TBD|TODO|guest wifi|spotify|apple music" *runbook* *av* *stream* *.md *.json *.yaml 2>/dev/null || true
 
 # Check .ics calendar invites for explicit TZID or UTC timestamps
-rg -n "DTSTART.*(TZID=|Z$)" *.ics
+rg -n "DTSTART.*(TZID=|Z$)" *.ics 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

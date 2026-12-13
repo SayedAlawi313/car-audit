@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [budget, cashflow, sinking-funds, expenses, liquidity]
 file_types: ["*.csv", "*.xlsx", "*budget*", "*cashflow*"]
+risk_domain: financial
 ---
 # Domain Playbook: Personal Cashflow & Budgets
 
 *Covers: Net take-home cashflow mapping, fixed-vs-flexible ratios, annual sinking funds, paycheck timing mismatches, and automated savings-first routing.*
 
 ## Map
+- **Scope Boundary**: Budget-structure audit only—never acts as a licensed CPA or fiduciary financial advisor for tax planning, investment allocation, or debt-restructuring counsel.
 Audit personal cashflow and budgeting systems strictly as structural money-routing plans—never provide regulated investment or tax advice:
 - **Gross-to-Net Reality**: Map true net deposits after taxes, health premiums, retirement withholdings, and wage garnishments rather than gross salary.
 - **Fixed Obligations vs. Discretionary Margin**: Separate non-negotiable fixed bills (housing, utilities, minimum debt, transit, childcare) from variable spending.
@@ -34,8 +36,15 @@ Run quantitative solvency, timing, and stress tests across a 12-month horizon:
 ## Verification Commands
 ```bash
 # Check budget/cashflow CSVs for formula errors, missing amounts, or unbalanced totals
-rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *budget* *cashflow* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*budget*.csv')+glob.glob('*cashflow*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *budget* *cashflow* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*budget*.csv')+glob.glob('*cashflow*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

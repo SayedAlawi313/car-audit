@@ -8,7 +8,7 @@ const REPO = "Toroko0/car-audit";
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main/skill`;
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const DEFAULT_SKILL_DIR = path.join(REPO_ROOT, "skill");
-const PKG_VERSION = "3.0.0";
+const PKG_VERSION = require("../package.json").version;
 
 const TARGET_PATHS = {
   antigravity: [".agent", "skills", "car-audit"],
@@ -50,11 +50,13 @@ const MANDATORY_LEAF_HEADINGS = [
 const SECRET_PATTERNS = [
   { name: "GitHub classic PAT", regex: /ghp_[A-Za-z0-9]{20,}/g },
   { name: "GitHub fine-grained PAT", regex: /github_pat_[A-Za-z0-9_]{20,}/g },
-  { name: "API secret key (sk-)", regex: /sk-[A-Za-z0-9]{20,}/g },
+  { name: "API secret key (sk-)", regex: /sk-[A-Za-z0-9_-]{20,}/g },
   { name: "AWS access key", regex: /AKIA[0-9A-Z]{16}/g },
   { name: "Private key block", regex: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g },
   { name: "Bearer token", regex: /Bearer [A-Za-z0-9._-]{20,}/g }
 ];
+
+const URL_REGEX = /https?:\/\/[^\]\s)>"'`]+/gi;
 
 const URL_ALLOWLIST_PREFIXES = [
   "github.com/toroko0/car-audit",
@@ -64,7 +66,7 @@ const URL_ALLOWLIST_PREFIXES = [
 ];
 
 function toPosix(p) {
-  return p.split(path.sep).join("/");
+  return String(p).replace(/\\/g, "/");
 }
 
 function asciiCompare(a, b) {
@@ -292,7 +294,23 @@ function matchFilePattern(filePath, pattern) {
 
   const exactCase = globToRegExp(normPat, false).test(target);
   const hasWildcard = normPat.includes("*") || normPat.includes("?");
-  let score = hasWildcard ? (normPat.startsWith("*.") ? 10 : 6) : 15;
+  const hasSlash = normPat.includes("/");
+  const isBareExtension = !hasSlash && /^\*\.[a-z0-9_-]+$/i.test(normPat);
+  const isCatchAll = normPat === "*" || normPat === "**/*";
+
+  let score;
+  if (!hasWildcard) {
+    score = hasSlash ? 30 : 25;
+  } else if (hasSlash) {
+    score = 20;
+  } else if (isCatchAll) {
+    score = 2;
+  } else if (isBareExtension) {
+    score = 10;
+  } else {
+    score = 15;
+  }
+
   if (exactCase) score += 2;
   return { matched: true, score };
 }
@@ -429,9 +447,28 @@ function buildIndexData(skillDir) {
     llmsLines.push("");
   }
 
+  const routingMapObj = {
+    counts: treeObj.counts,
+    pillars: pillars.map((p) => ({
+      id: p.id,
+      title: p.title,
+      leaf_count: p.leaf_count,
+      subdomains: p.subdomains.map((s) => ({ id: s.id, leaf_count: s.leaf_count }))
+    })),
+    leaves: leaves.map((l) => ({
+      id: l.id,
+      path: l.path,
+      pillar: l.pillar,
+      subdomain: l.subdomain,
+      tags: l.tags,
+      file_types: l.file_types
+    }))
+  };
+
   const treeJson = JSON.stringify(treeObj, null, 2) + "\n";
+  const routingMapJson = JSON.stringify(routingMapObj) + "\n";
   const llmsTxt = llmsLines.join("\n").replace(/\n+$/, "\n");
-  return { treeObj, treeJson, llmsTxt };
+  return { treeObj, treeJson, routingMapObj, routingMapJson, llmsTxt };
 }
 
 function canonicalize(value) {
@@ -478,9 +515,13 @@ function diffTreeObjects(actual, expected) {
 
 function cmdIndex(flags) {
   const skillDir = resolveSkillDir(flags);
+  const rootDir = path.dirname(skillDir);
   const treePath = path.join(skillDir, "tree.json");
-  const llmsPath = path.join(path.dirname(skillDir), "llms.txt");
-  const { treeObj, treeJson, llmsTxt } = buildIndexData(skillDir);
+  const routingMapPath = path.join(skillDir, "routing-map.json");
+  const llmsPath = path.join(rootDir, "llms.txt");
+  const docsDir = path.join(rootDir, "docs");
+  const docsTreePath = path.join(docsDir, "tree.json");
+  const { treeObj, treeJson, routingMapObj, routingMapJson, llmsTxt } = buildIndexData(skillDir);
 
   if (flags.check) {
     const errors = [];
@@ -497,6 +538,37 @@ function cmdIndex(flags) {
         }
       } catch (err) {
         errors.push(`Invalid JSON in skill/tree.json: ${err.message}`);
+      }
+    }
+
+    if (!fs.existsSync(routingMapPath)) {
+      errors.push(`Missing ${toPosix(path.relative(REPO_ROOT, routingMapPath) || routingMapPath)}`);
+    } else {
+      try {
+        const parsedMap = JSON.parse(fs.readFileSync(routingMapPath, "utf8"));
+        if (JSON.stringify(canonicalize(parsedMap)) !== JSON.stringify(canonicalize(routingMapObj))) {
+          errors.push("skill/routing-map.json is out of sync with live playbooks.");
+        }
+      } catch (err) {
+        errors.push(`Invalid JSON in skill/routing-map.json: ${err.message}`);
+      }
+    }
+
+    if (fs.existsSync(docsDir)) {
+      if (!fs.existsSync(docsTreePath)) {
+        errors.push(`Missing ${toPosix(path.relative(REPO_ROOT, docsTreePath) || docsTreePath)}`);
+      } else {
+        try {
+          const parsedDocsTree = JSON.parse(fs.readFileSync(docsTreePath, "utf8"));
+          if (JSON.stringify(canonicalize(parsedDocsTree)) !== JSON.stringify(canonicalize(treeObj))) {
+            errors.push("docs/tree.json is out of sync with live playbooks:");
+            for (const d of diffTreeObjects(parsedDocsTree, treeObj)) {
+              errors.push(`  - ${d}`);
+            }
+          }
+        } catch (err) {
+          errors.push(`Invalid JSON in docs/tree.json: ${err.message}`);
+        }
       }
     }
 
@@ -528,8 +600,12 @@ function cmdIndex(flags) {
   }
 
   fs.writeFileSync(treePath, treeJson, "utf8");
+  fs.writeFileSync(routingMapPath, routingMapJson, "utf8");
   fs.writeFileSync(llmsPath, llmsTxt, "utf8");
-  console.log(`Generated ${treePath} and ${llmsPath}`);
+  if (fs.existsSync(docsDir)) {
+    fs.writeFileSync(docsTreePath, treeJson, "utf8");
+  }
+  console.log(`Generated ${treePath}, ${routingMapPath}, ${llmsPath}${fs.existsSync(docsDir) ? `, and ${docsTreePath}` : ""}`);
   console.log(`Counts: ${treeObj.counts.pillars} pillars, ${treeObj.counts.subdomains} subdomains, ${treeObj.counts.routers} routers, ${treeObj.counts.leaves} leaves`);
 }
 
@@ -569,11 +645,61 @@ function countCandidateEntries(content) {
       continue;
     }
     if (inExcludedSection) continue;
-    if (/^###\s+/.test(line) || /^\s*(?:[-*]|\d+\.)\s+/.test(line)) {
+    if (
+      /^\|\s*CR-\d+\s*\|/i.test(line.trim()) ||
+      /^###\s+CR-\d+\b/i.test(line) ||
+      /^\s*(?:[-*]|\d+\.)\s+(?:\*\*)?CR-\d+\b/i.test(line)
+    ) {
       count++;
     }
   }
   return count;
+}
+
+function checkCandidateSourceContexts(content) {
+  const errors = [];
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  let sourceColIdx = -1;
+  const allowedParen = new Set([
+    "macOS", "SaaS", "GraphQL", "PostgreSQL", "MySQL", "MongoDB",
+    "Kubernetes", "Terraform", "Docker", "Android", "Linux", "Windows"
+  ]);
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|")) continue;
+    const cells = trimmed.split("|").slice(1, -1).map((c) => c.trim());
+    if (cells.length === 0) continue;
+
+    if (sourceColIdx === -1) {
+      const idx = cells.findIndex((c) => /^source context$/i.test(c));
+      if (idx !== -1) sourceColIdx = idx;
+      continue;
+    }
+
+    if (cells.every((c) => /^-+$/.test(c))) continue;
+    if (!/^CR-\d+$/i.test(cells[0] || "")) continue;
+
+    const sourceCtx = cells[sourceColIdx] || "";
+    if (!sourceCtx) continue;
+
+    for (const { name, regex } of SECRET_PATTERNS) {
+      regex.lastIndex = 0;
+      if (regex.test(sourceCtx)) {
+        errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context contains potential secret (${name})`);
+      }
+    }
+
+    const parenMatch = sourceCtx.match(/\(([A-Z][a-z][A-Za-z0-9_-]{1,})\)/);
+    if (parenMatch && !allowedParen.has(parenMatch[1])) {
+      errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context '${sourceCtx}' appears to contain a non-generic project name '(${parenMatch[1]})'`);
+    } else if (/\b[a-z0-9-]+\.(?:com|io|org|net|dev|ai|app)\b/i.test(sourceCtx) && !/\bexample\.com\b/i.test(sourceCtx)) {
+      errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context '${sourceCtx}' contains a non-generic domain`);
+    } else if (/\b[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\b/.test(sourceCtx) && !/^(?:iOS|Android|Web|CI|CD|UI|UX|API|CLI)\//i.test(sourceCtx)) {
+      errors.push(`evolution/candidate-rules.md (${cells[0]}): Source Context '${sourceCtx}' appears to contain a repo or path`);
+    }
+  }
+  return errors;
 }
 
 function cmdLint(flags) {
@@ -617,12 +743,15 @@ function cmdLint(flags) {
   const candRel = "evolution/candidate-rules.md";
   const candAbs = path.join(skillDir, candRel);
   if (fs.existsSync(candAbs)) {
-    const candCount = countCandidateEntries(fs.readFileSync(candAbs, "utf8"));
+    const candContent = fs.readFileSync(candAbs, "utf8");
+    const candCount = countCandidateEntries(candContent);
     if (candCount > 30) {
       errors.push(`${candRel}: ${candCount} entries exceeds cap <= 30`);
     }
+    errors.push(...checkCandidateSourceContexts(candContent));
   }
 
+  const seenLeafIds = new Map();
   const playbooksAbs = path.join(skillDir, "playbooks");
   if (!fs.existsSync(playbooksAbs)) {
     errors.push("Missing playbooks/ directory");
@@ -703,11 +832,33 @@ function cmdLint(flags) {
           errors.push(`${file.rel}: ${parsed.error}`);
         } else {
           const fm = parsed.frontmatter;
-          if (!fm.id || typeof fm.id !== "string") errors.push(`${file.rel}: frontmatter missing 'id'`);
+          const parts = file.rel.split("/");
+          const expectedId = file.rel.replace(/^playbooks\//, "").replace(/\.md$/, "");
+          if (!fm.id || typeof fm.id !== "string") {
+            errors.push(`${file.rel}: frontmatter missing 'id'`);
+          } else {
+            if (fm.id !== expectedId) {
+              errors.push(`${file.rel}: frontmatter id '${fm.id}' does not match path '${expectedId}'`);
+            }
+            if (seenLeafIds.has(fm.id)) {
+              errors.push(`${file.rel}: duplicate frontmatter id '${fm.id}' (already used in ${seenLeafIds.get(fm.id)})`);
+            } else {
+              seenLeafIds.set(fm.id, file.rel);
+            }
+          }
           if (!fm.pillar || typeof fm.pillar !== "string") errors.push(`${file.rel}: frontmatter missing 'pillar'`);
-          if (!fm.subdomain || typeof fm.subdomain !== "string") errors.push(`${file.rel}: frontmatter missing 'subdomain'`);
-          if (!Array.isArray(fm.tags) || fm.tags.length === 0) {
-            errors.push(`${file.rel}: frontmatter 'tags' must be a non-empty array`);
+          if (!fm.subdomain || typeof fm.subdomain !== "string") {
+            errors.push(`${file.rel}: frontmatter missing 'subdomain'`);
+          } else {
+            const pathSubdomain = parts[2];
+            const pathLeafDir = parts.length > 4 ? parts[parts.length - 2] : parts[2];
+            const nestedSubdomain = parts.length > 4 ? parts.slice(2, -1).join("/") : parts[2];
+            if (fm.subdomain !== pathSubdomain && fm.subdomain !== pathLeafDir && fm.subdomain !== nestedSubdomain) {
+              errors.push(`${file.rel}: frontmatter subdomain '${fm.subdomain}' does not match directory '${pathSubdomain}'`);
+            }
+          }
+          if (!Array.isArray(fm.tags) || fm.tags.length !== 5) {
+            errors.push(`${file.rel}: frontmatter 'tags' must have exactly 5 tags (found ${Array.isArray(fm.tags) ? fm.tags.length : 0})`);
           }
           if (!Array.isArray(fm.file_types)) {
             errors.push(`${file.rel}: frontmatter missing 'file_types' array (use [] if none)`);
@@ -716,7 +867,7 @@ function cmdLint(flags) {
           } else if (fm.file_types.length > 0 && !/^##\s+Verification Commands\s*$/m.test(normalized)) {
             errors.push(`${file.rel}: missing mandatory heading '## Verification Commands' (required when file_types is non-empty)`);
           }
-          const pathPillar = file.rel.split("/")[1];
+          const pathPillar = parts[1];
           if (fm.pillar && pathPillar && fm.pillar !== pathPillar) {
             errors.push(`${file.rel}: frontmatter pillar '${fm.pillar}' does not match directory '${pathPillar}'`);
           }
@@ -736,7 +887,7 @@ function cmdLint(flags) {
   }
 
   const refRegex = /`((?:modes|core|catalogs|playbooks|evolution|examples)\/[a-zA-Z0-9_./-]+\.md)`/g;
-  const urlRegex = /https?:\/\/[^\s)>\]]"'`]+/gi;
+  const urlRegex = new RegExp(URL_REGEX.source, URL_REGEX.flags);
 
   for (const file of mdFiles) {
     const content = fs.readFileSync(file.abs, "utf8");
@@ -890,6 +1041,9 @@ function cmdSearch(args, flags) {
     if (matchedPatterns.length > 0) console.log(`  matched_file_types: ${matchedPatterns.join(", ")}`);
     if (leaf.covers) console.log(`  covers: ${leaf.covers}`);
   }
+  if (matches.length > 25) {
+    console.log(`\n... and ${matches.length - 25} more`);
+  }
 }
 
 function cmdRoute(args, flags) {
@@ -949,6 +1103,9 @@ function cmdRoute(args, flags) {
     console.log(`  path: ${leaf.path} | matched: ${matchedPatterns.join(", ")}`);
     if (leaf.covers) console.log(`  covers: ${leaf.covers}`);
   }
+  if (matches.length > 25) {
+    console.log(`\n... and ${matches.length - 25} more`);
+  }
 }
 
 function cmdTree(flags) {
@@ -990,15 +1147,17 @@ function cmdStatus(flags) {
   const candCount = fs.existsSync(candPath) ? countCandidateEntries(fs.readFileSync(candPath, "utf8")) : 0;
 
   const treeJsonPath = path.join(skillDir, "tree.json");
+  const routingMapPath = path.join(skillDir, "routing-map.json");
   const llmsPath = path.join(path.dirname(skillDir), "llms.txt");
   const treeJsonState = fs.existsSync(treeJsonPath) ? "present" : "missing";
+  const routingMapState = fs.existsSync(routingMapPath) ? "present" : "missing";
   const llmsState = fs.existsSync(llmsPath) ? "present" : "missing";
 
   console.log(`CAR Audit v${PKG_VERSION} — Atlas Status`);
   console.log(`Skill dir: ${skillDir}`);
   console.log(`SKILL.md: ${skillLines} / ${LINE_CAPS["SKILL.md"]} lines`);
   console.log(`Candidate rules: ${candCount} / 30 entries`);
-  console.log(`Indexes: skill/tree.json (${treeJsonState}), llms.txt (${llmsState})`);
+  console.log(`Indexes: skill/tree.json (${treeJsonState}), skill/routing-map.json (${routingMapState}), llms.txt (${llmsState})`);
   console.log(`Atlas: ${tree.counts.pillars} pillars | ${tree.counts.subdomains} subdomains | ${tree.counts.routers} routers | ${tree.counts.leaves} leaf playbooks`);
   for (const p of tree.pillars) {
     console.log(`  - ${p.id}: ${p.leaf_count} leaves (${p.subdomains.length} subdomains)`);
@@ -1035,12 +1194,74 @@ function parseSelectedPillars(csv, skillDir) {
   return requested;
 }
 
+function filterTreeForPillars(treeObj, selectedPillars) {
+  const allowed = new Set(selectedPillars);
+  const pillars = (treeObj.pillars || []).filter((p) => allowed.has(p.id));
+  const leaves = (treeObj.leaves || []).filter((l) => allowed.has(l.pillar));
+  const routers = (treeObj.routers || []).filter((r) => {
+    const parts = r.split("/");
+    return parts[0] === "playbooks" && allowed.has(parts[1]);
+  });
+  const subdomains = pillars.reduce((sum, p) => sum + (p.subdomains ? p.subdomains.length : 0), 0);
+  return {
+    ...treeObj,
+    counts: {
+      pillars: pillars.length,
+      subdomains,
+      routers: routers.length,
+      leaves: leaves.length
+    },
+    pillars,
+    routers,
+    leaves
+  };
+}
+
+function filterRoutingMapForPillars(routingMapObj, selectedPillars) {
+  const allowed = new Set(selectedPillars);
+  const pillars = (routingMapObj.pillars || []).filter((p) => allowed.has(p.id));
+  const leaves = (routingMapObj.leaves || []).filter((l) => allowed.has(l.pillar));
+  const subdomains = pillars.reduce((sum, p) => sum + (p.subdomains ? p.subdomains.length : 0), 0);
+  return {
+    ...routingMapObj,
+    counts: {
+      ...(routingMapObj.counts || {}),
+      pillars: pillars.length,
+      subdomains,
+      leaves: leaves.length
+    },
+    pillars,
+    leaves
+  };
+}
+
 function installSkillFiles(skillDir, destDir, selectedPillars, isUpdate) {
   fs.mkdirSync(destDir, { recursive: true });
-  const coreFiles = ["SKILL.md", "tree.json"];
-  for (const f of coreFiles) {
-    const src = path.join(skillDir, f);
-    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(destDir, f));
+  const skillSrc = path.join(skillDir, "SKILL.md");
+  if (fs.existsSync(skillSrc)) {
+    fs.copyFileSync(skillSrc, path.join(destDir, "SKILL.md"));
+  }
+
+  const treeSrc = path.join(skillDir, "tree.json");
+  if (fs.existsSync(treeSrc)) {
+    if (selectedPillars) {
+      const parsed = JSON.parse(fs.readFileSync(treeSrc, "utf8"));
+      const filtered = filterTreeForPillars(parsed, selectedPillars);
+      fs.writeFileSync(path.join(destDir, "tree.json"), JSON.stringify(filtered, null, 2) + "\n", "utf8");
+    } else {
+      fs.copyFileSync(treeSrc, path.join(destDir, "tree.json"));
+    }
+  }
+
+  const routingMapSrc = path.join(skillDir, "routing-map.json");
+  if (fs.existsSync(routingMapSrc)) {
+    if (selectedPillars) {
+      const parsed = JSON.parse(fs.readFileSync(routingMapSrc, "utf8"));
+      const filtered = filterRoutingMapForPillars(parsed, selectedPillars);
+      fs.writeFileSync(path.join(destDir, "routing-map.json"), JSON.stringify(filtered) + "\n", "utf8");
+    } else {
+      fs.copyFileSync(routingMapSrc, path.join(destDir, "routing-map.json"));
+    }
   }
 
   for (const dirName of ["core", "modes", "catalogs", "examples"]) {
@@ -1055,6 +1276,9 @@ function installSkillFiles(skillDir, destDir, selectedPillars, isUpdate) {
 
   const pbSrc = path.join(skillDir, "playbooks");
   const pbDest = path.join(destDir, "playbooks");
+  if (fs.existsSync(pbDest)) {
+    fs.rmSync(pbDest, { recursive: true, force: true });
+  }
   fs.mkdirSync(pbDest, { recursive: true });
 
   const fallbackSrc = path.join(pbSrc, "_first-principles-fallback.md");
@@ -1164,4 +1388,22 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  PKG_VERSION,
+  URL_REGEX,
+  SECRET_PATTERNS,
+  toPosix,
+  parseArgs,
+  parseFrontmatter,
+  matchFilePattern,
+  countCandidateEntries,
+  isAllowlistedUrl,
+  buildIndexData,
+  filterTreeForPillars,
+  filterRoutingMapForPillars,
+  installSkillFiles
+};

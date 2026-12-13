@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/inventory-and-fulfillment-ops
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [inventory, fulfillment, warehouse, 3pl, sku]
-file_types: ["*.csv", "*.xlsx", "*.json", "*inventory*", "*sku*", "*wms*", "*fulfillment*"]
+file_types: ["*.xlsx", "*.json", "*inventory*", "*sku*", "*wms*", "*fulfillment*"]
 ---
 # Domain Playbook: Inventory and Fulfillment Ops
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.json", "*inventory*", "*sku*", "*wms*", "*ful
 ## Verification Commands
 ```bash
 # Flag ambiguous UoM, missing HS codes, or TBD entries in SKU/WMS docs
-rg -n "TBD|TODO" *inventory* *sku* *wms* *fulfillment* *.md *.csv
+rg -n "TBD|TODO" *inventory* *sku* *wms* *fulfillment* *.md *.csv 2>/dev/null || true
 
 # Validate SKU master CSV for missing UoM, zero/negative ROP, or quarantine stock leaking into ATP
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["sku_id"] for x in r if x.get("uom") not in ("each","inner_pack","master_carton") or float(x.get("rop",0))<=0]; print("Invalid SKU rows:", bad)' sku_master.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["sku_id"] for x in r if x.get("uom") not in ("each","inner_pack","master_carton") or float(x.get("rop",0))<=0]; print("Invalid SKU rows:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

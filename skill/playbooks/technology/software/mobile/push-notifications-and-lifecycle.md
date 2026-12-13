@@ -3,7 +3,7 @@ id: technology/software/mobile/push-notifications-and-lifecycle
 pillar: technology
 subdomain: software
 tags: [push-notifications, apns, fcm, app-lifecycle, background-tasks]
-file_types: ["*.kt", "*.java", "*.swift", "*.dart", "*.ts", "AndroidManifest.xml", "Info.plist"]
+file_types: ["*.kt", "*.java", "*.swift", "*.dart", "AndroidManifest.xml", "Info.plist"]
 ---
 # Domain Playbook: Push Notifications & Lifecycle
 

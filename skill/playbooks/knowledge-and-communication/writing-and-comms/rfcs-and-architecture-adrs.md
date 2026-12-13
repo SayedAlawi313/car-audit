@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/rfcs-and-architecture-adrs
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [rfc, adr, architecture, tradeoffs, technical-writing]
-file_types: ["*.md", "*.mdx", "*.mmd"]
+file_types: ["*.mdx", "*.mmd"]
 ---
 # Domain Playbook: RFCs and Architecture ADRs
 *Covers: Engineering RFCs, Architecture Decision Records (ADRs), design docs, migration proposals, and cross-team technical sign-off.*
@@ -54,7 +54,7 @@ file_types: ["*.md", "*.mdx", "*.mmd"]
 ## Verification Commands
 - `lychee --no-progress *.md *.mdx` — verifies cross-links between ADRs, RFCs, and referenced code/docs resolve cleanly.
 - `npx @mermaid-js/mermaid-cli -i diagram.mmd -o /tmp/diagram.svg` — validates standalone Mermaid architecture diagrams render without syntax errors.
-- `rg -n "TBD|TODO|post-launch|Status:|Owner:" *.md *.mdx` — checks RFC/ADR metadata completeness and flags deferred security/migration placeholders.
+- `rg -n "TBD|TODO|post-launch|Status:|Owner:" *.md *.mdx 2>/dev/null || true` — checks RFC/ADR metadata completeness and flags deferred security/migration placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

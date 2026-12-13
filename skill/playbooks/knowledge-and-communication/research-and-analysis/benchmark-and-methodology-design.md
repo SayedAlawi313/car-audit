@@ -3,7 +3,7 @@ id: knowledge-and-communication/research-and-analysis/benchmark-and-methodology-
 pillar: knowledge-and-communication
 subdomain: research-and-analysis
 tags: [benchmarks, evals, methodology, statistics, experimental-design]
-file_types: ["*.md", "*.py", "*.json", "*.yaml", "*.csv"]
+file_types: ["*.py", "*.json", "*.yaml"]
 ---
 # Domain Playbook: Benchmark and Methodology Design
 *Covers: AI/software/system benchmarks, A/B or evaluation methodology specs, scoring harnesses, and reproducible experimental protocols.*
@@ -58,7 +58,7 @@ file_types: ["*.md", "*.py", "*.json", "*.yaml", "*.csv"]
 ## Verification Commands
 - `python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('**/*.json', recursive=True)]"` — validates benchmark config and result JSON files parse cleanly.
 - `python3 -c "import csv, glob; [print(f, sum(1 for _ in csv.DictReader(open(f)))) for f in glob.glob('**/*.csv', recursive=True)]"` — checks CSV dataset/result row counts for unexpected dropped samples.
-- `rg -n "temperature|seed|model|max_tokens" .` — audits runner scripts and YAML/JSON configs for unpinned model names or missing seeds.
+- `rg -n "temperature|seed|model|max_tokens" . 2>/dev/null || true` — audits runner scripts and YAML/JSON configs for unpinned model names or missing seeds.
 - `pytest -q` — runs harness unit tests for answer-extraction regexes, timeout handling, and metric aggregation.
 
 ## Learned Edge Cases

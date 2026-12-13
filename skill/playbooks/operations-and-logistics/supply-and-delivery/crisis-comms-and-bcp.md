@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/crisis-comms-and-bcp
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [bcp, crisis-comms, continuity, disaster-recovery, tabletop]
-file_types: ["*.md", "*.pdf", "*.csv", "*bcp*", "*runbook*", "*crisis*"]
+file_types: ["*bcp*", "*runbook*", "*crisis*"]
 ---
 # Domain Playbook: Crisis Comms and BCP
 
@@ -59,10 +59,10 @@ file_types: ["*.md", "*.pdf", "*.csv", "*bcp*", "*runbook*", "*crisis*"]
 ## Verification Commands
 ```bash
 # Flag risky premature safety claims, SSO-locked links, or TBD items in BCP/crisis docs
-rg -ni "TBD|TODO|no data (affected|compromised)|zero impact|notion\.so|okta" *bcp* *crisis* *runbook* *.md
+rg -ni "TBD|TODO|no data (affected|compromised)|zero impact|notion\.so|okta" *bcp* *crisis* *runbook* *.md 2>/dev/null || true
 
 # Verify emergency contact CSV has zero blank phone numbers or single-owner roles
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["role"] for x in r if not x.get("phone") or not x.get("backup_name")]; print("Incomplete BCP contacts:", bad)' bcp_contacts.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["role"] for x in r if not x.get("phone") or not x.get("backup_name")]; print("Incomplete BCP contacts:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

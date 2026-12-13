@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/proposals-and-rfp-responses
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [proposals, rfp, sales-writing, scoping, procurement]
-file_types: ["*.md", "*.docx", "*.csv", "*.xlsx"]
+file_types: ["*.xlsx"]
 ---
 # Domain Playbook: Proposals and RFP Responses
 *Covers: Client consulting proposals, enterprise RFP/RFI responses, SOW executive narratives, and commercial bid packages.*
@@ -54,7 +54,7 @@ file_types: ["*.md", "*.docx", "*.csv", "*.xlsx"]
 ## Verification Commands
 - `python3 -c "import csv; r=list(csv.DictReader(open('compliance_matrix.csv'))); print('Missing status:', [x['req_id'] for x in r if not x.get('status')])"` — verifies 100% of RFP requirements have an explicit compliance status.
 - `python3 -c "import csv; r=list(csv.DictReader(open('pricing.csv'))); print('Total:', sum(float(x['amount']) for x in r))"` — cross-checks pricing table line-item sum against the Executive Summary total.
-- `rg -ni "(unlimited|ongoing support|all necessary|TBD|TODO|\[Client)" *.md *.csv` — catches uncapped SOW commitments, placeholders, and unreplaced client templates.
+- `rg -ni "(unlimited|ongoing support|all necessary|TBD|TODO|\[Client)" *.md *.csv 2>/dev/null || true` — catches uncapped SOW commitments, placeholders, and unreplaced client templates.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

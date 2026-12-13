@@ -3,7 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/nonfiction-book-outlines
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [nonfiction, book-outline, publishing, thesis, structure]
-file_types: ["*.md", "*.docx", "*outline*", "*proposal*"]
+file_types: ["*outline*", "*proposal*"]
 ---
 # Domain Playbook: Nonfiction Book Outlines
 
@@ -33,11 +33,11 @@ file_types: ["*.md", "*.docx", "*outline*", "*proposal*"]
 ## Verification Commands
 ```bash
 # Check chapter heading structure and estimated word counts
-rg -n '^#{1,3} ' outline.md
+rg -n '^#{1,3} ' outline.md 2>/dev/null || true
 wc -w chapters/*.md
 
 # Scan for unverified placeholder citations or missing source tags
-rg -ni '\[citation needed\]|TODO|TBD|\(source\?\)' outline.md chapters/
+rg -ni '\[citation needed\] 2>/dev/null |TODO|TBD|\(source\?\)' outline.md chapters/ || true
 ```
 
 ## Typical Failures

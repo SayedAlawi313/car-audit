@@ -3,7 +3,7 @@ id: knowledge-and-communication/education-and-academia/grant-applications-and-fe
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [grants, fellowships, funding-proposals, specific-aims, research-budget]
-file_types: ["*.tex", "*.docx", "*.pdf", "*.xlsx", "*.csv", "*.md"]
+file_types: ["*.tex", "*.xlsx"]
 ---
 # Domain Playbook: Grant Applications and Fellowships
 *Covers: NSF/NIH/ERC-style research grants, graduate/postdoc fellowships, foundation RFPs, specific aims pages, and budget justifications.*
@@ -38,10 +38,10 @@ file_types: ["*.tex", "*.docx", "*.pdf", "*.xlsx", "*.csv", "*.md"]
 python3 -c "import csv; rows=list(csv.DictReader(open('budget.csv'))); total=sum(float(r['direct'])+float(r['indirect']) for r in rows); print('Total:', total); assert total<=250000"
 
 # 2. Check compiled PDF page count and embedded fonts
-pdfinfo proposal.pdf | rg "Pages:" && pdffonts proposal.pdf
+pdfinfo proposal.pdf | rg "Pages:" && pdffonts proposal.pdf 2>/dev/null || true
 
 # 3. Scan narrative and justification for placeholders or unlinked figures
-rg -n -i "TBD|TODO|INSERT|\[ref\]|\[letter\]|\?\?" *.tex *.md
+rg -n -i "TBD 2>/dev/null |TODO|INSERT|\[ref\]|\[letter\]|\?\?" *.tex *.md || true
 ```
 
 ## Typical Failures

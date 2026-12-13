@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/performance-reviews-and-leveling
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [performance-reviews, leveling, calibration, promotions, compensation]
-file_types: ["*.md", "*.csv", "*.xlsx", "*leveling*", "*rubric*", "*calibration*", "*promo*", "*pip*"]
+file_types: ["*.xlsx", "*leveling*", "*rubric*", "*calibration*", "*promo*", "*pip*"]
 ---
 # Domain Playbook: Performance Reviews & Leveling
 

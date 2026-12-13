@@ -3,7 +3,7 @@ id: operations-and-logistics/workflows-and-processes/meeting-cadences-and-async-
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [meetings, async, cadences, rfc, decisions]
-file_types: ["*.md", "*.csv", "*rfc*", "*decision*", "*agenda*", "*cadence*"]
+file_types: ["*rfc*", "*decision*", "*agenda*", "*cadence*"]
 ---
 # Domain Playbook: Meeting Cadences and Async Ops
 

@@ -3,7 +3,7 @@ id: operations-and-logistics/workflows-and-processes/sops-and-approval-chains
 pillar: operations-and-logistics
 subdomain: workflows-and-processes
 tags: [sop, approvals, handoffs, sla, bottleneck]
-file_types: ["*.md", "*.yaml", "*.yml", "*.csv", "*sop*", "*approval*", "*raci*"]
+file_types: ["*.yaml", "*.yml", "*sop*", "*approval*", "*raci*"]
 ---
 # Domain Playbook: SOPs and Approval Chains
 

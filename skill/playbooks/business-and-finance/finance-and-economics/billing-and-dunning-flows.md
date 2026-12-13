@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/billing-and-dunning-flows
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [billing, dunning, payments, involuntary-churn, taxes]
-file_types: ["*.md", "*.json", "*.yaml", "*.yml", "*billing*", "*dunning*", "*invoice*"]
+file_types: ["*.json", "*.yaml", "*.yml", "*billing*", "*dunning*", "*invoice*"]
 ---
 # Domain Playbook: Billing & Dunning Flows
 

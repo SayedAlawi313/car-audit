@@ -3,7 +3,7 @@ id: creative-and-media/visual-and-design/brand-identity-and-style-guides
 pillar: creative-and-media
 subdomain: visual-and-design
 tags: [branding, typography, color-contrast, style-guide, identity]
-file_types: ["*.svg", "*.fig", "*.css", "*.tokens.json", "*.pdf"]
+file_types: ["*.svg", "*.fig", "*.css", "*.tokens.json"]
 ---
 # Domain Playbook: Brand Identity and Style Guides
 
@@ -36,11 +36,11 @@ file_types: ["*.svg", "*.fig", "*.css", "*.tokens.json", "*.pdf"]
 jq empty tokens/*.tokens.json
 
 # Inspect SVG logos for missing viewBox or embedded <text> elements that break without fonts
-rg -L 'viewBox=' assets/logos/*.svg
-rg -n '<text' assets/logos/*.svg
+rg -L 'viewBox=' assets/logos/*.svg 2>/dev/null || true
+rg -n '<text' assets/logos/*.svg 2>/dev/null || true
 
 # Check CSS custom properties for missing fallback fonts
-rg -n 'font-family:' styles/*.css
+rg -n 'font-family:' styles/*.css 2>/dev/null || true
 ```
 
 ## Typical Failures

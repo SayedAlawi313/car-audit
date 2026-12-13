@@ -3,7 +3,7 @@ id: technology/ai-and-prompts/structured-outputs-and-guardrails
 pillar: technology
 subdomain: ai-and-prompts
 tags: [structured-output, json-schema, validation, guardrails, retries]
-file_types: ["*.py", "*.ts", "*.js", "*.json", "*.schema.json"]
+file_types: ["*.js", "*.json", "*.schema.json"]
 ---
 # Domain Playbook: Structured Outputs and Guardrails
 

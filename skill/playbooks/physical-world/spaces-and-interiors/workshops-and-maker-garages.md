@@ -3,7 +3,8 @@ id: physical-world/spaces-and-interiors/workshops-and-maker-garages
 pillar: physical-world
 subdomain: spaces-and-interiors
 tags: [workshop, woodworking, electrical-load, dust-collection, safety]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*workshop*", "*garage*", "*layout*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*workshop*", "*garage*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Workshops & Maker Garages
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*workshop*", "*garage*", "*lay
 *Covers: Stationary tool infeed/outfeed clearances, 20A/240V power distribution, dust collection CFM and ducting, fume extraction, fire/flammable storage, and material staging.*
 
 ## Map
+- **Scope Boundary**: Shop-layout and workflow audit only—never replaces a licensed electrician or fire marshal for 240V subpanels, dust-collection grounding, or hazardous-material ventilation.
 - **Sheet-Goods & Stock Flow**: Vehicle/door unloading -> rack storage -> breakdown zone (track saw / miter) -> table saw / planer -> assembly bench -> finishing bay.
 - **Machine Safety Envelopes**: Kickback zones behind table saw blade, outfeed clearance, jointer/planer long-board sweep, and grinder/welder spark radius (`>= 10 m` clear of combustibles).
 - **Power & Compressed Air Grid**: Subpanel capacity (`60–100A`), dedicated 120V/20A tool vs lighting circuits, 240V drops (`L6-20` / `NEMA 6-50`), ceiling reels, and air-line moisture traps.
@@ -36,8 +38,15 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*workshop*", "*garage*", "*lay
 ## Verification Commands
 ```bash
 # Check workshop layout/circuit CSVs for missing breaker assignments or unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|16 AWG)" *workshop* *garage* *layout* *.svg 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*workshop*.csv')+glob.glob('*garage*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|16 AWG)" *workshop* *garage* *layout* *.svg 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*workshop*.csv')+glob.glob('*garage*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

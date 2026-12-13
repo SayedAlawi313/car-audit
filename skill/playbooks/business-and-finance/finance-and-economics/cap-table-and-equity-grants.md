@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/cap-table-and-equity-grants
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [cap-table, equity, dilution, safe, option-pool]
-file_types: ["*.csv", "*.xlsx", "*cap-table*", "*captable*", "*equity*", "*safe*"]
+file_types: ["*.xlsx", "*cap-table*", "*captable*", "*equity*", "*safe*"]
 ---
 # Domain Playbook: Cap Table & Equity Grants
 

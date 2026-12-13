@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [sleep, circadian, hygiene, caffeine, insomnia]
 file_types: []
+risk_domain: medical
 ---
 # Domain Playbook: Sleep Hygiene & Circadian Plans
 

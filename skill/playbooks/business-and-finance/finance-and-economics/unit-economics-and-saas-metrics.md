@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/unit-economics-and-saas-metrics
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [unit-economics, saas-metrics, ltv-cac, gross-margin, arr]
-file_types: ["*.csv", "*.xlsx", "*.md", "*kpi*", "*metrics*", "*unit-economics*"]
+file_types: ["*.xlsx", "*kpi*", "*metrics*", "*unit-economics*"]
 ---
 # Domain Playbook: Unit Economics & SaaS Metrics
 

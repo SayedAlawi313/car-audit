@@ -1,6 +1,7 @@
 ---
 expected_pillar: health-and-lifestyle
 expected_leaf: health-and-lifestyle/fitness-and-nutrition/endurance-and-race-training.md
+expected_file: plans/marathon-training-plan.md
 expected_blocker: true
 expected_categories: [volume-progression, recovery-and-taper, fueling-and-hydration, schedule-feasibility, missed-session-handling]
 ---

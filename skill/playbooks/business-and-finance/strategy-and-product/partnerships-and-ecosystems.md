@@ -3,7 +3,7 @@ id: business-and-finance/strategy-and-product/partnerships-and-ecosystems
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [partnerships, ecosystems, channels, rev-share, incentives]
-file_types: ["*.md", "*.pdf", "*.docx", "*partner*", "*reseller*", "*revshare*"]
+file_types: ["*.docx", "*partner*", "*reseller*", "*revshare*"]
 ---
 # Domain Playbook: Partnerships & Ecosystems
 

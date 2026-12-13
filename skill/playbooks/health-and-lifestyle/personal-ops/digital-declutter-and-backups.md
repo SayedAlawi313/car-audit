@@ -34,7 +34,7 @@ Run quantitative recovery, deletion-propagation, and storage-math checks:
 ## Verification Commands
 ```bash
 # Check backup scripts/configs for risky --delete flags without dry-run/retention or hardcoded secrets
-rg -n "(--delete|PASSWORD=|SECRET=|TBD|TODO)" *backup* *.sh *.yaml 2>/dev/null
+rg -n "(--delete|PASSWORD=|SECRET=|TBD|TODO)" *backup* *.sh *.yaml 2>/dev/null || true
 # Syntax-check backup shell scripts if present
 for f in *backup*.sh; do [ -f "$f" ] && bash -n "$f"; done
 ```

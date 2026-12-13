@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/high-stakes-emails-and-negotia
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [negotiation, emails, conflict-resolution, compensation, communication]
-file_types: ["*.md", "*.txt", "*.eml"]
+file_types: ["*.txt", "*.eml"]
 ---
 # Domain Playbook: High-Stakes Emails and Negotiation
 *Covers: Salary/offer negotiations, vendor escalations, difficult feedback, boundary setting, executive apologies, and partnership asks.*
@@ -53,8 +53,8 @@ file_types: ["*.md", "*.txt", "*.eml"]
 
 ## Verification Commands
 - `python3 -c "import pathlib; [print(p, len(p.read_text().split()), 'words') for p in pathlib.Path('.').glob('*.md')]"` — checks draft email word counts against the `<= 250`-word conciseness target.
-- `rg -ni "(just wondering|so sorry|you failed|per my last|if you don't)" *.md *.txt *.eml` — flags apologetic dilution, blame triggers, and accidental ultimatums.
-- `rg -n "<.*>|\[.*\]|TBD|EST|PST|UTC" *.md *.txt *.eml` — verifies placeholders are filled and deadlines include explicit timezones.
+- `rg -ni "(just wondering|so sorry|you failed|per my last|if you don't)" *.md *.txt *.eml 2>/dev/null || true` — flags apologetic dilution, blame triggers, and accidental ultimatums.
+- `rg -n "<.*>|\[.*\]|TBD|EST|PST|UTC" *.md *.txt *.eml 2>/dev/null || true` — verifies placeholders are filled and deadlines include explicit timezones.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

@@ -3,7 +3,7 @@ id: business-and-finance/growth-and-sales/paid-acquisition-and-attribution
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [paid-ads, attribution, cac, incrementality, roas]
-file_types: ["*.csv", "*.xlsx", "*.sql", "*.json", "*attribution*", "*utm*"]
+file_types: ["*.xlsx", "*.json", "*attribution*", "*utm*"]
 ---
 # Domain Playbook: Paid Acquisition & Attribution
 
@@ -56,13 +56,13 @@ file_types: ["*.csv", "*.xlsx", "*.sql", "*.json", "*attribution*", "*utm*"]
 ## Verification Commands
 ```bash
 # Check SQL/JSON attribution configs for hardcoded 7-day lookbacks or missing brand/non-brand filters
-rg -n "7 day|7_day|INTERVAL '7|utm_|gclid|fbclid" --glob "*.{sql,json,csv}" .
+rg -n "7 day|7_day|INTERVAL '7|utm_|gclid|fbclid" --glob "*.{sql,json,csv}" . 2>/dev/null || true
 
 # Validate UTM query strings and check for double '?' or uppercase characters in campaign URL CSV
-python3 -c "import csv, sys; urls=[r.get('url','') for r in csv.DictReader(open(sys.argv[1]))]; bad=[u for u in urls if u.count('?')>1 or 'utm_source=' not in u or any(c.isupper() for c in u.split('?',1)[-1])]; print('Invalid UTM URLs:', len(bad), bad[:5])" campaigns.csv
+python3 -c "import csv, sys; urls=[r.get('url','') for r in csv.DictReader(open(sys.argv[1]))]; bad=[u for u in urls if u.count('?')>1 or 'utm_source=' not in u or any(c.isupper() for c in u.split('?',1)[-1])]; print('Invalid UTM URLs:', len(bad), bad[:5])" <target_file>
 
 # Reconcile total platform-attributed conversions vs actual backend conversions in attribution CSV
-python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); plat=sum(float(r.get('platform_conv',0)) for r in rows); actual=sum(float(r.get('actual_conv',0)) for r in rows); print(f'Platform: {plat}, Actual: {actual}, Inflation: {(plat/actual if actual else 0):.2f}x')" attribution.csv
+python3 -c "import csv, sys; rows=list(csv.DictReader(open(sys.argv[1]))); plat=sum(float(r.get('platform_conv',0)) for r in rows); actual=sum(float(r.get('actual_conv',0)) for r in rows); print(f'Platform: {plat}, Actual: {actual}, Inflation: {(plat/actual if actual else 0):.2f}x')" <target_file>
 ```
 
 ## Learned Edge Cases

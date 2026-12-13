@@ -3,7 +3,8 @@ id: physical-world/home-and-maintenance/off-grid-solar-and-backup-power
 pillar: physical-world
 subdomain: home-and-maintenance
 tags: [solar, battery-backup, inverter, off-grid, electrical-load]
-file_types: ["*.csv", "*.xlsx", "*solar*", "*load*", "*bom*"]
+file_types: ["*.csv", "*.xlsx", "*solar*", "*load*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Off-Grid Solar & Backup Power
@@ -11,6 +12,7 @@ file_types: ["*.csv", "*.xlsx", "*solar*", "*load*", "*bom*"]
 *Covers: Critical-load Wh budgets, inverter surge vs continuous watts, LiFePO4 battery sizing and cold-temp limits, PV winter solar harvest, transfer switches, and generator backup.*
 
 ## Map
+- **Scope Boundary**: Sizing and load-budget audit only—never replaces a licensed master electrician, AHJ, or utility interconnect inspector for NEC compliance, transfer switches, or high-voltage wiring.
 - **Critical Load Panel / Circuits**: Fridge/freezer, well/sump pump, furnace blower (`not electric heat`), internet/router, medical devices, and select LED lights/outlets.
 - **PV Array & Charge Controller**: Panel `Voc`/`Isc` string voltage, MPPT cold-weather `Voc` headroom, roof/ground tilt angle, and shading isolation (`bypass diodes` / microinverters).
 - **Battery Bank & BMS**: Chemistry (`LiFePO4` preferred for cycle life/safety), usable depth-of-discharge (`80–90%`), continuous C-rate discharge, and low-temp charge cutoff (`< 0°C`).
@@ -39,8 +41,15 @@ file_types: ["*.csv", "*.xlsx", "*solar*", "*load*", "*bom*"]
 ## Verification Commands
 ```bash
 # Check solar/load CSVs for formula errors or missing wattage/voltage columns
-rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO|backfeed)" *solar* *load* *bom* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*solar*.csv')+glob.glob('*load*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|TBD|TODO|backfeed)" *solar* *load* *bom* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*solar*.csv')+glob.glob('*load*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

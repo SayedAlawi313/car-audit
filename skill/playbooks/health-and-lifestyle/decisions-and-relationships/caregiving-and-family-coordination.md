@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [caregiving, eldercare, childcare, coordination, respite]
 file_types: ["*.csv", "*.md", "*roster*", "*care*"]
+risk_domain: medical
 ---
 # Domain Playbook: Caregiving & Family Coordination
 
@@ -34,9 +35,16 @@ Run quantitative hour-load, SPOF, and crisis-handoff checks:
 ## Verification Commands
 ```bash
 # Check medication/roster CSVs for empty required cells or placeholder text
-python3 -c "import csv, sys, glob; [print(f, i, r) for f in glob.glob('*care*.csv')+glob.glob('*roster*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+python3 -c "
+import csv, glob
+for f in glob.glob('*care*.csv')+glob.glob('*roster*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() or 'TBD' in c.upper() for c in r):
+                print(f, i, r)
+"
 # Verify markdown care binders contain dated medication and emergency sections
-rg -n "(TODO|TBD|PLACEHOLDER|\[ \])" *care*.md *roster*.md
+rg -n "(TODO 2>/dev/null |TBD|PLACEHOLDER|\[ \])" *care*.md *roster*.md || true
 ```
 
 ## Typical Failures

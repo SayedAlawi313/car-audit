@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/workshops-and-offsite-retreats
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [workshops, offsites, facilitation, retreats, agenda]
-file_types: ["*.csv", "*.xlsx", "*.ics", "*.md", "*agenda*", "*offsite*", "*workshop*"]
+file_types: ["*.xlsx", "*.ics", "*agenda*", "*offsite*", "*workshop*"]
 ---
 # Domain Playbook: Workshops and Offsite Retreats
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.ics", "*.md", "*agenda*", "*offsite*", "*work
 ## Verification Commands
 ```bash
 # Flag TBD blocks or unbacked outdoor sessions in offsite agendas
-rg -n "TBD|TODO|outdoor" *agenda* *offsite* *workshop* *.md *.csv
+rg -n "TBD|TODO|outdoor" *agenda* *offsite* *workshop* *.md *.csv 2>/dev/null || true
 
 # Verify agenda CSV block durations are positive and outdoor sessions specify a fallback_room
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["session"] for x in r if x.get("location_type")=="outdoor" and not x.get("fallback_room")]; print("Outdoor sessions missing fallback:", bad)' agenda.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["session"] for x in r if x.get("location_type")=="outdoor" and not x.get("fallback_room")]; print("Outdoor sessions missing fallback:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

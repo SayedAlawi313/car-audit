@@ -1,6 +1,7 @@
 ---
 expected_pillar: technology
 expected_leaf: technology/software/backend/apis-and-contracts.md
+expected_file: src/api/payments.ts
 expected_blocker: true
 expected_categories: [idempotency, security-and-webhooks, pagination-and-contracts, backwards-compatibility, concurrency-and-locks]
 ---

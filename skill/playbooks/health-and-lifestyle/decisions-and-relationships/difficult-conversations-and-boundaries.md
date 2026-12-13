@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [boundaries, communication, conflict, negotiation, relationships]
 file_types: []
+risk_domain: medical
 ---
 # Domain Playbook: Difficult Conversations & Boundaries
 

@@ -3,7 +3,7 @@ id: knowledge-and-communication/learning-and-habits/pkm-and-second-brains
 pillar: knowledge-and-communication
 subdomain: learning-and-habits
 tags: [pkm, note-taking, second-brain, knowledge-management, synthesis]
-file_types: ["*.md", "*.canvas"]
+file_types: ["*.canvas"]
 ---
 # Domain Playbook: PKM and Second Brains
 *Covers: Obsidian/Notion/Logseq vaults, Zettelkasten workflows, PARA/Johnny.Decimal taxonomies, capture-to-output pipelines.*
@@ -33,7 +33,7 @@ file_types: ["*.md", "*.canvas"]
 ## Verification Commands
 ```bash
 # 1. Find generic/untitled filenames and deep folder nesting (> 3 levels)
-find . -name "*.md" | rg -n "Untitled|Meeting Notes\.md|Ideas\.md|/[^/]+/[^/]+/[^/]+/[^/]+/"
+find . -name "*.md" | rg -n "Untitled|Meeting Notes\.md|Ideas\.md|/[^/]+/[^/]+/[^/]+/[^/]+/" 2>/dev/null || true
 
 # 2. Detect broken [[wikilinks]] across a Markdown vault
 python3 -c "import re,pathlib; files={p.stem for p in pathlib.Path('.').rglob('*.md')}; broken=[(str(p),l) for p in pathlib.Path('.').rglob('*.md') for l in re.findall(r'\[\[([^\]|#]+)',p.read_text(errors='ignore')) if l not in files]; print('Broken wikilinks:', broken[:20])"

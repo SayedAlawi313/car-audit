@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: personal-finance
 tags: [freelance, taxes, runway, cashflow, self-employed]
 file_types: ["*.csv", "*.xlsx", "*tax*", "*runway*", "*cashflow*"]
+risk_domain: financial
 ---
 # Domain Playbook: Freelance Tax & Runway Buffers
 
@@ -34,8 +35,15 @@ Run quantitative tax-withholding, cash-conversion, and drought-runway checks:
 ## Verification Commands
 ```bash
 # Check freelance tax/cashflow CSVs for formula errors, negative balances, or missing tax reserve rows
-rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *tax* *runway* *cashflow* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*tax*.csv')+glob.glob('*cashflow*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *tax* *runway* *cashflow* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*tax*.csv')+glob.glob('*cashflow*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

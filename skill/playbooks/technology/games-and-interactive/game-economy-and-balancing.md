@@ -3,7 +3,7 @@ id: technology/games-and-interactive/game-economy-and-balancing
 pillar: technology
 subdomain: games-and-interactive
 tags: [game-economy, balancing, faucets-sinks, inflation, progression-math]
-file_types: ["*.csv", "*.json", "*.xlsx", "*.py"]
+file_types: ["*.json", "*.xlsx"]
 ---
 # Domain Playbook: Game Economy and Balancing
 

@@ -3,7 +3,7 @@ id: business-and-finance/legal-and-risk/privacy-and-data-retention
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [privacy, data-retention, pii, deletion, sub-processors]
-file_types: ["*.md", "*.html", "*.pdf", "*.json", "*.yaml", "*privacy*", "*retention*"]
+file_types: ["*.html", "*.json", "*.yaml", "*privacy*", "*retention*"]
 ---
 # Domain Playbook: Privacy & Data Retention
 
@@ -55,10 +55,10 @@ file_types: ["*.md", "*.html", "*.pdf", "*.json", "*.yaml", "*privacy*", "*reten
 ## Verification Commands
 ```bash
 # Scan configs and templates for tracking pixels, session replay masking, or unredacted log fields
-rg -n "fbq\(|gtag\(|posthog|hotjar|fullstory|maskAllInputs|deleted_at|TBD|TODO" --glob "*.{html,tsx,js,ts,json,yaml,md}" .
+rg -n "fbq\(|gtag\(|posthog|hotjar|fullstory|maskAllInputs|deleted_at|TBD|TODO" --glob "*.{html,tsx,js,ts,json,yaml,md}" . 2>/dev/null || true
 
 # Check retention policy JSON/YAML for missing TTL values or open-ended 'indefinite' retention
-rg -ni "retention|ttl_days|purge|indefinite|forever" --glob "*.{json,yaml,md}" .
+rg -ni "retention|ttl_days|purge|indefinite|forever" --glob "*.{json,yaml,md}" . 2>/dev/null || true
 ```
 
 ## Learned Edge Cases

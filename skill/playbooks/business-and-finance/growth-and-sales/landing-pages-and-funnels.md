@@ -3,7 +3,7 @@ id: business-and-finance/growth-and-sales/landing-pages-and-funnels
 pillar: business-and-finance
 subdomain: growth-and-sales
 tags: [landing-page, conversion, funnel, copywriting, cta]
-file_types: ["*.html", "*.tsx", "*.jsx", "*.md", "*landing*", "*funnel*"]
+file_types: ["*.html", "*.tsx", "*.jsx", "*landing*", "*funnel*"]
 ---
 # Domain Playbook: Landing Pages & Funnels
 
@@ -55,10 +55,10 @@ file_types: ["*.html", "*.tsx", "*.jsx", "*.md", "*landing*", "*funnel*"]
 ## Verification Commands
 ```bash
 # Check for placeholder copy, dead CTA links, or TBD/TODO markers in landing page templates
-rg -n "Lorem ipsum|TBD|TODO|href=\"#\"|example\.com" --glob "*.{html,tsx,jsx,md}" .
+rg -n "Lorem ipsum|TBD|TODO|href=\"#\"|example\.com" --glob "*.{html,tsx,jsx,md}" . 2>/dev/null || true
 
 # Count required form inputs and verify UTM hidden-field capture in HTML/JSX forms
-rg -n "<form|required|utm_source|gclid|fbclid" --glob "*.{html,tsx,jsx}" .
+rg -n "<form|required|utm_source|gclid|fbclid" --glob "*.{html,tsx,jsx}" . 2>/dev/null || true
 
 # Check for oversized unoptimized media or missing alt/width attributes on hero images
 python3 -c "import glob, os; [print(f, os.path.getsize(f)) for f in glob.glob('**/*', recursive=True) if f.lower().endswith(('.png','.jpg','.webp','.mp4','.gif')) and os.path.getsize(f) > 512000]"

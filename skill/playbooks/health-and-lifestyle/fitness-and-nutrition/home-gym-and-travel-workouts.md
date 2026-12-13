@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [home-gym, travel, bodyweight, dumbbells, minimalism]
 file_types: ["*.csv", "*.md", "*workout*", "*travel*"]
+risk_domain: medical
 ---
 # Domain Playbook: Home Gym & Travel Workouts
 
 *Covers: Small-space home setups, floor/noise limits, minimal-equipment progressive overload, hotel/carry-on travel workouts, and time-zone workout scaling.*
 
 ## Map
+- **Scope Boundary**: Training-program structure audit only—never diagnoses injuries or replaces a licensed physician (MD/DO) or physical therapist for medical clearance.
 Audit home-gym and travel workout plans for spatial feasibility, progression mechanics under load caps, and frictionless travel execution:
 - **Space, Ceiling & Noise Constraints**: Map footprint (ceiling height for overhead press/pull-ups, door-frame strength, floor slab load, neighbor impact noise).
 - **Equipment Progression Ceiling**: Check how progressive overload continues once fixed dumbbells or bodyweight reps max out (tempo, unilateral swaps, pauses, bands, density).
@@ -34,7 +36,7 @@ Run quantitative spatial, load-ceiling, and continuity checks:
 ## Verification Commands
 ```bash
 # Check home/travel workout files for missing fallback exercises or unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|barbell|cable machine)" *workout* *travel* 2>/dev/null
+rg -n "(TBD|TODO|PLACEHOLDER|barbell|cable machine)" *workout* *travel* 2>/dev/null || true
 ```
 
 ## Typical Failures

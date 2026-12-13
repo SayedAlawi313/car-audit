@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [pacing, energy-envelope, chronic-fatigue, recovery, accommodations]
 file_types: ["*.csv", "*pacing*", "*energy*"]
+risk_domain: medical
 ---
 # Domain Playbook: Chronic Energy & Pacing Plans
 
@@ -34,8 +35,15 @@ Run quantitative energy-budget, crash-lag, and bad-day fallback checks:
 ## Verification Commands
 ```bash
 # Check pacing/energy CSVs for missing exertion scores, lag columns, or placeholders
-rg -n "(TBD|TODO|#REF!|#VALUE!)" *pacing* *energy* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*pacing*.csv')+glob.glob('*energy*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|#REF!|#VALUE!)" *pacing* *energy* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*pacing*.csv')+glob.glob('*energy*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

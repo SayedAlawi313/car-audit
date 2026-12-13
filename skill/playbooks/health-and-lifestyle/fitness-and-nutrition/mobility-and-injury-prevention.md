@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: fitness-and-nutrition
 tags: [mobility, injury-prevention, warmup, load-management, rehab]
 file_types: []
+risk_domain: medical
 ---
 # Domain Playbook: Mobility & Injury Prevention
 

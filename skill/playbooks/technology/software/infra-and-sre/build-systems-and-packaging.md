@@ -2,22 +2,22 @@
 id: technology/software/infra-and-sre/build-systems-and-packaging
 pillar: technology
 subdomain: software
-tags: [gradle, maven, npm, pyproject, cargo, build-systems, packaging]
-file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "pom.xml", "package.json", "pyproject.toml", "Cargo.toml", "Makefile", "CMakeLists.txt"]
+tags: [gradle, npm, pyproject, cargo, build-systems]
+file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "*.versions.toml", "pom.xml", "package.json", "pyproject.toml", "Cargo.toml", "Makefile", "CMakeLists.txt"]
 ---
 # Domain Playbook: Build Systems & Packaging
 
-*Covers: Gradle/Maven, npm/pnpm/yarn, Python `pyproject.toml`, Cargo, Make/CMake configs, dependency resolution, ABI/SDK target matrices, and reproducible build caching.*
+*Covers: Gradle/Maven, `libs.versions.toml` version catalogs, npm/pnpm/yarn, Python `pyproject.toml`, Cargo, Make/CMake configs, dependency resolution, ABI/SDK target matrices, and reproducible build caching.*
 
 ## Map
-- **Manifest & Lockfile Boundary**: Direct version constraints (`build.gradle.kts`, `package.json`, `pyproject.toml`, `Cargo.toml`) vs pinned transitive lockfiles (`gradle.lockfile`, `package-lock.json`, `Cargo.lock`).
+- **Manifest, Catalog & Lockfile Boundary**: Direct version constraints (`build.gradle.kts`, `libs.versions.toml` `[versions]`/`[libraries]`/`[bundles]`/`[plugins]`, `package.json`, `pyproject.toml`, `Cargo.toml`) vs pinned transitive lockfiles (`gradle.lockfile`, `package-lock.json`, `Cargo.lock`).
 - **Toolchain & Target Matrix**: JDK/Kotlin/AGP versions, Node `engines`, Python `requires-python`, Rust MSRV, and native ABI/architecture targets (`arm64-v8a`, `x86_64`).
 - **Build & Packaging Lifecycle**: Dependency resolution -> codegen/annotation processing -> compile/bundle -> test -> artifact/wheel/APK signing & publishing.
 - **Repository & Supply-Chain Trust**: Private/public registry order, checksum verification, and build-script execution (`postinstall`, Gradle plugins).
 
 ## Simulate
 - **Clean-Machine Reproducible Build**: Run build in a fresh container with empty local cache (`--no-build-cache` / `npm ci` / `cargo build --locked`); verify zero network-dependent floating versions (`+`, `latest`, `>=` without lockfile) and deterministic outputs.
-- **Dependency Conflict & Version Alignment**: Inspect transitive dependency resolution (`./gradlew dependencies`, `npm ls`, `pip check`); flag duplicate native libraries, conflicting ABI versions, or silent major-version upgrades.
+- **Dependency Conflict & Catalog Alignment**: Inspect transitive dependency resolution (`./gradlew dependencies`, `npm ls`, `pip check`) and `libs.versions.toml` `[versions]` keys across KAPT/KSP/Compose plugins; flag hardcoded coordinates, duplicate native libraries, or silent major-version upgrades.
 - **Resource & OOM Build Sizing**: Check Gradle daemon `org.gradle.jvmargs` (`-Xmx`), Node `NODE_OPTIONS`, and parallel worker caps against CI runner RAM (`7 GB` GitHub hosted); unbounded parallelism triggers exit `137` OOM kills.
 - **Release vs Debug Parity**: Compare debug vs release build configs (ProGuard/R8 shrinking, tree-shaking, CMake `-O2`, `NDEBUG`); verify release minification doesn't strip reflection-loaded classes or break native JNI symbols.
 
@@ -30,9 +30,11 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 | `postinstall` / build script network calls | Package registry or GitHub rate-limits CI | Flaky builds and arbitrary code execution risk during install |
 | Mismatched `compileSdk` / `targetSdk` / NDK | Third-party AAR or C++ lib targets newer ABI | Silent runtime `UnsatisfiedLinkError` on older devices |
 | Missing `package-lock.json` / `--locked` | `npm install` or `cargo build` mutates lockfile in CI | Different dependency trees tested in CI vs shipped to prod |
+| Version catalog coordinate drift | Hardcoded `group:artifact:version` in `build.gradle.kts` | Bypasses `libs.versions.toml`; causes duplicate/unaligned plugin & runtime versions |
 
 ## Edge Cases
 - **Gradle configuration cache & stale inputs**: Custom tasks reading `System.getenv()` or timestamps at configuration time invalidate build cache or serve stale outputs.
+- **Gradle version catalog collisions & BOMs**: Multiple `versionCatalogs` in `settings.gradle.kts` with colliding aliases, orphaned `[versions]`/`[libraries]` entries, or `platform(...)` BOMs missing `version.ref` alignment.
 - **Monorepo workspace hoisting leaks**: Phantom dependencies work locally because hoisted into root `node_modules`, then fail in isolated Docker/prod builds.
 - **16KB page-size alignment (Android 15+)**: Native `.so` libraries compiled with older NDK/linker flags fail installation on 16KB-page ARM64 devices.
 - **PEP 517 / `pyproject.toml` editable vs wheel parity**: Tests pass against editable source tree (`pip install -e .`) while built wheel omits non-`.py` data files (`MANIFEST.in` / `package-data`).
@@ -41,10 +43,11 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 - **Fresh-Runner CI Builder**: Clones repo on a clean 7 GB RAM container with `--offline` or `--locked` and zero global tool installs.
 - **Release-Only Crash Hunter**: Runs `assembleRelease` / `npm run build` with full R8/tree-shaking to expose missing keep rules and phantom deps.
 - **ABI & Toolchain Matrix Auditor**: Cross-compiles for `arm64-v8a` + `x86_64` or Node 20 + 22 to catch native linker and engine mismatches.
-- **Supply-Chain Pinning Skeptic**: Greps every manifest for `+`, `*`, `latest`, and unpinned plugin repositories.
+- **Supply-Chain Pinning Skeptic**: Greps every manifest and `libs.versions.toml` for `+`, `*`, `latest`, hardcoded coordinates, and unpinned plugin repositories.
 
 ## Line-Level & Implementation Checks
-- **No dynamic `+` / `*` / `latest` versions**: Inspect `dependencies` and `plugins` blocks in `build.gradle*`, `package.json`, `pyproject.toml`, and `Cargo.toml` for dynamic ranges (`+`, `*`, `latest`) lacking a committed lockfile.
+- **No dynamic `+` / `*` / `latest` versions**: Inspect `dependencies`, `plugins`, and `*.versions.toml` blocks in `build.gradle*`, `libs.versions.toml`, `package.json`, `pyproject.toml`, and `Cargo.toml` for dynamic ranges (`+`, `*`, `latest`) lacking a committed lockfile.
+- **Version catalog alignment**: When `libs.versions.toml` is present, verify no hardcoded `group:artifact:version` strings exist in `build.gradle(.kts)`, every `version.ref` key resolves in `[versions]`, and plugin/runtime versions (e.g., Kotlin + KSP) share one `[versions]` key.
 - **Gradle/JVM & CI memory bounds**: Check `gradle.properties` sets bounded `org.gradle.jvmargs=-Xmx...` and `org.gradle.workers.max` fitting CI runner RAM, and `gradle/wrapper/gradle-wrapper.properties` pins `distributionSha256Sum`.
 - **R8/ProGuard & wheel `package-data` completeness**: Verify `isMinifyEnabled = true` release blocks pair with explicit `proguard-rules.pro` keep rules for reflection/JSON/JNI classes, and `pyproject.toml` includes non-code assets via `[tool.setuptools.package-data]`.
 - **No phantom or missing `engines`/`requires-python`**: Confirm every imported package is declared in the owning workspace `package.json` / `pyproject.toml` and toolchain constraints (`engines`, `jvmToolchain`, `rust-version`) are explicit.

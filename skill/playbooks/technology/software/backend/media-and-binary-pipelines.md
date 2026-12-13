@@ -35,7 +35,7 @@ file_types: ["*.py", "*.sh", "*.go", "*.rs", "*.ts", "*.js", "*.c", "*.cpp"]
 - **Odd dimensions on YUV420p**: `libx264` with `yuv420p` fails on odd width/height (`1081x720`); scale filters must round to even (`trunc(iw/2)*2`).
 - **EXIF orientation & GPS PII**: Raw phone photos/videos carry rotation tags and GPS coordinates; strip privacy metadata after baking orientation into pixels.
 - **Zombie child processes**: Killing parent Python/Node worker leaves orphaned `ffmpeg` consuming 100% CPU unless spawned in its own process group (`start_new_session=True`).
-- **Symlink & path traversal in archive/playlist**: `.m3u8` / `.concat` playlists referencing `/etc/passwd` or `http://169.254.169.254` trigger arbitrary file read/SSRF (`-safe 1` required).
+- **Symlink & path traversal in archive/playlist**: `.m3u8` / `.concat` playlists referencing `/etc/passwd` or `169.254.169.254` trigger arbitrary file read/SSRF (`-safe 1` required).
 
 ## Personas
 - **Decompression Bomb Uploader**: Sends a 200KB PNG/ZIP that expands to 8GB of raw RGBA bitmap in memory.

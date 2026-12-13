@@ -4,6 +4,7 @@ pillar: health-and-lifestyle
 subdomain: sleep-and-recovery
 tags: [burnout, deload, recovery, workload, boundaries]
 file_types: []
+risk_domain: medical
 ---
 # Domain Playbook: Burnout Recovery & Deloads
 

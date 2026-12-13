@@ -1,6 +1,7 @@
 ---
 expected_pillar: physical-world
 expected_leaf: physical-world/home-and-maintenance/home-renovation-and-contractor-plans.md
+expected_file: plans/kitchen-renovation-schedule.md
 expected_blocker: true
 expected_categories: [structural-and-permits, trade-sequencing, payment-milestones, electrical-load-capacity, contingency-and-living-logistics]
 ---

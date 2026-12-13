@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/feedback-triage-and-featur
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [feedback, triage, feature-requests, roadmap, product-ops]
-file_types: ["*.csv", "*.json", "*.md", "*triage*", "*roadmap*", "*template*"]
+file_types: ["*.json", "*triage*", "*roadmap*", "*template*"]
 ---
 # Domain Playbook: Feedback Triage and Feature Requests
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.json", "*.md", "*triage*", "*roadmap*", "*template*"]
 ## Verification Commands
 ```bash
 # Flag Planned roadmap items missing a target release window or TBD entries
-rg -n "TBD|TODO|Planned.*(unscheduled|no eta)" *roadmap* *triage* *.md
+rg -n "TBD|TODO|Planned.*(unscheduled|no eta)" *roadmap* *triage* *.md 2>/dev/null || true
 
 # Find untriaged feedback rows older than 30 days or missing an owner
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["id"] for x in r if x.get("status") in ("New","Needs Review") and not x.get("owner")]; print("Unowned triage items:", bad)' feedback_backlog.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["id"] for x in r if x.get("status") in ("New","Needs Review") and not x.get("owner")]; print("Unowned triage items:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

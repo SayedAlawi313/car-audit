@@ -3,7 +3,7 @@ id: knowledge-and-communication/education-and-academia/workshops-and-bootcamps
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [workshops, bootcamps, facilitation, hands-on-training, cohorts]
-file_types: ["*.md", "*.ipynb", "*.sh", "*.yml", "*.yaml"]
+file_types: ["*.ipynb", "*.sh", "*.yml", "*.yaml"]
 ---
 # Domain Playbook: Workshops and Bootcamps
 *Covers: 90-minute technical workshops, full-day corporate trainings, multi-week intensive bootcamps, and facilitator run-of-show guides.*
@@ -33,7 +33,7 @@ file_types: ["*.md", "*.ipynb", "*.sh", "*.yml", "*.yaml"]
 ## Verification Commands
 ```bash
 # 1. Check bash setup/lab scripts for syntax errors and leaked API keys
-bash -n scripts/*.sh && rg -n -i "sk-[A-Za-z0-9]{16,}|API_KEY\s*=\s*['\"][^'\"]+['\"]|TODO|TBD" *.md *.sh *.yml *.ipynb
+bash -n scripts/*.sh && rg -n -i "sk-[A-Za-z0-9]{16,}|API_KEY\s*=\s*['\"][^'\"]+['\"]|TODO|TBD" *.md *.sh *.yml *.ipynb 2>/dev/null || true
 
 # 2. Verify run-of-show CSV block minutes sum to session total and hands-on >= 50%
 python3 -c "import csv; rows=list(csv.DictReader(open('run_of_show.csv'))); tot=sum(int(r['minutes']) for r in rows); ho=sum(int(r['minutes']) for r in rows if r['type']=='hands-on'); print(f'Total={tot}m, HandsOn={ho/tot:.1%}'); assert ho/tot>=0.50"

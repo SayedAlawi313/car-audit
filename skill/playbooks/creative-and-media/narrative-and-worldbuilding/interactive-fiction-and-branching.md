@@ -40,7 +40,7 @@ tweego -o /tmp/story-check.html src/
 
 # Validate JSON dialogue/state trees and check for unreferenced variable names
 jq empty dialogue/*.json
-rg -n '\{\{.*\}\}|<<set |VAR ' src/
+rg -n '\{\{.*\}\} 2>/dev/null |<<set |VAR ' src/ || true
 ```
 
 ## Typical Failures

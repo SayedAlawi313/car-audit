@@ -3,7 +3,7 @@ id: creative-and-media/publishing/portfolio-and-case-studies
 pillar: creative-and-media
 subdomain: publishing
 tags: [portfolio, case-studies, hiring, design-review, storytelling]
-file_types: ["*.md", "*.mdx", "*.html", "*.pdf"]
+file_types: ["*.mdx", "*.html"]
 ---
 # Domain Playbook: Portfolio and Case Studies
 
@@ -59,7 +59,7 @@ wc -w *.md *.mdx 2>/dev/null
 # Flag oversized unoptimized images/GIFs (>1 MB)
 find . -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.gif" \) -size +1M
 # Scan for missing alt text, internal staging URLs, or unfinished placeholders
-rg -n '!\[\]\(|internal\.|staging\.|TODO|TBD' *.md *.mdx *.html
+rg -n '!\[\]\( 2>/dev/null |internal\.|staging\.|TODO|TBD' *.md *.mdx *.html || true
 ```
 
 ## Learned Edge Cases

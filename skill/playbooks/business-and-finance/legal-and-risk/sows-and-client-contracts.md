@@ -3,7 +3,7 @@ id: business-and-finance/legal-and-risk/sows-and-client-contracts
 pillar: business-and-finance
 subdomain: legal-and-risk
 tags: [sow, client-contracts, scope-creep, milestones, acceptance]
-file_types: ["*.pdf", "*.docx", "*.md", "*sow*", "*contract*"]
+file_types: ["*.docx", "*sow*", "*contract*"]
 ---
 # Domain Playbook: SOWs & Client Contracts
 
@@ -54,13 +54,13 @@ file_types: ["*.pdf", "*.docx", "*.md", "*sow*", "*contract*"]
 ## Verification Commands
 ```bash
 # Scan SOW drafts for subjective acceptance wording, vague scope verbs, or TBD placeholders
-rg -ni "sole satisfaction|unlimited revisions|work made for hire|TBD|TODO|\[\s*\]|\$XX" --glob "*.{md,txt}" .
+rg -ni "sole satisfaction|unlimited revisions|work made for hire|TBD|TODO|\[\s*\]|\$XX" --glob "*.{md,txt}" . 2>/dev/null || true
 
 # Check for ambiguous 'days' without 'business' or 'calendar' qualifier in SOW markdown/text
-rg -n "\b\d+\s+days\b" --glob "*.{md,txt}" . | rg -v "business days|calendar days"
+rg -n "\b\d+\s+days\b" --glob "*.{md,txt}" . | rg -v "business days|calendar days" 2>/dev/null || true
 
 # Extract and inspect payment milestone percentages from SOW text/PDF to verify sum = 100%
-python3 -c "import re, sys; txt=open(sys.argv[1]).read(); pcts=[int(x) for x in re.findall(r'(\d+)%\s+(?:upon|at|of|milestone)', txt, re.I)]; print('Milestone % found:', pcts, 'Sum:', sum(pcts))" sow.md
+python3 -c "import re, sys; txt=open(sys.argv[1]).read(); pcts=[int(x) for x in re.findall(r'(\d+)%\s+(?:upon|at|of|milestone)', txt, re.I)]; print('Milestone % found:', pcts, 'Sum:', sum(pcts))" <target_file>
 ```
 
 ## Learned Edge Cases

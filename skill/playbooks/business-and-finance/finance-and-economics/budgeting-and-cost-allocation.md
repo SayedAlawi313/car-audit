@@ -3,7 +3,7 @@ id: business-and-finance/finance-and-economics/budgeting-and-cost-allocation
 pillar: business-and-finance
 subdomain: finance-and-economics
 tags: [budgeting, cost-allocation, opex, cloud-finops, procurement]
-file_types: ["*.csv", "*.xlsx", "*budget*", "*finops*", "*cost*"]
+file_types: ["*.xlsx", "*budget*", "*finops*", "*cost*"]
 ---
 # Domain Playbook: Budgeting & Cost Allocation
 

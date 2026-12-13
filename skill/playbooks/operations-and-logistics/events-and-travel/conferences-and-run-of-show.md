@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/conferences-and-run-of-show
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [conferences, run-of-show, venue, av, logistics]
-file_types: ["*.csv", "*.xlsx", "*.ics", "*.md", "*ros*", "*run-of-show*", "*schedule*"]
+file_types: ["*.xlsx", "*.ics", "*ros*", "*run-of-show*", "*schedule*"]
 ---
 # Domain Playbook: Conferences and Run of Show
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.ics", "*.md", "*ros*", "*run-of-show*", "*sch
 ## Verification Commands
 ```bash
 # Flag missing owners, rooms, or TBD items in Run of Show files
-rg -n "TBD|TODO" *ros* *run-of-show* *schedule* *.md *.csv
+rg -n "TBD|TODO" *ros* *run-of-show* *schedule* *.md *.csv 2>/dev/null || true
 
 # Verify ROS CSV has no blank owners and >= 15-minute gaps between same-room sessions
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[i+2 for i,x in enumerate(r) if not x.get("owner") or not x.get("room")]; print("ROS rows missing owner/room:", bad)' run_of_show.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[i+2 for i,x in enumerate(r) if not x.get("owner") or not x.get("room")]; print("ROS rows missing owner/room:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

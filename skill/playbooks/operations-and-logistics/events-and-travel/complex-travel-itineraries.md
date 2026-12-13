@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/complex-travel-itineraries
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [travel, itineraries, layovers, flights, disruptions]
-file_types: ["*.csv", "*.json", "*.ics", "*.md", "*.pdf", "*itinerary*"]
+file_types: ["*.json", "*.ics", "*itinerary*"]
 ---
 # Domain Playbook: Complex Travel Itineraries
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.json", "*.ics", "*.md", "*.pdf", "*itinerary*"]
 ## Verification Commands
 ```bash
 # Flag itinerary placeholders, unverified self-transfers, or bare times missing timezone/UTC offsets
-rg -n "TBD|TODO|self-transfer" *itinerary* *.md *.csv
+rg -n "TBD|TODO|self-transfer" *itinerary* *.md *.csv 2>/dev/null || true
 
 # Check itinerary CSV/JSON legs for layovers under 60m (domestic) or 180m (intl/separate PNR)
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x for x in r if int(x.get("layover_min",999)) < (180 if x.get("intl_or_sep")=="true" else 60)]; print("Short layovers:", bad)' itinerary.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x for x in r if int(x.get("layover_min",999)) < (180 if x.get("intl_or_sep")=="true" else 60)]; print("Short layovers:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

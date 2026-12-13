@@ -3,7 +3,7 @@ id: operations-and-logistics/supply-and-delivery/project-launches-and-milestones
 pillar: operations-and-logistics
 subdomain: supply-and-delivery
 tags: [launches, milestones, critical-path, capacity, scheduling]
-file_types: ["*.csv", "*.xlsx", "*.md", "*milestone*", "*launch*", "*raid*", "*schedule*"]
+file_types: ["*.xlsx", "*milestone*", "*launch*", "*raid*", "*schedule*"]
 ---
 # Domain Playbook: Project Launches and Milestones
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.md", "*milestone*", "*launch*", "*raid*", "*s
 ## Verification Commands
 ```bash
 # Flag TBD dates, missing owners, or unbuffered external gates in launch/RAID docs
-rg -n "TBD|TODO" *milestone* *launch* *raid* *schedule* *.md *.csv
+rg -n "TBD|TODO" *milestone* *launch* *raid* *schedule* *.md *.csv 2>/dev/null || true
 
 # Check milestone CSV for over-allocated weeks (> 75% net capacity) or missing exit_artifact
-python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["milestone"] for x in r if float(x.get("utilization_pct",0))>75 or not x.get("exit_artifact") or not x.get("owner")]; print("At-risk milestones:", bad)' milestones.csv
+python3 -c 'import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["milestone"] for x in r if float(x.get("utilization_pct",0))>75 or not x.get("exit_artifact") or not x.get("owner")]; print("At-risk milestones:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

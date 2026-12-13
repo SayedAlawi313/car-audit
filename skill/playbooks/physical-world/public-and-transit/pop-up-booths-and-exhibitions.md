@@ -3,7 +3,8 @@ id: physical-world/public-and-transit/pop-up-booths-and-exhibitions
 pillar: physical-world
 subdomain: public-and-transit
 tags: [pop-up-booth, trade-show, exhibition, logistics, load-in]
-file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*booth*", "*loadin*", "*layout*"]
+file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*booth*", "*loadin*"]
+risk_domain: life-safety
 ---
 
 # Domain Playbook: Pop-Up Booths & Exhibitions
@@ -11,6 +12,7 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*booth*", "*loadin*", "*layout
 *Covers: 10×10 / 10×20 booth footprints, load-in/load-out dock scheduling, show-power and internet drops, freight/drayage sizing, canopy wind ballasting, and staff fatigue.*
 
 ## Map
+- **Scope Boundary**: Booth-flow and load-in audit only—never replaces the fire marshal, venue rigging engineer, or licensed electrical inspector for flame-retardant certs, overhead rigging, or power drops.
 - **Booth Footprint & Sightline Zones**: Open vs walled perimeter (inline vs corner vs island), `3 m` visual hook header, demo/interaction zone, and concealed storage pocket.
 - **Load-In / Load-Out Pipeline**: Freight carrier -> marshaling yard / loading dock -> service elevator/dolly route -> booth assembly -> crate storage -> teardown reverse flow.
 - **Power, Lighting & Connectivity**: Venue power drop location (`back center` vs `corner`), cord tape-down / carpet channel, dedicated cellular backup vs venue Wi-Fi, and LED battery backups.
@@ -37,8 +39,15 @@ file_types: ["*.dwg", "*.dxf", "*.svg", "*.csv", "*booth*", "*loadin*", "*layout
 ## Verification Commands
 ```bash
 # Check booth BOM/loadin CSVs and layout files for missing power/weight specs or placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|5A)" *booth* *loadin* *layout* *.svg 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*booth*.csv')+glob.glob('*loadin*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|5A)" *booth* *loadin* *layout* *.svg 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*booth*.csv')+glob.glob('*loadin*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

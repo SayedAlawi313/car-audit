@@ -3,7 +3,7 @@ id: creative-and-media/publishing/newsletters-and-editorial-calendars
 pillar: creative-and-media
 subdomain: publishing
 tags: [newsletters, editorial-calendar, email, deliverability, retention]
-file_types: ["*.md", "*.html", "*.csv", "*calendar*"]
+file_types: ["*.html", "*calendar*"]
 ---
 # Domain Playbook: Newsletters and Editorial Calendars
 
@@ -57,9 +57,16 @@ file_types: ["*.md", "*.html", "*.csv", "*calendar*"]
 # Enforce <102 KB Gmail clipping limit on compiled HTML newsletters
 for f in *.html; do [ -f "$f" ] && wc -c "$f" | awk '$1 >= 104448 {print "CLIP RISK:", $0}'; done
 # Scan for URL shorteners, localhost/staging links, or unfinished placeholders
-rg -n "(bit\.ly|tinyurl\.com|localhost|127\.0\.0\.1|TODO|TBD)" *.md *.html
+rg -n "(bit\.ly 2>/dev/null |tinyurl\.com|localhost|127\.0\.0\.1|TODO|TBD)" *.md *.html || true
 # Check editorial calendar CSVs for missing cells or TBD entries
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*calendar*.csv')+glob.glob('*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() or 'TBD' in c.upper() for c in r)]"
+python3 -c "
+import csv, glob
+for f in glob.glob('*calendar*.csv')+glob.glob('*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() or 'TBD' in c.upper() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Learned Edge Cases

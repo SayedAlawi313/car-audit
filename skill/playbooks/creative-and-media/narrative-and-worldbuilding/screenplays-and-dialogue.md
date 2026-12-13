@@ -3,7 +3,7 @@ id: creative-and-media/narrative-and-worldbuilding/screenplays-and-dialogue
 pillar: creative-and-media
 subdomain: narrative-and-worldbuilding
 tags: [screenplay, dialogue, film, television, pacing]
-file_types: ["*.fountain", "*.fdx", "*.md", "*script*"]
+file_types: ["*.fountain", "*.fdx", "*script*"]
 ---
 # Domain Playbook: Screenplays and Dialogue
 
@@ -33,10 +33,10 @@ file_types: ["*.fountain", "*.fdx", "*.md", "*script*"]
 ## Verification Commands
 ```bash
 # Check slugline formatting and list unique locations in Fountain/Markdown scripts
-rg -n '^(INT\.|EXT\.|INT\./EXT\.)' script.fountain
+rg -n '^(INT\. 2>/dev/null |EXT\.|INT\./EXT\.)' script.fountain || true
 
 # Flag common unfilmable phrases and camera directions
-rg -ni '\b(we see|we hear|angle on|pan to|zoom in|thinks to|realizes that)\b' script.fountain
+rg -ni '\b(we see 2>/dev/null |we hear|angle on|pan to|zoom in|thinks to|realizes that)\b' script.fountain || true
 
 # Render Fountain script to PDF/HTML to verify page count (afterwriting / screenplain)
 afterwriting --source script.fountain --pdf /tmp/script-check.pdf

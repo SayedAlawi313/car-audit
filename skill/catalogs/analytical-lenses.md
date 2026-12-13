@@ -1,6 +1,6 @@
 # Analytical Lenses
 
-Load during **Step 4 (Synthesis)** only when a finding feels shallow, symptoms are not clustering cleanly into a root cause, or a seemingly solid subject needs deeper structural probing.
+Load during **Step 3 / Step 4** in `modes/audit-pipeline.md` only when a finding feels shallow, symptoms are not clustering cleanly into a root cause, or a seemingly solid subject needs deeper structural probing.
 
 - **Pre-mortem:** Assume it failed; identify the 3 likeliest causes and test whether the subject guards against them.
 - **Inversion:** What would guarantee failure? Check if those ingredients exist today.

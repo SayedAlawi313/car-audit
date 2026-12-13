@@ -3,7 +3,7 @@ id: knowledge-and-communication/writing-and-comms/runbooks-and-postmortems
 pillar: knowledge-and-communication
 subdomain: writing-and-comms
 tags: [runbooks, postmortems, incident-response, sre, rca]
-file_types: ["*.md", "*.mdx", "*.yaml", "*.sh"]
+file_types: ["*.mdx", "*.yaml", "*.sh"]
 ---
 # Domain Playbook: Runbooks and Postmortems
 *Covers: On-call alert runbooks, disaster recovery playbooks, blameless incident postmortems, timelines, and corrective action items.*
@@ -55,7 +55,7 @@ file_types: ["*.md", "*.mdx", "*.yaml", "*.sh"]
 - `shellcheck *.sh` — lints runbook helper scripts for quoting, `set -euo pipefail`, and unsafe variable expansions.
 - `lychee --no-progress *.md *.mdx` — checks dashboard, alert-rule, and escalation links for `404`s.
 - `yq '.' *.yaml > /dev/null` — validates alert/runbook YAML configs.
-- `rg -ni "(forgot to|human error|TBD|unassigned|example-)" *.md *.sh *.yaml` — flags blaming language, orphan action items, and unbracketed command placeholders.
+- `rg -ni "(forgot to|human error|TBD|unassigned|example-)" *.md *.sh *.yaml 2>/dev/null || true` — flags blaming language, orphan action items, and unbracketed command placeholders.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*

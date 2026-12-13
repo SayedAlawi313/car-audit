@@ -4,12 +4,14 @@ pillar: health-and-lifestyle
 subdomain: decisions-and-relationships
 tags: [job-search, negotiation, compensation, equity, career]
 file_types: ["*.csv", "*.xlsx", "*offer*", "*comp*"]
+risk_domain: financial
 ---
 # Domain Playbook: Job Search & Offer Negotiation
 
 *Covers: Search funnel math, warm vs. cold channels, total-compensation apples-to-apples modeling, private-equity valuation haircutting, and counteroffer sequencing.*
 
 ## Map
+- **Scope Boundary**: Offer-comparison and negotiation audit only—never replaces an employment attorney or licensed CPA for equity/83(b) tax elections, non-competes, or severance terms.
 Audit job-search campaigns and offer negotiations as conversion funnels and contract-valuation systems:
 - **Search Channel Mix**: Balance low-yield cold job boards against warm referrals, targeted outreach, portfolio proof, and recruiter pipelines.
 - **Total Compensation (TC) Anatomy**: Separate guaranteed base salary, target vs. guaranteed bonus, public RSUs vs. illiquid private options, sign-on, PTO, health premiums, and 401(k) match.
@@ -34,8 +36,15 @@ Run quantitative pipeline, comp-normalization, and risk-haircut checks:
 ## Verification Commands
 ```bash
 # Check offer comparison CSVs for spreadsheet errors or missing annualized fields
-rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *offer* *comp* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*offer*.csv')+glob.glob('*comp*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(#REF!|#VALUE!|#DIV/0!|NaN|TBD)" *offer* *comp* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*offer*.csv')+glob.glob('*comp*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

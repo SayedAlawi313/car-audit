@@ -25,7 +25,7 @@ Governs how `modes/retro-mode.md` captures, promotes, prunes, and contributes ru
 
 ## 3. Promotion & Pruning Rules
 
-1. **Promotion Threshold:** Promote a rule from `evolution/candidate-rules.md` into a target leaf's `## Learned Edge Cases` when it has `>= 2` observed occurrences OR `>= 1` Critical (`C`-level) real-world miss.
+1. **Promotion Threshold:** Promote a rule from `evolution/candidate-rules.md` into a target leaf's `## Learned Edge Cases` only when it has **`>= 2` distinct `Source Context`s** OR **`>= 1` Critical (`C`-level) real-world miss with a verified minimal counterexample**, plus a **conflict check** confirming it does not contradict existing rules in the target leaf.
 2. **Rule Conciseness:** Each promoted bullet in `## Learned Edge Cases` must be `<= 2` lines, domain-generalized, scrubbed of private context, and include trigger + failure + fix.
 3. **12-Bullet Cap & Consolidation:** If a leaf's `## Learned Edge Cases` reaches 12 bullets, either merge/generalize two overlapping bullets or graduate durable principles into `## Typical Failures` / `## Edge Cases` before adding a new bullet.
 4. **Candidate Pruning:** Retire entries in `evolution/candidate-rules.md` that fail to recur after 10 audits or prove artifact-specific, keeping `<= 30` active entries.

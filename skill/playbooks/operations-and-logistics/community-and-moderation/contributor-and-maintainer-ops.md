@@ -3,7 +3,7 @@ id: operations-and-logistics/community-and-moderation/contributor-and-maintainer
 pillar: operations-and-logistics
 subdomain: community-and-moderation
 tags: [open-source, maintainers, contributors, triage, governance]
-file_types: ["CONTRIBUTING.md", "CODEOWNERS", "SECURITY.md", "*.yml", "*.yaml", "*.md"]
+file_types: ["CONTRIBUTING.md", "CODEOWNERS", "SECURITY.md", "*.yml", "*.yaml"]
 ---
 # Domain Playbook: Contributor and Maintainer Ops
 
@@ -59,7 +59,7 @@ file_types: ["CONTRIBUTING.md", "CODEOWNERS", "SECURITY.md", "*.yml", "*.yaml", 
 ## Verification Commands
 ```bash
 # Detect dangerous pull_request_target triggers in GitHub Actions workflows
-rg -n "pull_request_target" .github/workflows/
+rg -n "pull_request_target" .github/workflows/ 2>/dev/null || true
 
 # Check CODEOWNERS for single-owner paths (bus factor = 1)
 awk '!/^#/ && NF>0 && NF<3 {print NR ": single owner -> " $0}' CODEOWNERS

@@ -3,7 +3,7 @@ id: operations-and-logistics/events-and-travel/visa-customs-and-packing-systems
 pillar: operations-and-logistics
 subdomain: events-and-travel
 tags: [visas, customs, packing, compliance, border]
-file_types: ["*.csv", "*.xlsx", "*.md", "*checklist*", "*packing*", "*customs*", "*carnet*"]
+file_types: ["*.xlsx", "*checklist*", "*packing*", "*customs*", "*carnet*"]
 ---
 # Domain Playbook: Visa, Customs, and Packing Systems
 
@@ -59,10 +59,10 @@ file_types: ["*.csv", "*.xlsx", "*.md", "*checklist*", "*packing*", "*customs*",
 ## Verification Commands
 ```bash
 # Flag dangerous packing assignments (meds/batteries in checked luggage) or TBD items
-rg -ni "TBD|TODO|checked.*(lithium|battery|insulin|passport)" *packing* *checklist* *.md *.csv
+rg -ni "TBD|TODO|checked.*(lithium|battery|insulin|passport)" *packing* *checklist* *.md *.csv 2>/dev/null || true
 
 # Validate traveler passport expiry >= return_date + 180 days in traveler CSV
-python3 -c 'import csv,datetime as dt,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["name"] for x in r if (dt.date.fromisoformat(x["passport_expiry"])-dt.date.fromisoformat(x["return_date"])).days < 180]; print("Passport <6mo past return:", bad)' travelers.csv
+python3 -c 'import csv,datetime as dt,sys; r=list(csv.DictReader(open(sys.argv[1]))); bad=[x["name"] for x in r if (dt.date.fromisoformat(x["passport_expiry"])-dt.date.fromisoformat(x["return_date"])).days < 180]; print("Passport <6mo past return:", bad)' <target_file>
 ```
 
 ## Learned Edge Cases

@@ -34,8 +34,15 @@ Run quantitative time, spoilage, capacity, and cost checks on a full weekly cycl
 ## Verification Commands
 ```bash
 # Check grocery/meal CSVs for missing quantities/units or unresolved placeholders
-rg -n "(TBD|TODO|PLACEHOLDER|#REF!|#VALUE!)" *meal* *grocery* *prep* 2>/dev/null
-python3 -c "import csv, glob; [print(f, i, r) for f in glob.glob('*meal*.csv')+glob.glob('*grocery*.csv') for i, r in enumerate(csv.reader(open(f)), 1) if any(not c.strip() for c in r)]"
+rg -n "(TBD|TODO|PLACEHOLDER|#REF!|#VALUE!)" *meal* *grocery* *prep* 2>/dev/null || true
+python3 -c "
+import csv, glob
+for f in glob.glob('*meal*.csv')+glob.glob('*grocery*.csv'):
+    with open(f) as fh:
+        for i, r in enumerate(csv.reader(fh), 1):
+            if any(not c.strip() for c in r):
+                print(f, i, r)
+"
 ```
 
 ## Typical Failures

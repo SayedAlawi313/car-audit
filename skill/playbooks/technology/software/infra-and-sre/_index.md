@@ -8,5 +8,7 @@ Routes audits of CI/CD pipelines, containers and Kubernetes, observability/alert
 | Containers & K8s | Dockerfiles, probes, resource limits, PDBs, graceful shutdown | `playbooks/technology/software/infra-and-sre/containers-and-k8s.md` |
 | Observability & Alerting | Logs, metrics, traces, SLO burn rates, alert fatigue control | `playbooks/technology/software/infra-and-sre/observability-and-alerting.md` |
 | Incident Response & DR | Runbooks, Sev levels, failover drills, RTO/RPO, postmortems | `playbooks/technology/software/infra-and-sre/incident-response-and-dr.md` |
-| Build Systems & Packaging | Gradle/Maven, npm, pyproject, Cargo, lockfiles, release parity | `playbooks/technology/software/infra-and-sre/build-systems-and-packaging.md` |
-| Gradle Version Catalog | `libs.versions.toml` alignment, catalog drift, plugin/runtime parity | `playbooks/technology/software/infra-and-sre/gradle-version-catalog.md` |
+| Build Systems & Packaging | Gradle/Maven, `libs.versions.toml`, npm, pyproject, Cargo, lockfiles | `playbooks/technology/software/infra-and-sre/build-systems-and-packaging.md` |
+| Cloud IaC & FinOps | Terraform/Pulumi/CDK, remote state locking, IAM least privilege, cost caps | `playbooks/technology/software/infra-and-sre/cloud-iac-and-finops.md` |
+| Networking, DNS & TLS | DNS records/TTLs, TLS chains, reverse proxies, CORS/HSTS, mTLS | `playbooks/technology/software/infra-and-sre/networking-dns-and-tls.md` |
+| Automated Testing & QA | Test isolation, determinism, mocking boundaries, flake elimination | `playbooks/technology/software/infra-and-sre/automated-testing-and-qa.md` |

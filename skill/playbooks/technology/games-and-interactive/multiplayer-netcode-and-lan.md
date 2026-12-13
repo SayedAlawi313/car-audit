@@ -3,7 +3,7 @@ id: technology/games-and-interactive/multiplayer-netcode-and-lan
 pillar: technology
 subdomain: games-and-interactive
 tags: [multiplayer, netcode, rollback, determinism, lan]
-file_types: ["*.cs", "*.cpp", "*.h", "*.rs", "*.go", "*.ts"]
+file_types: ["*.cs", "*.cpp", "*.h", "*.rs", "*.go"]
 ---
 # Domain Playbook: Multiplayer Netcode and LAN
 

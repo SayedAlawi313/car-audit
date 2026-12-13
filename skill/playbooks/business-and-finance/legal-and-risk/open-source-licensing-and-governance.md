@@ -55,10 +55,10 @@ file_types: ["LICENSE*", "NOTICE*", "package.json", "Cargo.toml", "go.mod", "req
 ## Verification Commands
 ```bash
 # Check package.json / Cargo.toml / go.mod for missing or copyleft/non-standard license declarations
-rg -n "\"license\"|license\s*=" --glob "{package.json,Cargo.toml,pyproject.toml}" .
+rg -n "\"license\"|license\s*=" --glob "{package.json,Cargo.toml,pyproject.toml}" . 2>/dev/null || true
 
 # Scan source files for embedded third-party copyright headers, GPL/AGPL references, or UNLICENSED markers
-rg -ni "SPDX-License-Identifier|GPL|AGPL|SSPL|UNLICENSED|All rights reserved" --glob "*.{ts,tsx,js,py,go,rs,md}" .
+rg -ni "SPDX-License-Identifier|GPL|AGPL|SSPL|UNLICENSED|All rights reserved" --glob "*.{ts,tsx,js,py,go,rs,md}" . 2>/dev/null || true
 
 # Generate a quick license summary of installed npm dependencies (if node_modules exists)
 npx --yes license-checker --summary 2>/dev/null || python3 -c "import json, glob; [print(f, json.load(open(f)).get('license')) for f in glob.glob('**/package.json', recursive=True) if 'node_modules' not in f]"

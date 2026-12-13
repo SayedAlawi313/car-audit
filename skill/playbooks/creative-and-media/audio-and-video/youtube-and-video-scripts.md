@@ -3,7 +3,7 @@ id: creative-and-media/audio-and-video/youtube-and-video-scripts
 pillar: creative-and-media
 subdomain: audio-and-video
 tags: [youtube, video-script, retention, hooks, storytelling]
-file_types: ["*.md", "*.srt", "*.vtt", "*script*"]
+file_types: ["*.srt", "*.vtt", "*script*"]
 ---
 # Domain Playbook: YouTube and Video Scripts
 
@@ -56,7 +56,7 @@ file_types: ["*.md", "*.srt", "*.vtt", "*script*"]
 ```bash
 # Estimate spoken runtime at 155 WPM and scan for placeholders/throat-clearing
 python3 -c "import glob, re; [print(f, f'{len(re.findall(r\"\\b\\w+\\b\", open(f).read()))} words (~{len(re.findall(r\"\\b\\w+\\b\", open(f).read()))/155:.1f} min)') for f in glob.glob('*script*.md')]"
-rg -in "(welcome back|hey guys|that's pretty much it|TODO|TBD)" *script*.md *.md
+rg -in "(welcome back 2>/dev/null |hey guys|that's pretty much it|TODO|TBD)" *script*.md *.md || true
 # Check SRT files for overlapping timestamps or >20 chars/sec reading speed
 python3 -c "import glob, re; [print(f, m.group(1), f'{len(m.group(3).strip())/max(0.1,(int(m.group(2)[:2])*3600+int(m.group(2)[3:5])*60+float(m.group(2)[6:].replace(\",\",\".\")))-(int(m.group(1)[:2])*3600+int(m.group(1)[3:5])*60+float(m.group(1)[6:].replace(\",\",\".\")))):.1f} cps') for f in glob.glob('*.srt') for m in re.finditer(r'(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})\n([\s\S]*?)(?:\n\n|\Z)', open(f).read()) if len(m.group(3).strip())/max(0.1,(int(m.group(2)[:2])*3600+int(m.group(2)[3:5])*60+float(m.group(2)[6:].replace(',','.')))-(int(m.group(1)[:2])*3600+int(m.group(1)[3:5])*60+float(m.group(1)[6:].replace(',','.')))) > 20]"
 ```

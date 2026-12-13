@@ -3,7 +3,7 @@ id: business-and-finance/strategy-and-product/product-roadmaps-and-prioritizatio
 pillar: business-and-finance
 subdomain: strategy-and-product
 tags: [roadmap, prioritization, critical-path, capacity, scope-creep]
-file_types: ["*.csv", "*.xlsx", "*.md", "*roadmap*", "*prioritization*"]
+file_types: ["*.xlsx", "*roadmap*", "*prioritization*"]
 ---
 # Domain Playbook: Product Roadmaps & Prioritization
 

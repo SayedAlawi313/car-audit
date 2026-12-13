@@ -3,7 +3,7 @@ id: business-and-finance/org-and-governance/okrs-and-incentive-design
 pillar: business-and-finance
 subdomain: org-and-governance
 tags: [okrs, incentives, metrics, goodhart-law, alignment]
-file_types: ["*.csv", "*.xlsx", "*.md", "*okr*", "*kpi*", "*commission*", "*incentive*"]
+file_types: ["*.xlsx", "*okr*", "*kpi*", "*commission*", "*incentive*"]
 ---
 # Domain Playbook: OKRs & Incentive Design
 

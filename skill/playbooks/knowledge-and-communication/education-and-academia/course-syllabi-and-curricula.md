@@ -3,7 +3,7 @@ id: knowledge-and-communication/education-and-academia/course-syllabi-and-curric
 pillar: knowledge-and-communication
 subdomain: education-and-academia
 tags: [syllabus, curriculum, instructional-design, learning-outcomes, pacing]
-file_types: ["*.md", "*.pdf", "*.csv", "*.ics"]
+file_types: ["*.ics"]
 ---
 # Domain Playbook: Course Syllabi and Curricula
 *Covers: University courses, online cohort curricula, modular training tracks, prerequisite graphs, and student workload plans.*
@@ -39,7 +39,7 @@ file_types: ["*.md", "*.pdf", "*.csv", "*.ics"]
 python3 -c "import csv; total=sum(float(r['weight_pct']) for r in csv.DictReader(open('grading_weights.csv'))); assert abs(total-100.0)<1e-6, f'Sum={total}'"
 
 # 2. Check for TBD/TODO dates or unmapped Learning Outcomes
-rg -n -i "TBD|TODO|FIXME|\[date\]" syllabus.md schedule.csv
+rg -n -i "TBD 2>/dev/null |TODO|FIXME|\[date\]" syllabus.md schedule.csv || true
 
 # 3. Audit weekly workload hours from schedule.csv (flag > 11.5h for 3-credit course)
 python3 -c "import csv; [print(r['week'], r['total_hours']) for r in csv.DictReader(open('schedule.csv')) if float(r['total_hours'])>11.5]"
