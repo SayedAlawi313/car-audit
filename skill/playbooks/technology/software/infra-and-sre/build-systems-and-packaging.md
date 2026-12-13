@@ -56,4 +56,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
-- *No promoted rules yet.*
+* **[Gradle `api` Transitive Recompilation Cascade]**: Using `api(...)` instead of `implementation(...)` across internal feature modules leaks ABI boundaries and forces full downstream recompilation on minor internal changes -> Default to `implementation(...)` and reserve `api(...)` strictly for contract modules.

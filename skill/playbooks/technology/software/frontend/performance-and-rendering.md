@@ -60,3 +60,4 @@ file_types: ["*.tsx", "*.jsx", "*.ts", "*.js", "*.html", "*.css", "*.vue", "*.sv
 
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
+* **[ExoPlayer `Player.Listener` Static Memory Leak]**: Registering an Activity/Fragment as a `Player.Listener` on a singleton `ExoPlayer` in `onStart()` without `removeListener()` in `onStop()` leaks destroyed UI hierarchies across rotations -> Always pair `addListener` in `onStart()` with `removeListener` in `onStop()`.
