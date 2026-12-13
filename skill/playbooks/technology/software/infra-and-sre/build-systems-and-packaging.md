@@ -57,3 +57,4 @@ file_types: ["build.gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.
 ## Learned Edge Cases
 *(Cap: <= 12 bullets. Promoted via `modes/retro-mode.md` from `evolution/candidate-rules.md`.)*
 - **R8 nested DTO silent nullification (Gson/Moshi)**: Applying `@Keep` only to a top-level DTO lets R8 obfuscate nested/inner classes in release builds, silently nullifying fields; use `kotlinx.serialization`/Moshi CodeGen or annotate all nested DTOs with `@Keep`.
+* **[Gradle `compileSdk` Mismatch with `androidx` (`lStar` AAPT Error)]**: Bumping `androidx.*` dependencies without a matching `compileSdk` causes `AAPT: error: resource android:attr/lStar not found` or manifest merger failures -> Keep `compileSdk` aligned with the highest `androidx` library requirement.
