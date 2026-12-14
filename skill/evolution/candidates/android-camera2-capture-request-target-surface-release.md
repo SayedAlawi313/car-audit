@@ -1,4 +1,4 @@
-﻿# Camera2 CaptureRequest Surface Allocation Release Race
+# Camera2 CaptureRequest Surface Allocation Release Race
 - **Target:** playbooks/technology/software/mobile/native-and-cross-platform.md
 - **Rule:** * **[Camera2 CaptureRequest Surface Allocation Release Race]**: Releasing a Surface attached to an active Camera2 CaptureRequest before calling CameraCaptureSession.stopRepeating() -> Abort repeating capture requests and wait for session onClosed callbacks before closing or tearing down target output surfaces.
 - **Source Context:** Generic Android Camera2 hardware pipeline audit
