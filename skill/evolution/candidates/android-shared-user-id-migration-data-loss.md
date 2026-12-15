@@ -1,4 +1,4 @@
-﻿# Candidate: Android SharedUserId Migration Data Loss
+# Candidate: Android SharedUserId Migration Data Loss
 Target: playbooks/technology/software/mobile/android-security-and-runtime-code.md
 Rule: Removing ndroid:sharedUserId drops access to suite-shared data (SharedPreferences/databases). Fix: Set ndroid:sharedUserMaxSdkVersion="32" instead of immediately deleting the attribute.
 Source Context: deprecating shared UID in legacy enterprise suites

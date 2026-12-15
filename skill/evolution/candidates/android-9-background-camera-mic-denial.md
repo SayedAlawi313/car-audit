@@ -1,4 +1,4 @@
-﻿# Candidate: Android 9 Background Camera and Mic Denial
+# Candidate: Android 9 Background Camera and Mic Denial
 Target: playbooks/technology/software/mobile/android-security-and-runtime-code.md
 Rule: Accessing the Camera or Microphone from a background service without a foreground type silently fails or throws. Fix: Run a Foreground Service with oregroundServiceType="camera|microphone".
 Source Context: implementing VoIP or background recording apps
