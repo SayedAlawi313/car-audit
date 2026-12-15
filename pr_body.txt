@@ -1,0 +1,6 @@
+## Summary
+Adds 4 new sanitized candidate edge cases under `skill/evolution/candidates/`:
+- **Field Service GPS Polling Battery Drain** (`playbooks/operations-and-logistics/supply-and-delivery/field-service-and-dispatch.md`): Implement exponential backoff for GPS polling when technician device is stationary. (Source: https://developer.android.com/training/location/battery)
+- **Bidirectional Webhook Infinite Loop** (`playbooks/operations-and-logistics/workflows-and-processes/no-code-automations-and-zaps.md`): Check for update origin or use dedicated sync service accounts to break loops. (Source: https://zapier.com/help/create/basics/how-to-avoid-webhook-loops)
+- **Multi-Carrier Short Layover Ripple Effect** (`playbooks/operations-and-logistics/events-and-travel/complex-travel-itineraries.md`): Enforce minimum 3-hour buffer or single-alliance booking for multi-segment flights. (Source: https://en.wikipedia.org/wiki/Connecting_flight)
+- **Automated Appeal Queue Flooding** (`playbooks/operations-and-logistics/community-and-moderation/trust-and-safety-abuse-loops.md`): Implement rate limiting, captchas, and reputation scoring on appeal submissions. (Source: https://en.wikipedia.org/wiki/Denial-of-service_attack)
